@@ -220,11 +220,17 @@ func _reset_tanghe_position() -> void:
 		return
 	if tanghe_actor.has_method("revive"):
 		tanghe_actor.call("revive", false)
-	# 将汤和放在江心抢建石墩中心（进可迎敌、退可守线）
-	var spawn_cell := Vector2i(grid_manager.grid_cols / 2, grid_manager.grid_rows / 2)
+	var pos: Vector3
 	if not grid_manager.central_pier_cells.is_empty():
-		spawn_cell = grid_manager.central_pier_cells[grid_manager.central_pier_cells.size() / 2]
-	var pos := grid_manager.grid_to_world(spawn_cell, grid_manager.pier_top_y + 0.05)
+		var spawn_cell := grid_manager.central_pier_cells[grid_manager.central_pier_cells.size() / 2]
+		pos = grid_manager.grid_to_world(spawn_cell, grid_manager.pier_top_y + 0.05)
+	elif not grid_manager.get_all_boats().is_empty():
+		# 无中心岛格局：开局稳稳站立在西北港湾初始己方渡船甲板中央，绝不落水
+		var first_boat: Node3D = grid_manager.get_all_boats()[0]
+		pos = first_boat.global_position + Vector3(0.0, grid_manager.deck_y + 0.08, 0.0)
+	else:
+		var spawn_cell := Vector2i(grid_manager.grid_cols / 2, grid_manager.grid_rows / 2)
+		pos = grid_manager.grid_to_world(spawn_cell, grid_manager.bank_y + 0.05)
 	if tanghe_actor.has_method("teleport_to"):
 		tanghe_actor.call("teleport_to", pos)
 	else:
@@ -726,7 +732,8 @@ func run_smoke_test() -> Dictionary:
 	var move_rot_ok := false
 	if nw_boat != null:
 		var anchors := grid_manager.get_axis_reachable_anchors(nw_boat)
-		var target_anc := Vector2i(1, 4)
+		var nw_row := nw_boat.get_anchor_cell().y
+		var target_anc := Vector2i(1, nw_row)
 		var sailed := (target_anc in anchors) and nw_boat.command_sail_to(target_anc)
 		var rotated := sailed and grid_manager.can_rotate_boat(nw_boat) and nw_boat.command_rotate_90()
 		move_rot_ok = anchors.size() >= 3 and sailed and rotated and nw_boat.orientation == BoatEntity.Orientation.VERTICAL
@@ -736,16 +743,16 @@ func run_smoke_test() -> Dictionary:
 
 	# 3. 船手 A* 动态寻路与断路停步
 	var astar_ok := false
-	var bridge_boat := _spawn_boat(Vector2i(-1, 10), BoatEntity.Orientation.HORIZONTAL, BoatEntity.OwnerState.NEUTRAL, "SmokeNeutralBoat")
 	var sw_boat: BoatEntity = null
 	for bn in grid_manager.get_all_boats():
 		if bn.name == "InitBoat_harbor_sw":
 			sw_boat = bn as BoatEntity
 			break
 	if sw_boat != null:
-		# 把西南初始船推出到 (0, 10) 与岸台 (-3, 10) 断开，先测无船连通 -> 断路；再移回 (-2, 10) 连通 -> 有路
-		var start_cell := grid_manager.get_harbor_dispatch_cell("harbor_sw") # (-3, 10)
-		var sw_moved := sw_boat.command_sail_to(Vector2i(1, 10))
+		var sw_row := sw_boat.get_anchor_cell().y
+		var bridge_boat := _spawn_boat(Vector2i(-1, sw_row), BoatEntity.Orientation.HORIZONTAL, BoatEntity.OwnerState.NEUTRAL, "SmokeNeutralBoat")
+		var start_cell := grid_manager.get_harbor_dispatch_cell("harbor_sw")
+		var sw_moved := sw_boat.command_sail_to(Vector2i(1, sw_row))
 		if bridge_boat != null:
 			grid_manager.unregister_boat(bridge_boat)
 			bridge_boat.queue_free()
@@ -753,8 +760,7 @@ func run_smoke_test() -> Dictionary:
 		_crews_root.add_child(crew)
 		crew.setup(grid_manager, balance, grid_manager.grid_to_world(start_cell, grid_manager.bank_y), sw_boat, sw_boat.get_anchor_cell())
 		var blocked_when_cut := crew.is_blocked()
-		# 再把船移回紧邻岸台 (-2, 10)，触发 grid_changed 自动重算通路
-		var sw_back := sw_boat.command_sail_to(Vector2i(-2, 10))
+		var sw_back := sw_boat.command_sail_to(Vector2i(-2, sw_row))
 		var unblocked_when_linked := not crew.is_blocked()
 		astar_ok = sw_moved and blocked_when_cut and sw_back and unblocked_when_linked
 		crew.queue_free()
@@ -824,14 +830,16 @@ func setup_verify_shot_2() -> void:
 			nw_boat = bn as BoatEntity
 			break
 	if nw_boat != null and p2_commander != null:
-		p2_commander.select_boat_for_control(nw_boat, Vector2i(1, 4))
+		p2_commander.select_boat_for_control(nw_boat, Vector2i(2, nw_boat.get_anchor_cell().y))
 
 	# 2. 在北水闸与主河道上段生成 2 艘敌船 + 敌兵（含 1 名精英倭寇）
-	var e_boat_1 := _spawn_boat(Vector2i(4, 0), BoatEntity.Orientation.VERTICAL, BoatEntity.OwnerState.ENEMY, "VerifyEnemyBoat_1")
+	var gate_c1: int = grid_manager.watergate_cols[1] if grid_manager.watergate_cols.size() > 1 else 6
+	var gate_c2: int = grid_manager.watergate_cols[grid_manager.watergate_cols.size() - 2] if grid_manager.watergate_cols.size() > 2 else 9
+	var e_boat_1 := _spawn_boat(Vector2i(gate_c1, 1), BoatEntity.Orientation.VERTICAL, BoatEntity.OwnerState.ENEMY, "VerifyEnemyBoat_1")
 	if e_boat_1 != null:
 		_spawn_enemy_raider(e_boat_1.global_position + Vector3(0.0, grid_manager.deck_y, 0.55), true)
 		_spawn_enemy_raider(e_boat_1.global_position + Vector3(0.0, grid_manager.deck_y, -0.75), false)
-	var e_boat_2 := _spawn_boat(Vector2i(6, -1), BoatEntity.Orientation.VERTICAL, BoatEntity.OwnerState.ENEMY, "VerifyEnemyBoat_2")
+	var e_boat_2 := _spawn_boat(Vector2i(gate_c2, 0), BoatEntity.Orientation.VERTICAL, BoatEntity.OwnerState.ENEMY, "VerifyEnemyBoat_2")
 	if e_boat_2 != null:
 		_spawn_enemy_raider(e_boat_2.global_position + Vector3(0.0, grid_manager.deck_y, 0.35), false)
 

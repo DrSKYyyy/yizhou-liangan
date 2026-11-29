@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-《一舟两岸》方案 A 永昌堡主战场地图生成器（10×14 扩容版 + 初始船横向入河版）
-生成标准 Godot 4.7 .tscn 场景（所有建筑/驳岸/堡墙/港湾/石墩/渡船均直接实例化 res://scenes/placeables/**/*.tscn），
-确保在 Godot 编辑器中所见即所得可点选、拖拽与调参，并完整保留热文件红线节点。
+《一舟两岸》永昌堡主战场地图生成器（16×16 无岛大河道 + 8°准正交满屏构图 + 几何体占位浙南民居版）
+- 保持单格 CELL = 2.50 m 不变（零破坏既有渡船与汤和物理/跳跃/打击判定）；
+- 主河道扩大至 16×16 格（40m × 40m），北水闸居中 6 格（col 5..10），4 处内凹 2×3 港湾（row 2..4 & 10..12）；
+- 复用既有 scenes/placeables/**/*.tscn，暂无正式美术资产的连续浙南马头墙民居、厚顶北城墙、南岸退台低宅、
+  极低平板青石桥与家门口生活细节用规整哑光几何体写入节点树，编辑器内所见即所得可点选/替换；
+- 默认取消江心中心岛（保留默认隐藏的 OptionalCentralPier 供一键开关对比），完整保留全部热文件红线节点。
 """
 import math
 import zlib
@@ -11,14 +14,17 @@ from pathlib import Path
 SCENE_PATH = Path(r"f:\比赛\一舟两岸\新建游戏项目\scenes\yongchang_battle_map.tscn")
 
 CELL = 2.5
-GRID_COLS = 10
-GRID_ROWS = 14
-ORIGIN_X = -12.5
-ORIGIN_Z = -17.5
+GRID_COLS = 16
+GRID_ROWS = 16
+ORIGIN_X = -20.0
+ORIGIN_Z = -20.0
+HALF_W = GRID_COLS * CELL * 0.5   # 20.0 m
+HALF_L = GRID_ROWS * CELL * 0.5   # 20.0 m
 WATER_Y = 0.0
 DECK_Y = 0.48
-PIER_TOP_Y = 0.56
-BANK_Y = 1.15
+PIER_TOP_Y = 0.65
+BANK_Y = 1.45                      # 略抬高岸台，与 16×16 大格局建筑体量协调
+SOUTH_BANK_Y = 0.55                # 南岸贴水老街微沉地基（零遮挡水面）
 
 
 def uid(key: str) -> int:
@@ -29,8 +35,6 @@ def xform_rot_y(deg: float, x: float, y: float, z: float, sx: float = 1.0, sy: f
     rad = math.radians(deg)
     c = math.cos(rad)
     s = math.sin(rad)
-    # Basis columns: X=(c,0,-s)*sx, Y=(0,1,0)*sy, Z=(s,0,c)*sz
-    # Godot Transform3D row-major: xx, xy, xz, yx, yy, yz, zx, zy, zz, ox, oy, oz
     xx = c * sx
     xz = s * sz
     zx = -s * sx
@@ -75,6 +79,15 @@ def add_node(lines: list, name: str, parent: str, ntype: str, tf: str = None, ex
         lines.extend(extra)
 
 
+def add_box(lines: list, name: str, parent: str, sx: float, sy: float, sz: float,
+            mat_sub: str, x: float, y: float, z: float, rot_y: float = 0.0, cast: int = 1):
+    extra = [f'material_override = SubResource("{mat_sub}")', 'mesh = SubResource("BoxMesh_unit")']
+    if cast == 0:
+        extra.insert(1, "cast_shadow = 0")
+    tf = xform_rot_y(rot_y, x, y, z, sx, sy, sz) if abs(rot_y) > 1e-4 else xform_scale(sx, sy, sz, x, y, z)
+    add_node(lines, name, parent, "MeshInstance3D", tf, extra)
+
+
 def add_lantern(lines: list, name: str, parent: str, x: float, y: float, z: float, rot_y: float = 0.0, shadow: bool = False):
     lp = f"{parent}/{name}"
     add_node(lines, name, parent, "Node3D", xform_rot_y(rot_y, x, y, z))
@@ -103,8 +116,8 @@ def add_lantern(lines: list, name: str, parent: str, x: float, y: float, z: floa
     ])
     extra = [
         "light_color = Color(1, 0.64, 0.26, 1)",
-        "light_energy = 1.15",
-        "omni_range = 11.5",
+        "light_energy = 1.25",
+        "omni_range = 13.5",
         "omni_attenuation = 1.25",
     ]
     if shadow:
@@ -113,8 +126,103 @@ def add_lantern(lines: list, name: str, parent: str, x: float, y: float, z: floa
     add_node(lines, "LanternLight", lp, "OmniLight3D", xform_rot_y(0, 0.46, 1.76, 0), extra)
 
 
+def add_zhenan_house(lines: list, name: str, parent: str, x: float, y: float, z: float,
+                     w: float = 4.6, d: float = 4.0, h: float = 3.2, rot_y: float = 0.0,
+                     stories: int = 1, matou: bool = True, open_door: bool = False,
+                     warm_wall: bool = True, add_collider: bool = False):
+    """生成几何体占位浙南明代民居（青石基座+白粉墙+木构边框+暖光门窗+双坡青瓦顶+温州马头墙）。"""
+    hp = f"{parent}/{name}"
+    add_node(lines, name, parent, "Node3D", xform_rot_y(rot_y, x, y, z))
+    total_h = h * 1.55 if stories == 2 else h
+    wall_mat = "Mat_PlasterWarm" if warm_wall else "Mat_PlasterCool"
+    roof_mat = "Mat_RoofTile" if warm_wall else "Mat_RoofTileDark"
+
+    # 青石勒脚 + 白粉主体墙
+    add_box(lines, "StonePlinth", hp, w + 0.16, 0.50, d + 0.16, "Mat_StoneDark", 0, 0.25, 0)
+    add_box(lines, "WallBody", hp, w, total_h, d, wall_mat, 0, 0.50 + total_h * 0.5, 0)
+
+    # 深木边柱与二层腰檐
+    px, pz = w * 0.5 - 0.05, d * 0.5 - 0.05
+    for idx, (cx, cz) in enumerate([(-px, -pz), (px, -pz), (-px, pz), (px, pz)]):
+        add_box(lines, f"Pillar_{idx}", hp, 0.18, total_h, 0.18, "Mat_WoodDark", cx, 0.50 + total_h * 0.5, cz)
+    if stories == 2:
+        add_box(lines, "MidBeam", hp, w + 0.24, 0.18, d + 0.24, "Mat_WoodDark", 0, 0.50 + h * 0.82, 0)
+
+    # 正面（局部 +Z）亮灯大门或普通门窗
+    if open_door:
+        add_box(lines, "DoorFrame", hp, 1.75, 2.15, 0.18, "Mat_WoodDark", 0, 0.50 + 1.07, d * 0.5 + 0.03)
+        add_box(lines, "DoorGlow", hp, 1.38, 1.92, 0.10, "Mat_DoorGlow", 0, 0.50 + 0.96, d * 0.5 + 0.08, cast=0)
+        add_box(lines, "Lintel", hp, 1.95, 0.30, 0.20, "Mat_WoodDark", 0, 0.50 + 2.28, d * 0.5 + 0.10)
+    else:
+        add_box(lines, "DoorWood", hp, 1.10, 1.85, 0.12, "Mat_WoodDark", -w * 0.18, 0.50 + 0.92, d * 0.5 + 0.03)
+        add_box(lines, "WindowFrame", hp, 1.05, 0.90, 0.12, "Mat_WoodDark", w * 0.22, 0.50 + 1.50, d * 0.5 + 0.03)
+        add_box(lines, "WindowGlow", hp, 0.84, 0.68, 0.08, "Mat_WindowGlow", w * 0.22, 0.50 + 1.50, d * 0.5 + 0.07, cast=0)
+
+    if stories == 2:
+        wy = 0.50 + total_h - 1.05
+        for wi, wx in enumerate((-w * 0.24, w * 0.24)):
+            add_box(lines, f"UpWinF_{wi}", hp, 1.02, 0.86, 0.12, "Mat_WoodDark", wx, wy, d * 0.5 + 0.03)
+            add_box(lines, f"UpWinG_{wi}", hp, 0.82, 0.66, 0.08, "Mat_WindowGlow", wx, wy, d * 0.5 + 0.07, cast=0)
+
+    # 双坡青瓦屋顶（PrismMesh 旋转 90° 让屋脊沿 X 轴延伸）
+    eave_y = 0.50 + total_h
+    roof_h = min(2.0, d * 0.42)
+    roof_w = w + (0.14 if matou else 0.72)
+    roof_d = d + 0.82
+    add_node(lines, "RoofPrism", hp, "MeshInstance3D",
+             xform_rot_y(90.0, 0.0, eave_y + roof_h * 0.5 - 0.04, 0.0, roof_d, roof_h, roof_w), [
+                 f'material_override = SubResource("{roof_mat}")',
+                 'mesh = SubResource("PrismMesh_unit")',
+             ])
+    add_box(lines, "RoofRidge", hp, roof_w + 0.12, 0.24, 0.26, "Mat_RidgeWhite", 0, eave_y + roof_h + 0.05, 0)
+
+    # 温州特色阶梯马头墙
+    if matou:
+        for si, sx in enumerate((-w * 0.5 - 0.08, w * 0.5 + 0.08)):
+            for ti, (dw, th, ty) in enumerate([
+                (d + 0.42, 0.65, eave_y + 0.30),
+                (d * 0.66, 0.72, eave_y + 0.92),
+                (d * 0.34, 0.65, eave_y + 1.54),
+            ]):
+                add_box(lines, f"Matou_{si}_{ti}", hp, 0.24, th, dw, wall_mat, sx, ty, 0)
+                add_box(lines, f"MatouCap_{si}_{ti}", hp, 0.32, 0.12, dw + 0.16, "Mat_RoofTileDark", sx, ty + th * 0.5 + 0.05, 0)
+
+    if add_collider:
+        add_node(lines, "HouseBody", hp, "StaticBody3D", extra=["collision_mask = 0"])
+        add_node(lines, "Col", f"{hp}/HouseBody", "CollisionShape3D",
+                 xform_scale(w, total_h + 0.5, d, 0, (total_h + 0.5) * 0.5, 0),
+                 ['shape = SubResource("BoxShape3D_unit")'])
+
+
+def add_tree(lines: list, name: str, parent: str, x: float, y: float, z: float, s: float = 1.0):
+    tp = f"{parent}/{name}"
+    add_node(lines, name, parent, "Node3D", xform_scale(s, s, s, x, y, z))
+    add_box(lines, "Trunk", tp, 0.42, 2.4, 0.42, "Mat_WoodDark", 0, 1.2, 0)
+    add_node(lines, "CanopyMain", tp, "MeshInstance3D", xform_scale(2.6, 1.75, 2.5, 0, 2.85, 0), [
+        'material_override = SubResource("Mat_Foliage1")', 'mesh = SubResource("SphereMesh_unit")'
+    ])
+    add_node(lines, "CanopySideA", tp, "MeshInstance3D", xform_scale(1.85, 1.4, 1.85, -0.95, 2.35, 0.45), [
+        'material_override = SubResource("Mat_Foliage2")', 'mesh = SubResource("SphereMesh_unit")'
+    ])
+    add_node(lines, "CanopySideB", tp, "MeshInstance3D", xform_scale(1.9, 1.4, 1.8, 0.95, 2.45, -0.35), [
+        'material_override = SubResource("Mat_Foliage1")', 'mesh = SubResource("SphereMesh_unit")'
+    ])
+
+
+def add_yard_props(lines: list, prefix: str, parent: str, x: float, y: float, z: float):
+    """家门口生活杂物（木桶、陶缸、柴火、木凳占位几何体）。"""
+    pp = f"{parent}/{prefix}"
+    add_node(lines, prefix, parent, "Node3D", xform_rot_y(0, x, y, z))
+    add_node(lines, "Barrel", pp, "MeshInstance3D", xform_scale(0.55, 0.68, 0.55, 0, 0.34, -0.5), [
+        'material_override = SubResource("Mat_WoodWarm")', 'mesh = SubResource("CylinderMesh_unit")'
+    ])
+    add_node(lines, "ClayJar", pp, "MeshInstance3D", xform_scale(0.52, 0.62, 0.52, 0.15, 0.31, 0.35), [
+        'material_override = SubResource("Mat_ClayJar")', 'mesh = SubResource("SphereMesh_unit")'
+    ])
+    add_box(lines, "Crate", pp, 0.72, 0.52, 0.56, "Mat_WoodWarm", -0.1, 0.26, 1.05)
+
+
 def add_embankment_line_z(lines: list, prefix: str, parent: str, x: float, z_start: float, z_end: float, face_east: bool):
-    """沿 Z 轴铺设精确驳岸（支持任意 2.5m 整数倍长度），face_east=True 为西岸临东水，False 为东岸临西水。"""
     idx = 0
     cur = z_start
     while cur < z_end - 0.05:
@@ -123,22 +231,21 @@ def add_embankment_line_z(lines: list, prefix: str, parent: str, x: float, z_sta
         y_off = -0.008 if (idx % 2 == 0) else -0.004
         if rem >= 4.95:
             if face_east:
-                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(-90, x, y_off, cur))
+                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(-90, x, y_off, cur, 1.0, 1.22, 1.0))
             else:
-                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(90, x, y_off, cur + 5.0))
+                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(90, x, y_off, cur + 5.0, 1.0, 1.22, 1.0))
             cur += 5.0
         else:
             for sub in range(2):
                 sz = cur + sub * 1.25
                 if face_east:
-                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_r", xform_rot_y(-90, x, y_off - 0.004, sz))
+                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_r", xform_rot_y(-90, x, y_off - 0.004, sz, 1.0, 1.22, 1.0))
                 else:
-                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_l", xform_rot_y(90, x, y_off - 0.004, sz + 1.25))
+                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_l", xform_rot_y(90, x, y_off - 0.004, sz + 1.25, 1.0, 1.22, 1.0))
             cur += 2.5
 
 
 def add_embankment_line_x(lines: list, prefix: str, parent: str, x_start: float, x_end: float, z: float, face_south: bool):
-    """沿 X 轴铺设精确驳岸（支持任意 2.5m 整数倍长度），face_south=True 为港湾北壁临南水，False 为港湾南壁临北水。"""
     idx = 0
     cur = x_start
     while cur < x_end - 0.05:
@@ -147,24 +254,23 @@ def add_embankment_line_x(lines: list, prefix: str, parent: str, x_start: float,
         y_off = -0.006 if (idx % 2 == 0) else -0.003
         if rem >= 4.95:
             if face_south:
-                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(180, cur + 5.0, y_off, z))
+                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(180, cur + 5.0, y_off, z, 1.0, 1.22, 1.0))
             else:
-                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(0, cur, y_off, z))
+                add_inst(lines, f"{prefix}_{idx}", parent, "mdl_emb_4m", xform_rot_y(0, cur, y_off, z, 1.0, 1.22, 1.0))
             cur += 5.0
         else:
             for sub in range(2):
                 sx = cur + sub * 1.25
                 if face_south:
-                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_l", xform_rot_y(180, sx + 1.25, y_off - 0.004, z))
+                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_l", xform_rot_y(180, sx + 1.25, y_off - 0.004, z, 1.0, 1.22, 1.0))
                 else:
-                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_r", xform_rot_y(0, sx, y_off - 0.004, z))
+                    add_inst(lines, f"{prefix}_{idx}_{sub}", parent, "mdl_emb_cap_r", xform_rot_y(0, sx, y_off - 0.004, z, 1.0, 1.22, 1.0))
             cur += 2.5
 
 
 def build_scene() -> str:
     lines: list[str] = []
 
-    # ─── Header & ExtResources (100% 复用既有 placeables/*.tscn 与材质) ───
     lines.append('[gd_scene format=3 uid="uid://26wmxe32peie"]')
     lines.append("")
     ext_res = [
@@ -187,26 +293,15 @@ def build_scene() -> str:
         ('Material', None, 'res://assets/materials/riverbed_dark.tres', 'mat_riverbed'),
         ('Material', 'uid://crp6e238kiyq7', 'res://assets/materials/battle_scaffold_wood.tres', 'mat_scaffold'),
         ('Material', None, 'res://assets/materials/battle_water_hd2d.tres', 'mat_water'),
-        ('PackedScene', None, 'res://scenes/placeables/fortress_wall/fort_bastion_4m.tscn', 'mdl_bastion_4m'),
-        ('PackedScene', None, 'res://scenes/placeables/props/barricade_chevaux.tscn', 'mdl_chevaux'),
         ('PackedScene', None, 'res://scenes/placeables/embankment/embankment_straight_4m.tscn', 'mdl_emb_4m'),
         ('PackedScene', None, 'res://scenes/placeables/embankment/embankment_end_cap_l.tscn', 'mdl_emb_cap_l'),
         ('PackedScene', None, 'res://scenes/placeables/embankment/embankment_end_cap_r.tscn', 'mdl_emb_cap_r'),
-        ('PackedScene', None, 'res://scenes/placeables/embankment/embankment_corner_outer.tscn', 'mdl_emb_outer'),
-        ('PackedScene', None, 'res://scenes/placeables/props/fence_wood_2m.tscn', 'mdl_fence'),
         ('PackedScene', None, 'res://scenes/placeables/ferry/jiajing_ferry_astra.tscn', 'mdl_ferry'),
-        ('PackedScene', None, 'res://scenes/placeables/paving/paving_tile_2x4m.tscn', 'mdl_pave_2x4'),
-        ('PackedScene', None, 'res://scenes/placeables/paving/paving_tile_4x4m.tscn', 'mdl_pave_4x4'),
-        ('PackedScene', None, 'res://scenes/placeables/buildings/safe_pavilion.tscn', 'mdl_pavilion'),
         ('PackedScene', None, 'res://scenes/placeables/pier/waterfront_pier_4m.tscn', 'mdl_pier_4m'),
         ('PackedScene', None, 'res://scenes/placeables/props/river_piling_cluster.tscn', 'mdl_piling'),
-        ('PackedScene', None, 'res://scenes/placeables/props/wall_staircase.tscn', 'mdl_stair'),
-        ('PackedScene', None, 'res://scenes/placeables/fortress_wall/fort_wall_straight_6m.tscn', 'mdl_wall_6m'),
-        ('PackedScene', None, 'res://scenes/placeables/fortress_wall/fort_wall_corner.tscn', 'mdl_wall_corner'),
         ('PackedScene', None, 'res://scenes/placeables/watergate/yongchang_watergate.tscn', 'mdl_watergate'),
         ('PackedScene', None, 'res://scenes/placeables/props/watergate_winch.tscn', 'mdl_winch'),
         ('Script', 'uid://djeoi6u2v2bd5', 'res://scripts/yongchang_battle_map.gd', 'script_battle'),
-        ('Texture2D', 'uid://cr07bd4jtr04', 'res://assets/sprites/placeholder_villager.png', 'spr_villager'),
         ('Texture2D', 'uid://b70t8nuck2osf', 'res://assets/materials/mote_soft_dot.tres', 'tex_mote'),
         ('PackedScene', None, 'res://scenes/vfx/impact_frame_overlay.tscn', 'vfx_impact_overlay'),
     ]
@@ -216,52 +311,110 @@ def build_scene() -> str:
         else:
             lines.append(f'[ext_resource type="{rtype}" path="{rpath}" id="{rid}"]')
 
-    # ─── SubResources ───
+    # ─── SubResources（基础几何体 + Art Bible 哑光占位材质） ───
     lines.append("""
 [sub_resource type="BoxMesh" id="BoxMesh_unit"]
 
+[sub_resource type="PrismMesh" id="PrismMesh_unit"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_unit"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="SphereMesh_unit"]
+radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_unit"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_riverbed"]
-size = Vector3(320, 0.3, 320)
+size = Vector3(360, 0.3, 360)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_riverbed"]
-size = Vector3(320, 0.3, 320)
+size = Vector3(360, 0.3, 360)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_water"]
-size = Vector2(320, 320)
+size = Vector2(360, 360)
 subdivide_width = 160
 subdivide_depth = 160
 
-[sub_resource type="BoxMesh" id="BoxMesh_bank_main"]
-size = Vector3(7.4, 1.76, 37.4)
+[sub_resource type="StandardMaterial3D" id="Mat_StoneWall"]
+albedo_color = Color(0.46, 0.44, 0.39, 1)
+roughness = 0.92
 
-[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_n"]
-size = Vector3(4.9, 1.76, 9.9)
+[sub_resource type="StandardMaterial3D" id="Mat_StoneDark"]
+albedo_color = Color(0.36, 0.35, 0.32, 1)
+roughness = 0.94
 
-[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_mid"]
-size = Vector3(4.9, 1.76, 7.4)
+[sub_resource type="StandardMaterial3D" id="Mat_Flagstone"]
+albedo_color = Color(0.42, 0.43, 0.40, 1)
+roughness = 0.88
 
-[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_s"]
-size = Vector3(4.9, 1.76, 4.9)
+[sub_resource type="StandardMaterial3D" id="Mat_PlasterWarm"]
+albedo_color = Color(0.86, 0.82, 0.74, 1)
+roughness = 0.94
 
-[sub_resource type="BoxMesh" id="BoxMesh_watergate_wing"]
-size = Vector3(2.55, 2.25, 2.55)
+[sub_resource type="StandardMaterial3D" id="Mat_PlasterCool"]
+albedo_color = Color(0.79, 0.78, 0.73, 1)
+roughness = 0.94
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_watergate_wing"]
-size = Vector3(2.55, 2.5, 2.55)
+[sub_resource type="StandardMaterial3D" id="Mat_RoofTile"]
+albedo_color = Color(0.22, 0.26, 0.30, 1)
+roughness = 0.86
 
-[sub_resource type="BoxMesh" id="BoxMesh_central_pier_base"]
-size = Vector3(4.96, 1.24, 9.96)
+[sub_resource type="StandardMaterial3D" id="Mat_RoofTileDark"]
+albedo_color = Color(0.18, 0.21, 0.24, 1)
+roughness = 0.88
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_central_pier"]
-size = Vector3(5.0, 1.56, 10.0)
+[sub_resource type="StandardMaterial3D" id="Mat_RidgeWhite"]
+albedo_color = Color(0.78, 0.76, 0.70, 1)
+roughness = 0.90
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_stone_stack"]
-size = Vector3(2.0, 1.1, 1.8)
+[sub_resource type="StandardMaterial3D" id="Mat_WoodWarm"]
+albedo_color = Color(0.44, 0.30, 0.19, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_WoodDark"]
+albedo_color = Color(0.28, 0.19, 0.12, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_DoorGlow"]
+albedo_color = Color(1.0, 0.86, 0.56, 1)
+emission_enabled = true
+emission = Color(1.0, 0.66, 0.26, 1)
+emission_energy_multiplier = 1.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_WindowGlow"]
+albedo_color = Color(0.98, 0.82, 0.50, 1)
+emission_enabled = true
+emission = Color(1.0, 0.62, 0.22, 1)
+emission_energy_multiplier = 1.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_Foliage1"]
+albedo_color = Color(0.29, 0.40, 0.27, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Foliage2"]
+albedo_color = Color(0.36, 0.47, 0.31, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_ClayJar"]
+albedo_color = Color(0.55, 0.34, 0.22, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_ClothRed"]
+albedo_color = Color(0.72, 0.23, 0.18, 1)
+roughness = 0.86
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_defense_line"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.96, 0.36, 0.22, 0.62)
+albedo_color = Color(0.96, 0.36, 0.22, 0.55)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_defense_buoy"]
 albedo_color = Color(0.86, 0.28, 0.18, 1)
@@ -273,31 +426,15 @@ emission_energy_multiplier = 0.85
 [sub_resource type="CylinderMesh" id="CylinderMesh_buoy"]
 top_radius = 0.18
 bottom_radius = 0.24
-height = 0.42
+height = 0.38
 radial_segments = 8
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_island"]
-top_radius = 12.0
-bottom_radius = 15.5
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_mtn_cone"]
-top_radius = 2.2
-bottom_radius = 16.0
-height = 20.0
-radial_segments = 7
-rings = 2
-
-[sub_resource type="PrismMesh" id="PrismMesh_roof"]
-size = Vector3(5.2, 1.6, 3.6)
-
 [sub_resource type="QuadMesh" id="QuadMesh_godray"]
-size = Vector2(9, 15)
+size = Vector2(11, 18)
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_motes"]
 emission_shape = 3
-emission_box_extents = Vector3(26, 4.5, 22)
+emission_box_extents = Vector3(32, 5.0, 28)
 direction = Vector3(0.3, 0.4, 0.15)
 spread = 35.0
 initial_velocity_min = 0.1
@@ -319,10 +456,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_mote"]
 material = SubResource("StandardMaterial3D_mote")
-size = Vector2(0.1, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_bracket"]
-size = Vector3(0.14, 0.85, 0.16)
+size = Vector2(0.12, 0.12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lantern_arm"]
 size = Vector3(0.56, 0.11, 0.11)
@@ -352,7 +486,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4""")
 
-    # ─── Root & Environment & Lighting & Camera ───
+    # ─── Root & Environment & Lighting & 8° 准正交相机 ───
     lines.append("""
 [node name="YongchangBattleMap" type="Node3D" unique_id=381042254]
 script = ExtResource("script_battle")
@@ -371,7 +505,7 @@ shadow_bias = 0.035
 shadow_normal_bias = 1.15
 shadow_blur = 1.7
 directional_shadow_blend_splits = true
-directional_shadow_max_distance = 145.0
+directional_shadow_max_distance = 320.0
 
 [node name="SkyFillLight" type="DirectionalLight3D" parent="Lighting" unique_id=124845]
 transform = Transform3D(-0.70711, -0.37471, 0.59966, 0, 0.84805, 0.52992, -0.70711, 0.37471, -0.59966, 0, 0, 0)
@@ -379,38 +513,37 @@ light_color = Color(0.62, 0.76, 0.92, 1)
 light_energy = 0.34
 
 [node name="BattleCamera" type="Camera3D" parent="." unique_id=1958298559]
-transform = Transform3D(1, 0, 0, 0, 0.71934, 0.69466, 0, -0.69466, 0.71934, 0, 57.46, 56.99)
+transform = Transform3D(1, 0, 0, 0, 0.81915, 0.57358, 0, -0.57358, 0.81915, 0, 127.0, 181.8)
 attributes = ExtResource("cam_attr")
 current = true
-fov = 32.0
-near = 0.5
-far = 420.0""")
+fov = 8.0
+near = 2.0
+far = 750.0""")
 
-    # ─── GameplayInterface (方案 A 10×14 扩容版完整坐标系与查询锚点) ───
+    # ─── GameplayInterface (16×16 无岛大河道坐标系与锚点) ───
     add_node(lines, "GameplayInterface", ".", "Node3D")
     add_node(lines, "RiverGridConfig", "GameplayInterface", "Marker3D", xform_rot_y(0, ORIGIN_X, 0, ORIGIN_Z), [
-        "metadata/layout_plan = \"A\"",
-        "metadata/cell_size = 2.5",
+        "metadata/layout_plan = \"A_16x16_NoIsland\"",
+        f"metadata/cell_size = {CELL}",
         f"metadata/cols = {GRID_COLS}",
         f"metadata/rows = {GRID_ROWS}",
         "metadata/upstream_rows = PackedInt32Array(-3, -2)",
         "metadata/watergate_row = -1",
-        "metadata/watergate_cols = PackedInt32Array(3, 4, 5, 6)",
-        "metadata/central_pier_cols = PackedInt32Array(4, 5)",
-        "metadata/central_pier_rows = PackedInt32Array(4, 5, 6, 7)",
-        "metadata/defense_line_z = 17.5",
-        "metadata/water_y = 0.0",
-        "metadata/deck_y = 0.48",
-        "metadata/pier_top_y = 0.56",
-        "metadata/bank_y = 1.15",
+        "metadata/watergate_cols = PackedInt32Array(5, 6, 7, 8, 9, 10)",
+        "metadata/central_pier_cols = PackedInt32Array()",
+        "metadata/central_pier_rows = PackedInt32Array()",
+        f"metadata/defense_line_z = {HALF_L:g}",
+        f"metadata/water_y = {WATER_Y:g}",
+        f"metadata/deck_y = {DECK_Y:g}",
+        f"metadata/pier_top_y = {PIER_TOP_Y:g}",
+        f"metadata/bank_y = {BANK_Y:g}",
         "metadata/flow_direction = Vector3(0, 0, 1)",
     ])
 
-    # 上游刷怪缓冲水域锚点（北水闸以北 2 行，正对闸门 col 3..6）
     add_node(lines, "EnemySpawnPoints", "GameplayInterface", "Node3D")
-    for col in (3, 4, 5, 6):
+    for col in (5, 6, 7, 8, 9, 10):
         wx = ORIGIN_X + (col + 0.5) * CELL
-        wz = ORIGIN_Z + (-2.5) * CELL  # row -3 中心 (-23.75)
+        wz = ORIGIN_Z + (-2.5) * CELL
         add_node(lines, f"Spawn_Upstream_Col{col}", "GameplayInterface/EnemySpawnPoints", "Marker3D",
                  xform_rot_y(0, wx, 0, wz), [
                      f"metadata/grid_col = {col}",
@@ -418,13 +551,13 @@ far = 420.0""")
                      "metadata/gated_by = \"NorthWatergate\"",
                  ])
 
-    # 4 个内凹 2×3 港湾小本营锚点（完全不占主河道 col 0..9）
+    # 4 个内凹 2×3 港湾小本营锚点（完全不占主河道 col 0..15）
     add_node(lines, "HarborBases", "GameplayInterface", "Node3D")
     harbors = [
-        ("Harbor_NW", -2, -1, 3, 5, -19.5, -6.25, "west"),
-        ("Harbor_SW", -2, -1, 9, 11, -19.5, 8.75, "west"),
-        ("Harbor_NE", 10, 11, 3, 5, 19.5, -6.25, "east"),
-        ("Harbor_SE", 10, 11, 9, 11, 19.5, 8.75, "east"),
+        ("Harbor_NW", -2, -1, 2, 4, -26.5, -11.25, "west"),
+        ("Harbor_SW", -2, -1, 10, 12, -26.5, 8.75, "west"),
+        ("Harbor_NE", 16, 17, 2, 4, 26.5, -11.25, "east"),
+        ("Harbor_SE", 16, 17, 10, 12, 26.5, 8.75, "east"),
     ]
     for hname, c0, c1, r0, r1, dx, dz, side in harbors:
         cx = ORIGIN_X + ((c0 + c1) * 0.5 + 0.5) * CELL
@@ -438,605 +571,288 @@ far = 420.0""")
             f"metadata/dispatch_pos = Vector3({dx:g}, {BANK_Y}, {dz:g})",
         ])
 
-    # 北水闸控制锚点
     add_node(lines, "WatergateControl", "GameplayInterface", "Node3D")
     add_node(lines, "GateTrigger_NorthCenter", "GameplayInterface/WatergateControl", "Marker3D",
-             xform_rot_y(0, 0.0, 0.0, -18.75), [
-                 "metadata/blocked_cols = PackedInt32Array(3, 4, 5, 6)",
+             xform_rot_y(0, 0.0, 0.0, -21.25), [
+                 "metadata/blocked_cols = PackedInt32Array(5, 6, 7, 8, 9, 10)",
                  "metadata/grid_row = -1",
                  "metadata/linked_gate = \"NorthWatergate\"",
              ])
-    add_node(lines, "WinchAnchor_NorthWest", "GameplayInterface/WatergateControl", "Marker3D",
-             xform_rot_y(0, -15.5, BANK_Y, -16.0), [
-                 "metadata/linked_gate = \"NorthWatergate\"",
-             ])
 
-    # 江心石墩与防线锚点
     add_node(lines, "HomeBaseAnchors", "GameplayInterface", "Node3D")
-    add_node(lines, "CentralPier_Center", "GameplayInterface/HomeBaseAnchors", "Marker3D",
-             xform_rot_y(0, 0.0, PIER_TOP_Y, -2.5), [
-                 "metadata/col_start = 4",
-                 "metadata/col_end = 5",
-                 "metadata/row_start = 4",
-                 "metadata/row_end = 7",
-             ])
     add_node(lines, "TangHe_Spawn", "GameplayInterface/HomeBaseAnchors", "Marker3D",
-             xform_rot_y(0, -15.0, BANK_Y, 15.0), [
-                 "metadata/role = \"tanghe_spawn_sw_harbor\"",
+             xform_rot_y(0, -22.5, DECK_Y + 0.08, -11.25), [
+                 "metadata/role = \"tanghe_spawn_nw_ferry\"",
              ])
     add_node(lines, "DownstreamDefenseLine", "GameplayInterface/HomeBaseAnchors", "Marker3D",
-             xform_rot_y(0, 0.0, 0.0, 17.5), [
-                 "metadata/exit_z = 17.5",
-                 "metadata/exit_row = 14",
+             xform_rot_y(0, 0.0, 0.0, HALF_L), [
+                 f"metadata/exit_z = {HALF_L:g}",
+                 f"metadata/exit_row = {GRID_ROWS}",
                  "metadata/defense_hp = 3",
              ])
 
-    # 网格辅助线（覆盖主河道 10×14 + 上游 2 行 + 水闸 1 行 + 4 个 2×3 港湾）
+    # 16×16 河道 + 4 港湾辅助网格线（按 G 开关）
     add_node(lines, "GridSubtleGuides", "GameplayInterface", "Node3D", extra=["visible = false"])
-    # 主河道纵线 col 0..10 (Z: -25.0 .. +17.5, len=42.5, center=-3.75)
     for c in range(0, GRID_COLS + 1):
         gx = ORIGIN_X + c * CELL
         add_node(lines, f"GridColLine_{c}", "GameplayInterface/GridSubtleGuides", "MeshInstance3D",
-                 xform_scale(0.06, 0.01, 42.5, gx, 0.04, -3.75), [
-                     'material_override = ExtResource("mat_grid")',
-                     "cast_shadow = 0",
-                     'mesh = SubResource("BoxMesh_unit")',
+                 xform_scale(0.06, 0.01, GRID_ROWS * CELL + 7.5, gx, 0.04, -3.75), [
+                     'material_override = ExtResource("mat_grid")', "cast_shadow = 0", 'mesh = SubResource("BoxMesh_unit")'
                  ])
-    # 主河道横线 row -3..14 (X: -12.5..+12.5, len=25.0)
     for r in range(-3, GRID_ROWS + 1):
         gz = ORIGIN_Z + r * CELL
         add_node(lines, f"GridRowLine_{r + 3}", "GameplayInterface/GridSubtleGuides", "MeshInstance3D",
-                 xform_scale(25.0, 0.01, 0.06, 0.0, 0.04, gz), [
-                     'material_override = ExtResource("mat_grid")',
-                     "cast_shadow = 0",
-                     'mesh = SubResource("BoxMesh_unit")',
+                 xform_scale(GRID_COLS * CELL, 0.01, 0.06, 0.0, 0.04, gz), [
+                     'material_override = ExtResource("mat_grid")', "cast_shadow = 0", 'mesh = SubResource("BoxMesh_unit")'
                  ])
-    # 4 个港湾网格线
     for hname, c0, c1, r0, r1, _, _, _ in harbors:
-        x0 = ORIGIN_X + c0 * CELL
-        x1 = ORIGIN_X + (c1 + 1) * CELL
-        z0 = ORIGIN_Z + r0 * CELL
-        z1 = ORIGIN_Z + (r1 + 1) * CELL
+        x0, x1 = ORIGIN_X + c0 * CELL, ORIGIN_X + (c1 + 1) * CELL
+        z0, z1 = ORIGIN_Z + r0 * CELL, ORIGIN_Z + (r1 + 1) * CELL
         for ci in range(c0, c1 + 2):
-            gx = ORIGIN_X + ci * CELL
             add_node(lines, f"Grid_{hname}_C{ci}", "GameplayInterface/GridSubtleGuides", "MeshInstance3D",
-                     xform_scale(0.06, 0.01, z1 - z0, gx, 0.04, (z0 + z1) * 0.5), [
-                         'material_override = ExtResource("mat_grid")',
-                         "cast_shadow = 0",
-                         'mesh = SubResource("BoxMesh_unit")',
+                     xform_scale(0.06, 0.01, z1 - z0, ORIGIN_X + ci * CELL, 0.04, (z0 + z1) * 0.5), [
+                         'material_override = ExtResource("mat_grid")', "cast_shadow = 0", 'mesh = SubResource("BoxMesh_unit")'
                      ])
         for ri in range(r0, r1 + 2):
-            gz = ORIGIN_Z + ri * CELL
             add_node(lines, f"Grid_{hname}_R{ri}", "GameplayInterface/GridSubtleGuides", "MeshInstance3D",
-                     xform_scale(x1 - x0, 0.01, 0.06, (x0 + x1) * 0.5, 0.04, gz), [
-                         'material_override = ExtResource("mat_grid")',
-                         "cast_shadow = 0",
-                         'mesh = SubResource("BoxMesh_unit")',
+                     xform_scale(x1 - x0, 0.01, 0.06, (x0 + x1) * 0.5, 0.04, ORIGIN_Z + ri * CELL), [
+                         'material_override = ExtResource("mat_grid")', "cast_shadow = 0", 'mesh = SubResource("BoxMesh_unit")'
                      ])
 
     # ─── Stage ───
     add_node(lines, "Stage", ".", "Node3D")
 
-    # 1. WaterAndRiverbed (保留热文件红线 RiverBedBody + HD2DRiverWater)
+    # 1. WaterAndRiverbed（保留热文件红线 RiverBedBody + HD2DRiverWater）
     add_node(lines, "WaterAndRiverbed", "Stage", "Node3D")
-    add_node(lines, "RiverBed", "Stage/WaterAndRiverbed", "MeshInstance3D", xform_rot_y(0, 0, -0.95, 0), [
-        'material_override = ExtResource("mat_riverbed")',
-        'mesh = SubResource("BoxMesh_riverbed")',
+    add_node(lines, "RiverBed", "Stage/WaterAndRiverbed", "MeshInstance3D", xform_rot_y(0, 0, -1.25, 0), [
+        'material_override = ExtResource("mat_riverbed")', 'mesh = SubResource("BoxMesh_riverbed")'
     ])
     add_node(lines, "RiverBedBody", "Stage/WaterAndRiverbed/RiverBed", "StaticBody3D", extra=["collision_mask = 0"])
     add_node(lines, "CollisionShape3D", "Stage/WaterAndRiverbed/RiverBed/RiverBedBody", "CollisionShape3D",
              extra=['shape = SubResource("BoxShape3D_riverbed")'])
     add_node(lines, "HD2DRiverWater", "Stage/WaterAndRiverbed", "MeshInstance3D", extra=[
-        'material_override = ExtResource("mat_water")',
-        "cast_shadow = 0",
-        'mesh = SubResource("PlaneMesh_water")',
+        'material_override = ExtResource("mat_water")', "cast_shadow = 0", 'mesh = SubResource("PlaneMesh_water")'
     ])
 
-    # 2. NorthWallAndWatergate (正中 4 格宽北水闸 col 3..6 + 两侧翼墩严格封闭 col 0..2 / 7..9 + 左右收束堡墙)
+    # 2. NorthWallAndWatergate（居中 6 格北水闸 col 5..10 + 12.5m 厚顶花岗岩城墙，100% 封死城外防刷怪穿帮）
     nw_p = "Stage/NorthWallAndWatergate"
     add_node(lines, "NorthWallAndWatergate", "Stage", "Node3D")
-    # 居中北水闸：scale.x = 2.0 => 总宽 20m ([-10, +10])，门洞净宽 10m ([-5, +5] = 4 格 col 3..6！)
-    add_inst(lines, "NorthWatergate", nw_p, "mdl_watergate", xform_rot_y(0, 0.0, 0.0, -18.75, sx=2.0, sy=1.0, sz=1.0))
-    # 两侧水闸翼墩（严密封闭 col 0: [-12.5, -10.0] 与 col 9: [+10.0, +12.5] 的 row -1）
-    add_node(lines, "WatergateWing_West", nw_p, "MeshInstance3D", xform_rot_y(0, -11.25, 0.28, -18.75), [
-        'material_override = ExtResource("mat_const_stone")',
-        'mesh = SubResource("BoxMesh_watergate_wing")',
-    ])
-    add_node(lines, "WatergateWing_East", nw_p, "MeshInstance3D", xform_rot_y(0, 11.25, 0.28, -18.75), [
-        'material_override = ExtResource("mat_const_stone")',
-        'mesh = SubResource("BoxMesh_watergate_wing")',
-    ])
-    add_node(lines, "WatergateWingColliders", nw_p, "StaticBody3D", extra=["collision_mask = 0"])
-    add_node(lines, "WingCol_W", f"{nw_p}/WatergateWingColliders", "CollisionShape3D",
-             xform_rot_y(0, -11.25, 0.4, -18.75), ['shape = SubResource("BoxShape3D_watergate_wing")'])
-    add_node(lines, "WingCol_E", f"{nw_p}/WatergateWingColliders", "CollisionShape3D",
-             xform_rot_y(0, 11.25, 0.4, -18.75), ['shape = SubResource("BoxShape3D_watergate_wing")'])
-    # 北西收束堡墙（从西转角 X=-24.0 衔接到水闸西墩 X=-10.0）
-    add_inst(lines, "NorthWestCorner", nw_p, "mdl_wall_corner", xform_rot_y(90, -24.0, BANK_Y, -16.25))
-    add_inst(lines, "NorthWall_West_1", nw_p, "mdl_wall_6m", xform_rot_y(0, -22.5, BANK_Y, -18.75))
-    add_inst(lines, "NorthWall_West_2", nw_p, "mdl_wall_6m", xform_rot_y(0, -17.5, BANK_Y, -18.75))
-    add_inst(lines, "NorthWall_West_Bastion", nw_p, "mdl_bastion_4m", xform_rot_y(0, -13.8, BANK_Y, -18.75))
-    # 北东收束堡墙（从水闸东墩 X=+10.0 衔接到东转角 X=+24.0）
-    add_inst(lines, "NorthWall_East_Bastion", nw_p, "mdl_bastion_4m", xform_rot_y(0, 9.8, BANK_Y, -18.75))
-    add_inst(lines, "NorthWall_East_1", nw_p, "mdl_wall_6m", xform_rot_y(0, 12.5, BANK_Y, -18.75))
-    add_inst(lines, "NorthWall_East_2", nw_p, "mdl_wall_6m", xform_rot_y(0, 16.5, BANK_Y, -18.75))
-    add_inst(lines, "NorthEastCorner", nw_p, "mdl_wall_corner", xform_rot_y(0, 21.5, BANK_Y, -18.75))
-    # 上游闸前导流护桩（位于闸门两侧墩外，不阻挡 col 3..6 通道）
+    # 居中北水闸：净宽 15.0m ([-7.5, +7.5] = 6 格 col 5..10)
+    add_inst(lines, "NorthWatergate", nw_p, "mdl_watergate", xform_rot_y(0, 0.0, 0.0, -21.25, sx=3.0, sy=1.12, sz=1.1))
+    wall_thick = 12.5
+    wall_south_z = -HALF_L
+    wall_cz = wall_south_z - wall_thick * 0.5
+    wall_h = 5.8
+    # 左右超厚花岗岩城墙（从门洞边 ±7.5 延伸至 ±44，顶部马道平齐、绝不露墙外）
+    for side, sname in ((-1, "West"), (1, "East")):
+        seg_w = 36.5
+        cx = side * (7.5 + seg_w * 0.5)
+        add_box(lines, f"NorthWallBase_{sname}", nw_p, seg_w, BANK_Y + 1.5, wall_thick + 0.4, "Mat_StoneDark", cx, (BANK_Y - 1.5) * 0.5, wall_cz)
+        add_box(lines, f"NorthWallBody_{sname}", nw_p, seg_w, wall_h, wall_thick, "Mat_StoneWall", cx, BANK_Y + wall_h * 0.5, wall_cz)
+        add_box(lines, f"NorthWallTop_{sname}", nw_p, seg_w, 0.28, wall_thick + 0.2, "Mat_Flagstone", cx, BANK_Y + wall_h + 0.14, wall_cz)
+        add_box(lines, f"NorthWallParapet_{sname}", nw_p, seg_w, 0.58, 0.45, "Mat_StoneDark", cx, BANK_Y + wall_h + 0.45, wall_south_z - 0.24)
+        # 敌台凸墩
+        bx = side * 15.5
+        add_box(lines, f"NorthBastion_{sname}", nw_p, 5.8, wall_h + 0.55, wall_thick + 1.0, "Mat_StoneWall", bx, BANK_Y + (wall_h + 0.55) * 0.5, wall_cz + 0.2)
+        # 城墙静态碰撞体
+        add_node(lines, f"NorthWallCol_{sname}", nw_p, "StaticBody3D", extra=["collision_mask = 0"])
+        add_node(lines, "Col", f"{nw_p}/NorthWallCol_{sname}", "CollisionShape3D",
+                 xform_scale(seg_w, wall_h + 2.0, wall_thick, cx, BANK_Y + wall_h * 0.5, wall_cz),
+                 ['shape = SubResource("BoxShape3D_unit")'])
+    # 水闸上方跨河宽厚石桥顶（与两侧厚城墙马道平齐封死）
+    add_box(lines, "NorthGateTopBridge", nw_p, 16.5, 1.5, wall_thick, "Mat_StoneWall", 0.0, BANK_Y + wall_h - 0.65, wall_cz)
+    add_box(lines, "NorthGateTopWalk", nw_p, 16.5, 0.28, wall_thick + 0.2, "Mat_Flagstone", 0.0, BANK_Y + wall_h + 0.14, wall_cz)
+    add_box(lines, "NorthGatePlaque", nw_p, 6.4, 0.95, 0.30, "Mat_WoodDark", 0.0, BANK_Y + wall_h - 0.45, wall_south_z + 0.12)
+    # 上游导流护桩
     add_node(lines, "UpstreamGuidePilings", nw_p, "Node3D")
     for pname, px, pz, rot in [
-        ("GuidePiling_NW1", -5.45, -20.6, 15),
-        ("GuidePiling_NW2", -5.45, -23.0, 58),
-        ("GuidePiling_NE1", 5.45, -20.6, -22),
-        ("GuidePiling_NE2", 5.45, -23.0, 40),
+        ("GuidePiling_NW", -8.0, -23.5, 15), ("GuidePiling_NE", 8.0, -23.5, -22),
     ]:
         add_inst(lines, pname, f"{nw_p}/UpstreamGuidePilings", "mdl_piling", xform_rot_y(rot, px, 0.0, pz))
 
-    # 3. WestBankAndFortress (西岸 X=-12.5 + 西北/西南两个内凹 2×3 港湾小本营 + 完整西堡墙 X=-24.0)
-    wb_p = "Stage/WestBankAndFortress"
-    add_node(lines, "WestBankAndFortress", "Stage", "Node3D")
-    w_emb = f"{wb_p}/EmbankmentsAndPiers"
-    add_node(lines, "EmbankmentsAndPiers", wb_p, "Node3D")
-    # 主河道西岸驳岸（在港湾口处断开：NW Z=-10..-2.5，SW Z=+5.0..+12.5）
-    add_embankment_line_z(lines, "WestMain_N", w_emb, -12.5, -20.0, -10.0, face_east=True)
-    add_embankment_line_z(lines, "WestMain_Mid", w_emb, -12.5, -2.5, 5.0, face_east=True)
-    add_embankment_line_z(lines, "WestMain_S", w_emb, -12.5, 12.5, 17.5, face_east=True)
-    # 西北港湾 (X: -17.5..-12.5, Z: -10.0..-2.5) 三面内壁 + 后壁内嵌河埠石阶
-    add_embankment_line_x(lines, "WestHarborNW_NorthWall", w_emb, -17.5, -12.5, -10.0, face_south=True)
-    add_embankment_line_x(lines, "WestHarborNW_SouthWall", w_emb, -17.5, -12.5, -2.5, face_south=False)
-    add_embankment_line_z(lines, "WestHarborNW_BackN", w_emb, -17.5, -10.0, -7.5, face_east=True)
-    add_inst(lines, "WestPier_HarborNW", w_emb, "mdl_pier_4m", xform_rot_y(-90, -18.75, 0.0, -5.0))
-    # 西南港湾 (X: -17.5..-12.5, Z: +5.0..+12.5) 三面内壁 + 后壁内嵌河埠石阶
-    add_embankment_line_x(lines, "WestHarborSW_NorthWall", w_emb, -17.5, -12.5, 5.0, face_south=True)
-    add_embankment_line_x(lines, "WestHarborSW_SouthWall", w_emb, -17.5, -12.5, 12.5, face_south=False)
-    add_embankment_line_z(lines, "WestHarborSW_BackN", w_emb, -17.5, 5.0, 7.5, face_east=True)
-    add_inst(lines, "WestPier_HarborSW", w_emb, "mdl_pier_4m", xform_rot_y(-90, -18.75, 0.0, 10.0))
-    # 西岸外侧/北侧/南侧收边驳岸
-    add_embankment_line_z(lines, "WestOuter_Line", w_emb, -25.0, -20.0, 17.5, face_east=False)
-    add_embankment_line_x(lines, "WestNorth_Edge", w_emb, -25.0, -12.5, -20.0, face_south=False)
-    add_embankment_line_x(lines, "WestSouth_Edge", w_emb, -25.0, -12.5, 17.5, face_south=True)
+    # 3 & 4. 东西两岸（WestBankAndFortress / EastBankAndFortress：连续浙南马头墙民居 + 4 处亮灯嵌入港湾）
+    for side, bank_name in ((-1, "WestBankAndFortress"), (1, "EastBankAndFortress")):
+        bp = f"Stage/{bank_name}"
+        add_node(lines, bank_name, "Stage", "Node3D")
+        emb_p = f"{bp}/EmbankmentsAndPiers"
+        add_node(lines, "EmbankmentsAndPiers", bp, "Node3D")
+        res_p = f"{bp}/ResidentialDistrict"
+        add_node(lines, "ResidentialDistrict", bp, "Node3D")
 
-    # 西岸青石板铺装与地基（严格避开 2 个港湾水面 X=-17.5..-12.5）
-    w_pave = f"{wb_p}/PavingAndFoundation"
-    add_node(lines, "PavingAndFoundation", wb_p, "Node3D")
-    # 后排通长岸台 X in [-25.0, -17.5], Z in [-20.0, +17.5] (首段 2.5m + 7 段 5.0m = 37.5m)
-    add_inst(lines, "WestPave_BackW_N0", w_pave, "mdl_pave_2x4", xform_rot_y(-90, -25.0, BANK_Y + 0.005, -20.0))
-    add_inst(lines, "WestPave_BackE_N0", w_pave, "mdl_pave_2x4", xform_rot_y(-90, -20.0, BANK_Y + 0.003, -20.0))
-    for zi, z_top in enumerate([-12.5, -7.5, -2.5, 2.5, 7.5, 12.5, 17.5]):
-        dy = 0.006 if (zi % 2 == 0) else 0.002
-        add_inst(lines, f"WestPave_BackW_{zi}", w_pave, "mdl_pave_4x4", xform_rot_y(0, -25.0, BANK_Y + dy, z_top))
-        in_pier = (z_top in (-2.5, 12.5))
-        if not in_pier:
-            add_inst(lines, f"WestPave_BackE_{zi}", w_pave, "mdl_pave_2x4", xform_rot_y(0, -20.0, BANK_Y + dy - 0.002, z_top))
-    # 港湾之间的伸出岸台（X: -17.5..-12.5）
-    # 北段 Z: -20.0..-10.0 (长 10.0m)
-    add_inst(lines, "WestSpurPave_N1", w_pave, "mdl_pave_4x4", xform_rot_y(0, -17.5, BANK_Y + 0.004, -15.0))
-    add_inst(lines, "WestSpurPave_N2", w_pave, "mdl_pave_4x4", xform_rot_y(0, -17.5, BANK_Y + 0.002, -10.0))
-    # 中段隔堤 Z: -2.5..+5.0 (长 7.5m)
-    add_inst(lines, "WestSpurPave_Mid1", w_pave, "mdl_pave_4x4", xform_rot_y(0, -17.5, BANK_Y + 0.004, 2.5))
-    add_inst(lines, "WestSpurPave_Mid2", w_pave, "mdl_pave_2x4", xform_rot_y(-90, -17.5, BANK_Y + 0.002, 2.5))
-    # 南段收口 Z: +12.5..+17.5 (长 5.0m)
-    add_inst(lines, "WestSpurPave_S", w_pave, "mdl_pave_4x4", xform_rot_y(0, -17.5, BANK_Y + 0.004, 17.5))
-    # 西岸实心地基
-    add_node(lines, "WestFoundation_Main", w_pave, "MeshInstance3D", xform_rot_y(0, -21.3, 0.08, -1.25), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_main")',
-    ])
-    add_node(lines, "WestFoundation_SpurN", w_pave, "MeshInstance3D", xform_rot_y(0, -15.0, 0.08, -15.0), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_n")',
-    ])
-    add_node(lines, "WestFoundation_SpurMid", w_pave, "MeshInstance3D", xform_rot_y(0, -15.0, 0.08, 1.25), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_mid")',
-    ])
-    add_node(lines, "WestFoundation_SpurS", w_pave, "MeshInstance3D", xform_rot_y(0, -15.0, 0.08, 15.0), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_s")',
-    ])
+        face_east = (side == -1)
+        inner_x = side * HALF_W             # ±20.0
+        harbor_back_x = side * (HALF_W + 5.0)  # ±25.0
+        house_rot = 90.0 if side == -1 else -90.0
 
-    # 西堡墙完全围合 (X = -24.0, Z = -16.25..+17.5)
-    w_wall = f"{wb_p}/FortressWallAndBastions"
-    add_node(lines, "FortressWallAndBastions", wb_p, "Node3D")
-    add_inst(lines, "WestWall_01", w_wall, "mdl_wall_6m", xform_rot_y(90, -24.0, BANK_Y, -8.75))
-    add_inst(lines, "WestBastion_Mid", w_wall, "mdl_bastion_4m", xform_rot_y(90, -24.0, BANK_Y, -3.75))
-    add_inst(lines, "WestWall_02", w_wall, "mdl_wall_6m", xform_rot_y(90, -24.0, BANK_Y, 3.75))
-    add_inst(lines, "WestBastion_Mid2", w_wall, "mdl_bastion_4m", xform_rot_y(90, -24.0, BANK_Y, 8.75))
-    add_inst(lines, "WestWall_03", w_wall, "mdl_wall_6m", xform_rot_y(90, -24.0, BANK_Y, 15.0))
-    add_inst(lines, "WestBastion_S", w_wall, "mdl_bastion_4m", xform_rot_y(90, -24.0, BANK_Y, 17.5))
+        # 主河道沿河驳岸（在港湾口 row 2..4 [-15..-7.5] 和 row 10..12 [+5..+12.5] 断开）
+        add_embankment_line_z(lines, "MainBank_N", emb_p, inner_x, -20.0, -15.0, face_east)
+        add_embankment_line_z(lines, "MainBank_Mid", emb_p, inner_x, -7.5, 5.0, face_east)
+        add_embankment_line_z(lines, "MainBank_S", emb_p, inner_x, 12.5, 20.0, face_east)
 
-    # 西岸两座港湾小本营兵站敞亭
-    add_inst(lines, "HarborBasePavilion_NW", wb_p, "mdl_pavilion", xform_rot_y(0, -21.1, BANK_Y, -6.25))
-    add_node(lines, "PavilionLanternLight", f"{wb_p}/HarborBasePavilion_NW", "OmniLight3D", xform_rot_y(0, 0, 2.0, 0), [
-        "light_color = Color(1, 0.66, 0.28, 1)", "light_energy = 1.15",
-        "omni_range = 13.0", "omni_attenuation = 1.15",
-    ])
-    add_inst(lines, "HarborBasePavilion_SW", wb_p, "mdl_pavilion", xform_rot_y(0, -21.1, BANK_Y, 8.75))
-    add_node(lines, "PavilionLanternLight", f"{wb_p}/HarborBasePavilion_SW", "OmniLight3D", xform_rot_y(0, 0, 2.0, 0), [
-        "light_color = Color(1, 0.66, 0.28, 1)", "light_energy = 1.15",
-        "shadow_enabled = true", "shadow_bias = 0.08",
-        "omni_range = 13.5", "omni_attenuation = 1.15",
-    ])
+        # 两个内凹 2×3 港湾内壁 + 后壁河埠石阶
+        for htag, z0, z1 in (("NW" if side == -1 else "NE", -15.0, -7.5), ("SW" if side == -1 else "SE", 5.0, 12.5)):
+            x0, x1 = (harbor_back_x, inner_x) if side == -1 else (inner_x, harbor_back_x)
+            add_embankment_line_x(lines, f"Harbor{htag}_NWall", emb_p, x0, x1, z0, face_south=True)
+            add_embankment_line_x(lines, f"Harbor{htag}_SWall", emb_p, x0, x1, z1, face_south=False)
+            add_embankment_line_z(lines, f"Harbor{htag}_BackN", emb_p, harbor_back_x, z0, z0 + 2.5, face_east)
+            pier_x = harbor_back_x + side * 1.25
+            pier_rot = -90.0 if side == -1 else 90.0
+            add_inst(lines, f"HarborPier_{htag}", emb_p, "mdl_pier_4m", xform_rot_y(pier_rot, pier_x, 0.0, (z0 + z1) * 0.5))
 
-    # 4. EastBankAndFortress (东岸严格对称 + 东北/东南两个内凹 2×3 港湾小本营 + 完整东堡墙 X=+24.0)
-    eb_p = "Stage/EastBankAndFortress"
-    add_node(lines, "EastBankAndFortress", "Stage", "Node3D")
-    e_emb = f"{eb_p}/EmbankmentsAndPiers"
-    add_node(lines, "EmbankmentsAndPiers", eb_p, "Node3D")
-    add_embankment_line_z(lines, "EastMain_N", e_emb, 12.5, -20.0, -10.0, face_east=False)
-    add_embankment_line_z(lines, "EastMain_Mid", e_emb, 12.5, -2.5, 5.0, face_east=False)
-    add_embankment_line_z(lines, "EastMain_S", e_emb, 12.5, 12.5, 17.5, face_east=False)
-    # 东北港湾 (X: 12.5..17.5, Z: -10.0..-2.5)
-    add_embankment_line_x(lines, "EastHarborNE_NorthWall", e_emb, 12.5, 17.5, -10.0, face_south=True)
-    add_embankment_line_x(lines, "EastHarborNE_SouthWall", e_emb, 12.5, 17.5, -2.5, face_south=False)
-    add_embankment_line_z(lines, "EastHarborNE_BackN", e_emb, 17.5, -10.0, -7.5, face_east=False)
-    add_inst(lines, "EastPier_HarborNE", e_emb, "mdl_pier_4m", xform_rot_y(90, 18.75, 0.0, -5.0))
-    # 东南港湾 (X: 12.5..17.5, Z: +5.0..+12.5)
-    add_embankment_line_x(lines, "EastHarborSE_NorthWall", e_emb, 12.5, 17.5, 5.0, face_south=True)
-    add_embankment_line_x(lines, "EastHarborSE_SouthWall", e_emb, 12.5, 17.5, 12.5, face_south=False)
-    add_embankment_line_z(lines, "EastHarborSE_BackN", e_emb, 17.5, 5.0, 7.5, face_east=False)
-    add_inst(lines, "EastPier_HarborSE", e_emb, "mdl_pier_4m", xform_rot_y(90, 18.75, 0.0, 10.0))
-    # 东岸外侧/北侧/南侧收边驳岸
-    add_embankment_line_z(lines, "EastOuter_Line", e_emb, 25.0, -20.0, 17.5, face_east=True)
-    add_embankment_line_x(lines, "EastNorth_Edge", e_emb, 12.5, 25.0, -20.0, face_south=False)
-    add_embankment_line_x(lines, "EastSouth_Edge", e_emb, 12.5, 25.0, 17.5, face_south=True)
+        # 实心青石岸台与碰撞体（避开两个港湾水面）
+        bank_h = BANK_Y + 1.6
+        bank_cy = (BANK_Y - 1.6) * 0.5
+        # 外侧通长主台地 (±25..±45)
+        add_box(lines, "Foundation_Outer", bp, 20.0, bank_h, 48.0, "Mat_Flagstone", side * 35.0, bank_cy, 0.0)
+        add_node(lines, "OuterBankCol", bp, "StaticBody3D", extra=["collision_mask = 0"])
+        add_node(lines, "Col", f"{bp}/OuterBankCol", "CollisionShape3D",
+                 xform_scale(20.0, bank_h, 48.0, side * 35.0, bank_cy, 0.0), ['shape = SubResource("BoxShape3D_unit")'])
+        # 三段凸出岸台 (±20..±25)
+        for stag, z0, z1 in (("N", -20.0, -15.0), ("Mid", -7.5, 5.0), ("S", 12.5, 20.0)):
+            zc, zl = (z0 + z1) * 0.5, z1 - z0
+            add_box(lines, f"Foundation_Spur_{stag}", bp, 5.0, bank_h, zl, "Mat_Flagstone", side * 22.5, bank_cy, zc)
+            add_node(lines, f"SpurCol_{stag}", bp, "StaticBody3D", extra=["collision_mask = 0"])
+            add_node(lines, "Col", f"{bp}/SpurCol_{stag}", "CollisionShape3D",
+                     xform_scale(5.0, bank_h, zl, side * 22.5, bank_cy, zc), ['shape = SubResource("BoxShape3D_unit")'])
 
-    # 东岸青石板铺装与地基
-    e_pave = f"{eb_p}/PavingAndFoundation"
-    add_node(lines, "PavingAndFoundation", eb_p, "Node3D")
-    add_inst(lines, "EastPave_BackW_N0", e_pave, "mdl_pave_2x4", xform_rot_y(-90, 17.5, BANK_Y + 0.003, -20.0))
-    add_inst(lines, "EastPave_BackE_N0", e_pave, "mdl_pave_2x4", xform_rot_y(-90, 20.0, BANK_Y + 0.005, -20.0))
-    for zi, z_top in enumerate([-12.5, -7.5, -2.5, 2.5, 7.5, 12.5, 17.5]):
-        dy = 0.006 if (zi % 2 == 0) else 0.002
-        in_pier = (z_top in (-2.5, 12.5))
-        if not in_pier:
-            add_inst(lines, f"EastPave_BackW_{zi}", e_pave, "mdl_pave_2x4", xform_rot_y(0, 17.5, BANK_Y + dy - 0.002, z_top))
-        add_inst(lines, f"EastPave_BackE_{zi}", e_pave, "mdl_pave_4x4", xform_rot_y(0, 20.0, BANK_Y + dy, z_top))
-    add_inst(lines, "EastSpurPave_N1", e_pave, "mdl_pave_4x4", xform_rot_y(0, 12.5, BANK_Y + 0.004, -15.0))
-    add_inst(lines, "EastSpurPave_N2", e_pave, "mdl_pave_4x4", xform_rot_y(0, 12.5, BANK_Y + 0.002, -10.0))
-    add_inst(lines, "EastSpurPave_Mid1", e_pave, "mdl_pave_4x4", xform_rot_y(0, 12.5, BANK_Y + 0.004, 2.5))
-    add_inst(lines, "EastSpurPave_Mid2", e_pave, "mdl_pave_2x4", xform_rot_y(-90, 12.5, BANK_Y + 0.002, 2.5))
-    add_inst(lines, "EastSpurPave_S", e_pave, "mdl_pave_4x4", xform_rot_y(0, 12.5, BANK_Y + 0.004, 17.5))
-    add_node(lines, "EastFoundation_Main", e_pave, "MeshInstance3D", xform_rot_y(0, 21.3, 0.08, -1.25), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_main")',
-    ])
-    add_node(lines, "EastFoundation_SpurN", e_pave, "MeshInstance3D", xform_rot_y(0, 15.0, 0.08, -15.0), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_n")',
-    ])
-    add_node(lines, "EastFoundation_SpurMid", e_pave, "MeshInstance3D", xform_rot_y(0, 15.0, 0.08, 1.25), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_mid")',
-    ])
-    add_node(lines, "EastFoundation_SpurS", e_pave, "MeshInstance3D", xform_rot_y(0, 15.0, 0.08, 15.0), [
-        'material_override = ExtResource("mat_ground")',
-        'mesh = SubResource("BoxMesh_bank_spur_s")',
-    ])
+        # ── 连续浙南马头墙民居群（按网页定稿高度防遮挡排布） ──
+        # (a) 北段临水民居 (Z: -20..-15)
+        add_zhenan_house(lines, "House_NorthCorner", res_p, side * 22.9, BANK_Y, -17.5,
+                         w=4.4, d=4.0, h=3.4, rot_y=house_rot, stories=2, matou=True, warm_wall=True, add_collider=True)
+        add_yard_props(lines, "Props_NorthCorner", res_p, inner_x + side * 0.55, BANK_Y, -17.5)
 
-    # 东堡墙完全围合 (X = +24.0, Z = -16.25..+17.5)
-    e_wall = f"{eb_p}/FortressWallAndBastions"
-    add_node(lines, "FortressWallAndBastions", eb_p, "Node3D")
-    add_inst(lines, "EastWall_01", e_wall, "mdl_wall_6m", xform_rot_y(-90, 24.0, BANK_Y, -16.25))
-    add_inst(lines, "EastBastion_Mid", e_wall, "mdl_bastion_4m", xform_rot_y(-90, 24.0, BANK_Y, -8.75))
-    add_inst(lines, "EastWall_02", e_wall, "mdl_wall_6m", xform_rot_y(-90, 24.0, BANK_Y, -3.75))
-    add_inst(lines, "EastBastion_Mid2", e_wall, "mdl_bastion_4m", xform_rot_y(-90, 24.0, BANK_Y, 3.75))
-    add_inst(lines, "EastWall_03", e_wall, "mdl_wall_6m", xform_rot_y(-90, 24.0, BANK_Y, 8.75))
-    add_inst(lines, "EastBastion_S", e_wall, "mdl_bastion_4m", xform_rot_y(-90, 24.0, BANK_Y, 12.5))
+        # (b) 中段 12.5m 繁华临水街区 (Z: -7.5..+5.0)：北首压低为 1 层不遮挡北港湾船只，中南段错落起 2 层茶楼 + 古榕树
+        add_zhenan_house(lines, "House_Mid_1", res_p, side * 23.0, BANK_Y, -5.2,
+                         w=4.2, d=3.8, h=2.4, rot_y=house_rot, stories=1, matou=False, warm_wall=True, add_collider=True)
+        add_zhenan_house(lines, "House_Mid_2", res_p, side * 23.0, BANK_Y, -1.0,
+                         w=4.2, d=4.0, h=3.0, rot_y=house_rot, stories=2, matou=True, warm_wall=False, add_collider=True)
+        add_zhenan_house(lines, "House_Mid_3", res_p, side * 23.0, BANK_Y, 3.0,
+                         w=3.8, d=3.8, h=2.7, rot_y=house_rot, stories=1, matou=True, warm_wall=True, add_collider=True)
+        add_tree(lines, "BanyanTree_Mid", res_p, inner_x + side * 0.72, BANK_Y, 0.8, s=0.78)
+        add_yard_props(lines, "Props_Mid", res_p, inner_x + side * 0.55, BANK_Y, -3.5)
 
-    # 东岸两座港湾小本营兵站敞亭
-    add_inst(lines, "HarborBasePavilion_NE", eb_p, "mdl_pavilion", xform_rot_y(0, 21.1, BANK_Y, -6.25))
-    add_node(lines, "PavilionLanternLight", f"{eb_p}/HarborBasePavilion_NE", "OmniLight3D", xform_rot_y(0, 0, 2.0, 0), [
-        "light_color = Color(1, 0.66, 0.28, 1)", "light_energy = 1.15",
-        "omni_range = 13.0", "omni_attenuation = 1.15",
-    ])
-    add_inst(lines, "HarborBasePavilion_SE", eb_p, "mdl_pavilion", xform_rot_y(0, 21.1, BANK_Y, 8.75))
-    add_node(lines, "PavilionLanternLight", f"{eb_p}/HarborBasePavilion_SE", "OmniLight3D", xform_rot_y(0, 0, 2.0, 0), [
-        "light_color = Color(1, 0.66, 0.28, 1)", "light_energy = 1.15",
-        "omni_range = 13.0", "omni_attenuation = 1.15",
-    ])
+        # (c) 南段拐角临水民居 (Z: +12.5..+20.0)：压低檐口不遮挡南港湾船只
+        add_zhenan_house(lines, "House_SouthCorner", res_p, side * 23.1, BANK_Y, 16.8,
+                         w=5.8, d=3.8, h=2.2, rot_y=house_rot, stories=1, matou=False, warm_wall=True, add_collider=True)
+        add_yard_props(lines, "Props_SouthCorner", res_p, inner_x + side * 0.55, BANK_Y, 15.8)
 
-    # 5. CentralConstructionPier (江心抢建石墩：2×4 格 col 4..5, row 4..7 => X:-2.5..+2.5, Z:-7.5..+2.5, 顶面 0.56m)
-    cp_p = "Stage/CentralConstructionPier"
-    add_node(lines, "CentralConstructionPier", "Stage", "Node3D")
-    add_node(lines, "PierStoneBase", cp_p, "MeshInstance3D", xform_rot_y(0, 0.0, -0.20, -2.5), [
-        'material_override = ExtResource("mat_const_stone")',
-        'mesh = SubResource("BoxMesh_central_pier_base")',
-    ])
-    # 精准静态碰撞体（与 2×4 格精确对齐，顶面 0.56m，不漏脚不穿模）
-    add_node(lines, "CentralPierCollider", cp_p, "StaticBody3D", extra=["collision_mask = 0"])
-    add_node(lines, "PierBoxShape", f"{cp_p}/CentralPierCollider", "CollisionShape3D",
-             xform_rot_y(0, 0.0, PIER_TOP_Y - 0.78, -2.5), [
-                 'shape = SubResource("BoxShape3D_central_pier")',
-             ])
-    # 顶面铺装：2 块 5×5m (Z:-7.5..-2.5 与 Z:-2.5..+2.5) => 精确 5.0m × 10.0m!
-    add_inst(lines, "PierTopPave_N", cp_p, "mdl_pave_4x4", xform_rot_y(0, -2.5, PIER_TOP_Y, -2.5))
-    add_inst(lines, "PierTopPave_S", cp_p, "mdl_pave_4x4", xform_rot_y(0, -2.5, PIER_TOP_Y - 0.002, 2.5))
-    # 抢建中质感细节：四角防撞护桩 + 北缘未砌完条石与轻型脚手架
-    for pname, px, pz, rot in [
-        ("PierPiling_NW", -2.55, -7.55, 18),
-        ("PierPiling_NE", 2.55, -7.55, -35),
-        ("PierPiling_SW", -2.55, 2.55, 62),
-        ("PierPiling_SE", 2.55, 2.55, -14),
-    ]:
-        add_inst(lines, pname, cp_p, "mdl_piling", xform_rot_y(rot, px, 0.0, pz))
-    add_node(lines, "PierStoneBlock_A", cp_p, "MeshInstance3D", xform_scale(1.15, 0.45, 0.65, -1.55, PIER_TOP_Y + 0.22, -6.75), [
-        'material_override = ExtResource("mat_const_stone")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "PierStoneBlock_B", cp_p, "MeshInstance3D", xform_scale(0.85, 0.40, 0.55, 1.65, PIER_TOP_Y + 0.20, -6.80), [
-        'material_override = ExtResource("mat_const_stone")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "PierScaf_Post1", cp_p, "MeshInstance3D", xform_scale(0.12, 2.3, 0.12, -2.15, PIER_TOP_Y + 1.15, -7.05), [
-        'material_override = ExtResource("mat_scaffold")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "PierScaf_Post2", cp_p, "MeshInstance3D", xform_scale(0.12, 2.3, 0.12, -0.85, PIER_TOP_Y + 1.15, -7.05), [
-        'material_override = ExtResource("mat_scaffold")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "PierScaf_Cross", cp_p, "MeshInstance3D", xform_scale(1.6, 0.10, 0.12, -1.50, PIER_TOP_Y + 1.95, -7.05), [
-        'material_override = ExtResource("mat_scaffold")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
+        # (d) 两个嵌入港湾正门民居（亮灯木门派兵入口）+ 左右无缝配房
+        for hi, (htag, cz) in enumerate((("NW" if side == -1 else "NE", -11.25), ("SW" if side == -1 else "SE", 8.75))):
+            add_zhenan_house(lines, f"HarborHouse_{htag}", res_p, harbor_back_x + side * 3.1, BANK_Y, cz,
+                             w=5.6, d=4.2, h=3.2, rot_y=house_rot, stories=2 if hi == 0 else 1,
+                             matou=True, open_door=True, warm_wall=True)
+            add_yard_props(lines, f"HarborYardProps_{htag}", res_p, harbor_back_x + side * 0.65, BANK_Y, cz - 2.2)
 
-    # 6. SouthDefenseLine (底边 Z = +17.5 全宽 25.0m 敞开出水 + 居民区防线视觉提示，零碰撞阻挡)
-    dl_p = "Stage/SouthDefenseLine"
+        # (e) 二排纵深民居街区（±33.5，作为弹性微跟随余边缓冲）
+        for bi, bz in enumerate((-15.0, -9.0, -3.0, 3.0, 9.0, 15.0)):
+            add_zhenan_house(lines, f"BackHouse_{bi}", res_p, side * (33.5 + (bi % 2) * 1.4), BANK_Y + 0.4, bz,
+                             w=5.4, d=4.4, h=3.5, rot_y=house_rot, stories=2 if bi % 2 == 0 else 1,
+                             matou=True, warm_wall=(bi % 2 == 0))
+            if bi % 2 == 0:
+                add_tree(lines, f"BackTree_{bi}", res_p, side * 29.8, BANK_Y, bz + 2.6, s=1.05)
+
+    # 5. OptionalCentralPier（默认隐藏且碰撞禁用，供一键开关对比有岛/无岛）
+    cp_p = "Stage/OptionalCentralPier"
+    add_node(lines, "OptionalCentralPier", "Stage", "Node3D", extra=["visible = false"])
+    add_box(lines, "PierBase", cp_p, 4.9, 2.2, 7.4, "Mat_StoneWall", 0.0, PIER_TOP_Y - 1.1, -1.25)
+    add_box(lines, "PierTop", cp_p, 5.0, 0.16, 7.5, "Mat_Flagstone", 0.0, PIER_TOP_Y - 0.08, -1.25)
+    add_node(lines, "PierCollider", cp_p, "StaticBody3D", extra=["collision_mask = 0"])
+    add_node(lines, "Col", f"{cp_p}/PierCollider", "CollisionShape3D",
+             xform_scale(5.0, 2.2, 7.5, 0.0, PIER_TOP_Y - 1.1, -1.25),
+             ['shape = SubResource("BoxShape3D_unit")', "disabled = true"])
+
+    # 6. SouthDefenseLine（南岸退台贴水低屋檐 + 极低平板青石桥 + 暖红警戒浮标：0 遮挡水面且封死底边）
+    sd_p = "Stage/SouthDefenseLine"
     add_node(lines, "SouthDefenseLine", "Stage", "Node3D")
-    add_node(lines, "DefenseLineRibbon", dl_p, "MeshInstance3D", xform_scale(25.0, 0.02, 0.18, 0.0, 0.05, 17.5), [
-        'material_override = SubResource("StandardMaterial3D_defense_line")',
-        "cast_shadow = 0",
-        'mesh = SubResource("BoxMesh_unit")',
-    ])
-    for bi, bx in enumerate([-10.0, -7.5, -5.0, -2.5, 0.0, 2.5, 5.0, 7.5, 10.0]):
-        add_node(lines, f"DefenseBuoy_{bi}", dl_p, "MeshInstance3D", xform_rot_y(0, bx, 0.06, 17.5), [
-            'material_override = SubResource("StandardMaterial3D_defense_buoy")',
-            "cast_shadow = 0",
-            'mesh = SubResource("CylinderMesh_buoy")',
-        ])
+    # 警戒红线与浮标
+    add_node(lines, "DefenseLineRibbon", sd_p, "MeshInstance3D",
+             xform_scale(GRID_COLS * CELL - 0.6, 0.02, 0.28, 0.0, 0.05, HALF_L - 0.25), [
+                 'material_override = SubResource("StandardMaterial3D_defense_line")',
+                 "cast_shadow = 0", 'mesh = SubResource("BoxMesh_unit")'
+             ])
+    for bi in range(-7, 8):
+        bx = bi * 2.6
+        add_node(lines, f"DefenseBuoy_{bi + 7}", sd_p, "MeshInstance3D",
+                 xform_rot_y(0, bx, 0.14, HALF_L - 0.25), [
+                     'material_override = SubResource("StandardMaterial3D_defense_buoy")',
+                     'mesh = SubResource("CylinderMesh_buoy")'
+                 ])
+    # 左右南岸微沉低地基（中间留 15m 水巷）
+    s_bank_h = SOUTH_BANK_Y + 1.8
+    s_bank_cy = (SOUTH_BANK_Y - 1.8) * 0.5
+    for side, sname in ((-1, "West"), (1, "East")):
+        add_box(lines, f"SouthBankBase_{sname}", sd_p, 26.0, s_bank_h, 18.0, "Mat_Flagstone", side * 20.5, s_bank_cy, HALF_L + 9.0)
+    # 中央极低江南平板青石桥（退后至 Z = +22.0，桥面顶仅 Y=0.95m，零遮挡水面）
+    bridge_z = HALF_L + 2.0
+    add_box(lines, "SouthFlatBridgeDeck", sd_p, 16.5, 0.32, 2.8, "Mat_Flagstone", 0.0, 0.92, bridge_z)
+    add_box(lines, "SouthFlatBridgeCurbN", sd_p, 16.3, 0.24, 0.22, "Mat_StoneWall", 0.0, 1.18, bridge_z - 1.25)
+    add_box(lines, "SouthFlatBridgeCurbS", sd_p, 16.3, 0.24, 0.22, "Mat_StoneWall", 0.0, 1.18, bridge_z + 1.25)
+    for pi, px in enumerate((-3.8, 3.8)):
+        add_box(lines, f"SouthBridgePier_{pi}", sd_p, 0.85, 2.5, 2.9, "Mat_StoneDark", px, -0.35, bridge_z)
+    # 退台贴水低矮南岸民居（向南退后 4.8m、檐口压低，零遮挡 row 15 水面且严密封死底边画框）
+    for si, (sx, sz, sw, sh, od) in enumerate([
+        (-10.5, HALF_L + 4.8, 5.6, 1.95, True),
+        (-16.5, HALF_L + 4.8, 5.8, 2.10, True),
+        (-22.8, HALF_L + 4.8, 6.0, 2.20, False),
+        (10.5,  HALF_L + 4.8, 5.6, 1.95, True),
+        (16.5,  HALF_L + 4.8, 5.8, 2.10, True),
+        (22.8,  HALF_L + 4.8, 6.0, 2.20, False),
+    ]):
+        add_zhenan_house(lines, f"SouthFrontHouse_{si}", sd_p, sx, SOUTH_BANK_Y, sz,
+                         w=sw, d=4.0, h=sh, rot_y=180.0, stories=1, matou=False, open_door=od, warm_wall=(si % 2 == 0))
+    # 更南侧二排大宅封死底端深处水巷
+    add_zhenan_house(lines, "SouthDeepHall_Center", sd_p, 0.0, SOUTH_BANK_Y, HALF_L + 13.5,
+                     w=13.0, d=4.2, h=3.2, rot_y=180.0, stories=2, matou=True, open_door=True, warm_wall=True)
 
-    # 7. ConstructionAndDefenseProps (绞盘、马道、木栅、石堆碰撞体 —— 保留热文件节点名 StoneStackColliders & Winches)
-    pr_p = "Stage/ConstructionAndDefenseProps"
-    add_node(lines, "ConstructionAndDefenseProps", "Stage", "Node3D")
-    add_node(lines, "Winches", pr_p, "Node3D")
-    add_inst(lines, "Winch_NorthWestGate", f"{pr_p}/Winches", "mdl_winch", xform_rot_y(0, -15.1, BANK_Y, -16.1))
-    add_inst(lines, "Winch_NorthEastGate", f"{pr_p}/Winches", "mdl_winch", xform_rot_y(180, 15.1, BANK_Y, -16.1))
-
-    add_node(lines, "WallStaircases", pr_p, "Node3D")
-    add_inst(lines, "Stair_WestNorth", f"{pr_p}/WallStaircases", "mdl_stair", xform_rot_y(90, -21.7, BANK_Y, -13.3))
-    add_inst(lines, "Stair_EastNorth", f"{pr_p}/WallStaircases", "mdl_stair", xform_rot_y(90, 23.1, BANK_Y, -13.3))
-
-    add_node(lines, "BarricadesAndFences", pr_p, "Node3D")
-    add_inst(lines, "Fence_WestSouth", f"{pr_p}/BarricadesAndFences", "mdl_fence", xform_rot_y(0, -21.3, BANK_Y, 16.5))
-    add_inst(lines, "Chevaux_WestNorth", f"{pr_p}/BarricadesAndFences", "mdl_chevaux", xform_rot_y(18, -19.3, BANK_Y, -14.7))
-    add_inst(lines, "Fence_EastSouth", f"{pr_p}/BarricadesAndFences", "mdl_fence", xform_rot_y(0, 18.8, BANK_Y, 16.5))
-    add_inst(lines, "Chevaux_EastNorth", f"{pr_p}/BarricadesAndFences", "mdl_chevaux", xform_rot_y(-18, 19.3, BANK_Y, -14.7))
-
-    sb_p = f"{pr_p}/StoneBlocksAndScaffolding"
-    add_node(lines, "StoneBlocksAndScaffolding", pr_p, "Node3D")
-    add_node(lines, "StoneStack_W1_A", sb_p, "MeshInstance3D", xform_scale(1.4, 0.55, 0.75, -20.7, BANK_Y + 0.28, 1.25), [
-        'material_override = ExtResource("mat_const_stone")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "StoneStack_E1_A", sb_p, "MeshInstance3D", xform_scale(1.4, 0.55, 0.75, 20.7, BANK_Y + 0.28, 1.25), [
-        'material_override = ExtResource("mat_const_stone")', 'mesh = SubResource("BoxMesh_unit")',
-    ])
-    add_node(lines, "StoneStackColliders", sb_p, "StaticBody3D", extra=["collision_mask = 0"])
-    add_node(lines, "Col_W1", f"{sb_p}/StoneStackColliders", "CollisionShape3D", xform_rot_y(0, -20.7, BANK_Y + 0.45, 1.25), [
-        'shape = SubResource("BoxShape3D_stone_stack")',
-    ])
-    add_node(lines, "Col_E1", f"{sb_p}/StoneStackColliders", "CollisionShape3D", xform_rot_y(0, 20.7, BANK_Y + 0.45, 1.25), [
-        'shape = SubResource("BoxShape3D_stone_stack")',
-    ])
-
-    # 8. ScaleReferenceUnits (4 个港湾各 1 艘横向初始 2×1 小船 + 汤和 + 4 港湾哨兵)
-    sr_p = "Stage/ScaleReferenceUnits"
+    # 7. ScaleReferenceUnits（4 港湾静态参考船 + 汤和主角 + 演武靶，保留热文件红线）
+    su_p = "Stage/ScaleReferenceUnits"
     add_node(lines, "ScaleReferenceUnits", "Stage", "Node3D")
-    # 4 艘初始己方小船横向停放在 4 个内凹 2×3 港湾中间行水面内（占 2×1 格，船头正对主河道，开船即可沿横向轴滑入主河道）
-    # jiajing_ferry_astra 本地船头为 -Z：rot_y = -90 => 船头朝 +X（西岸朝东入河）；rot_y = +90 => 船头朝 -X（东岸朝西入河）
-    add_inst(lines, "RefFerry_HarborNW", sr_p, "mdl_ferry", xform_rot_y(-90, -15.0, WATER_Y, -6.25))
-    add_inst(lines, "RefFerry_HarborSW", sr_p, "mdl_ferry", xform_rot_y(-90, -15.0, WATER_Y, 8.75))
-    add_inst(lines, "RefFerry_HarborNE", sr_p, "mdl_ferry", xform_rot_y(90, 15.0, WATER_Y, -6.25))
-    add_inst(lines, "RefFerry_HarborSE", sr_p, "mdl_ferry", xform_rot_y(90, 15.0, WATER_Y, 8.75))
+    add_inst(lines, "RefFerry_HarborNW", su_p, "mdl_ferry", xform_rot_y(-90, -22.5, WATER_Y, -11.25))
+    add_inst(lines, "RefFerry_HarborSW", su_p, "mdl_ferry", xform_rot_y(-90, -22.5, WATER_Y, 8.75))
+    add_inst(lines, "RefFerry_HarborNE", su_p, "mdl_ferry", xform_rot_y(90, 22.5, WATER_Y, -11.25))
+    add_inst(lines, "RefFerry_HarborSE", su_p, "mdl_ferry", xform_rot_y(90, 22.5, WATER_Y, 8.75))
+    add_inst(lines, "TangHe_Actor", su_p, "actor_tanghe", xform_rot_y(0, -22.5, DECK_Y + 0.06, -11.25))
+    add_inst(lines, "TrainingDummy", su_p, "actor_dummy", xform_rot_y(0, -21.2, BANK_Y, -17.5))
 
-    # 汤和初始安全站位：新版西南港湾南口开阔岸台 (X:-17.5..-12.5, Z:+12.5..+17.5)
-    add_inst(lines, "TangHe_Actor", sr_p, "actor_tanghe", xform_rot_y(0, -15.0, BANK_Y, 15.0), [
-        "player_controlled = true",
-    ])
-
-    # 4 个港湾小本营出兵点哨兵标识
-    for cname, cx, cz in [
-        ("RefActor_CrewNW", -19.3, -8.5),
-        ("RefActor_CrewSW", -19.3, 6.5),
-        ("RefActor_CrewNE", 19.3, -8.5),
-        ("RefActor_CrewSE", 19.3, 6.5),
-    ]:
-        add_node(lines, cname, sr_p, "Sprite3D", xform_rot_y(0, cx, BANK_Y, cz), [
-            "centered = false",
-            "offset = Vector2(-8, 0)",
-            "pixel_size = 0.06875",
-            "billboard = 2",
-            "shaded = true",
-            "alpha_cut = 2",
-            "texture_filter = 0",
-            'texture = ExtResource("spr_villager")',
-        ])
-
-    # 9. CombatTestTargets (演武测试靶：新版 2×4 江心石墩 2 靶 + 西岸开阔处 2 靶)
-    ct_p = "Stage/CombatTestTargets"
-    add_node(lines, "CombatTestTargets", "Stage", "Node3D")
-    add_inst(lines, "Dummy_PierMinion", ct_p, "actor_dummy", xform_rot_y(0, -0.9, PIER_TOP_Y, -4.2), [
-        'display_name = "石墩倭寇"', "max_hp = 3",
-    ])
-    add_inst(lines, "Dummy_PierElite", ct_p, "actor_dummy", xform_rot_y(0, 0.9, PIER_TOP_Y, -0.8), [
-        'display_name = "石墩重甲头目"', "is_elite = true", "max_hp = 5",
-    ])
-    add_inst(lines, "Dummy_BankMinion", ct_p, "actor_dummy", xform_rot_y(0, -15.0, BANK_Y, 1.25), [
-        'display_name = "隔堤倭寇"', "max_hp = 3",
-    ])
-    add_inst(lines, "Dummy_BankWingman", ct_p, "actor_dummy", xform_rot_y(0, -15.0, BANK_Y, -13.5), [
-        'display_name = "北岸护卫"', "max_hp = 3",
-    ])
-
-    # 10. DistantLandscape (同步外扩避开 ±25.0m 堡墙与 -20.0m 北墙)
-    lines.append("""
-[node name="DistantLandscape" type="Node3D" parent="Stage" unique_id=392232213]
-
-[node name="DaluoMountainRange" type="Node3D" parent="Stage/DistantLandscape" unique_id=737759017]
-
-[node name="WestFoothill_North" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1877977142]
-transform = Transform3D(1.18882, 0, 0.57168, 0, 1, 0, -0.38627, 0, 1.75945, -50, -0.25, -26)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="WestFoothill_South" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=703502209]
-transform = Transform3D(1.3099, 0, -0.39917, 0, 1, 0, 0.32659, 0, 1.60099, -52, -0.25, 12)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="Peak_Near_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=792168935]
-transform = Transform3D(1.10545, 0, 0.34455, 0, 0.98, 0, -0.31698, 0, 1.20158, -46, 7.8, -44)
-material_override = ExtResource("mat_mtn_near")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="Peak_Near_W1" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1585754531]
-transform = Transform3D(1.00325, 0, 1.03715, 0, 1.25, 0, -0.90333, 0, 1.15187, -54, 11, -20)
-material_override = ExtResource("mat_mtn_near")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="Peak_Near_W2" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1214551698]
-transform = Transform3D(1.11262, 0, -0.50572, 0, 1, 0, 0.44953, 0, 1.2517, -52, 8.5, 12)
-material_override = ExtResource("mat_mtn_near")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="Peak_Far_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1091721357]
-transform = Transform3D(1.72175, 0, 0.98589, 0, 1.75, 0, -0.91547, 0, 1.85419, -62, 15, -62)
-material_override = ExtResource("mat_mtn_far")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="Peak_Far_W1" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1351606839]
-transform = Transform3D(1.075, 0, 2.03516, 0, 2.1, 0, -1.86195, 0, 1.175, -70, 18.5, -28)
-material_override = ExtResource("mat_mtn_far")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="NorthPlainAndOujiang" type="Node3D" parent="Stage/DistantLandscape" unique_id=955736620]
-
-[node name="TangheBank_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=2106065618]
-transform = Transform3D(1.05058, 0, 0.42707, 0, 0.9, 0, -0.46775, 0, 0.95922, -29, -0.22, -48)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="TangheBank_NE" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=329839725]
-transform = Transform3D(1.18882, 0, -0.35537, 0, 0.9, 0, 0.38627, 0, 1.09371, 31, -0.22, -46)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="OujiangNorthRidge_W" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=1718448603]
-transform = Transform3D(2.28254, 0, 0.40172, 0, 0.85, 0, -0.74164, 0, 1.23637, -14, 6.5, -112)
-material_override = ExtResource("mat_mtn_far")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="OujiangNorthRidge_M" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=692240161]
-transform = Transform3D(2.73881, 0, -0.24949, 0, 0.72, 0, 0.58215, 0, 1.17378, 26, 5.5, -120)
-material_override = ExtResource("mat_mtn_far")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_mtn_cone")
-
-[node name="EastCoastalPlain" type="Node3D" parent="Stage/DistantLandscape" unique_id=1918010439]
-
-[node name="CoastalLand_E1" type="MeshInstance3D" parent="Stage/DistantLandscape/EastCoastalPlain" unique_id=1454604880]
-transform = Transform3D(1.20741, 0, 0.45293, 0, 0.9, 0, -0.32352, 0, 1.69037, 50, -0.22, -6)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="CoastalLand_E2" type="MeshInstance3D" parent="Stage/DistantLandscape/EastCoastalPlain" unique_id=674079596]
-transform = Transform3D(0.98668, 0, -0.42753, 0, 0.85, 0, 0.35912, 0, 1.17462, 54, -0.26, 20)
-material_override = ExtResource("mat_plain")
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_island")
-
-[node name="DistantVillageSilhouettes" type="Node3D" parent="Stage/DistantLandscape" unique_id=1271181447]
-
-[node name="DistHouse_NE1" type="Node3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes" unique_id=956467468]
-transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 27.5, 0.55, -40)
-
-[node name="Walls" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NE1" unique_id=1666984058]
-transform = Transform3D(4.6, 0, 0, 0, 2, 0, 0, 0, 3.2, 0, 1, 0)
-material_override = ExtResource("mat_dist_wall")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_unit")
-
-[node name="Roof" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NE1" unique_id=131869997]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
-material_override = ExtResource("mat_dist_roof")
-cast_shadow = 0
-mesh = SubResource("PrismMesh_roof")
-
-[node name="DistHouse_NW1" type="Node3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes" unique_id=231011519]
-transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -27.5, 0.55, -40)
-
-[node name="Walls" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NW1" unique_id=945288520]
-transform = Transform3D(4.6, 0, 0, 0, 2, 0, 0, 0, 3.2, 0, 1, 0)
-material_override = ExtResource("mat_dist_wall")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_unit")
-
-[node name="Roof" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NW1" unique_id=650996839]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
-material_override = ExtResource("mat_dist_roof")
-cast_shadow = 0
-mesh = SubResource("PrismMesh_roof")""")
-
-    # ─── AtmosphereFX (GodRays + FloatingMotes + 港湾/石墩/防线灯笼) ───
+    # 8. AtmosphereFX（GodRays + FloatingMotes + 港湾与防线暖灯）
     lines.append("""
 [node name="AtmosphereFX" type="Node3D" parent="." unique_id=569389595]
 
 [node name="GodRays" type="Node3D" parent="AtmosphereFX" unique_id=1833133219]
 
 [node name="GodRay_Watergate" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=606039935]
-transform = Transform3D(0.84702235, 0.3771215, -0.37460572, -0.40673557, 0.9135499, 0, 0.34221923, 0.15236697, 0.9271817, 0, 6.5, -15.5)
+transform = Transform3D(0.84702235, 0.3771215, -0.37460572, -0.40673557, 0.9135499, 0, 0.34221923, 0.15236697, 0.9271817, 0, 7.5, -17.0)
 material_override = ExtResource("mat_god_rays")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_godray")
 
-[node name="GodRay_CentralPier" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=1183018412]
-transform = Transform3D(1.0164273, 0.41483122, -0.37460572, -0.48808292, 1.004899, 0, 0.41066328, 0.16760269, 0.9271817, 0.5, 6.8, -2.5)
-material_override = ExtResource("mat_god_rays")
-cast_shadow = 0
-mesh = SubResource("QuadMesh_godray")
-
-[node name="GodRay_SouthRiver" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=2536467]
-transform = Transform3D(0.84702235, 0.3771215, -0.37460572, -0.40673557, 0.9135499, 0, 0.34221923, 0.15236697, 0.9271817, -5.0, 6.2, 10.5)
+[node name="GodRay_Center" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=1183018412]
+transform = Transform3D(1.0164273, 0.41483122, -0.37460572, -0.48808292, 1.004899, 0, 0.41066328, 0.16760269, 0.9271817, 0.5, 7.8, 0.0)
 material_override = ExtResource("mat_god_rays")
 cast_shadow = 0
 mesh = SubResource("QuadMesh_godray")
 
 [node name="FloatingMotes" type="GPUParticles3D" parent="AtmosphereFX" unique_id=34369972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -1.5)
-amount = 80
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0.0)
+amount = 90
 lifetime = 8.0
 preprocess = 6.0
-visibility_aabb = AABB(-30, -4, -28, 60, 12, 56)
+visibility_aabb = AABB(-36, -4, -34, 72, 12, 68)
 process_material = SubResource("ParticleProcessMaterial_motes")
 draw_pass_1 = SubResource("QuadMesh_mote")""")
 
     lt_p = "AtmosphereFX/Lanterns"
     add_node(lines, "Lanterns", "AtmosphereFX", "Node3D")
-    # 4 个港湾小本营各 1 盏标灯 + 江心石墩 1 盏施工灯 + 底边防线左右标灯
-    add_lantern(lines, "Lantern_HarborNW", lt_p, -13.3, BANK_Y, -10.5, rot_y=0.0)
-    add_lantern(lines, "Lantern_HarborSW", lt_p, -13.3, BANK_Y, 4.5, rot_y=0.0, shadow=True)
-    add_lantern(lines, "Lantern_HarborNE", lt_p, 13.3, BANK_Y, -10.5, rot_y=180.0)
-    add_lantern(lines, "Lantern_HarborSE", lt_p, 13.3, BANK_Y, 4.5, rot_y=180.0)
-    add_lantern(lines, "Lantern_CentralPier", lt_p, 1.9, PIER_TOP_Y, -6.7, rot_y=180.0)
-    add_lantern(lines, "Lantern_DefenseW", lt_p, -13.3, BANK_Y, 16.9, rot_y=0.0)
-    add_lantern(lines, "Lantern_DefenseE", lt_p, 13.3, BANK_Y, 16.9, rot_y=180.0)
+    add_lantern(lines, "Lantern_HarborNW", lt_p, -25.4, BANK_Y, -11.25, rot_y=0.0)
+    add_lantern(lines, "Lantern_HarborSW", lt_p, -25.4, BANK_Y, 8.75, rot_y=0.0, shadow=True)
+    add_lantern(lines, "Lantern_HarborNE", lt_p, 25.4, BANK_Y, -11.25, rot_y=180.0)
+    add_lantern(lines, "Lantern_HarborSE", lt_p, 25.4, BANK_Y, 8.75, rot_y=180.0)
+    add_lantern(lines, "Lantern_GateW", lt_p, -7.8, BANK_Y + 3.2, -19.8, rot_y=0.0)
+    add_lantern(lines, "Lantern_GateE", lt_p, 7.8, BANK_Y + 3.2, -19.8, rot_y=180.0)
+    add_lantern(lines, "Lantern_SouthBridgeW", lt_p, -7.5, SOUTH_BANK_Y, HALF_L + 1.2, rot_y=0.0)
+    add_lantern(lines, "Lantern_SouthBridgeE", lt_p, 7.5, SOUTH_BANK_Y, HALF_L + 1.2, rot_y=180.0)
 
-    # ─── PostProcess, ImpactFrameOverlay & DebugHUD (100% 保留热文件红线) ───
+    # 9. PostProcess, ImpactFrameOverlay & DebugHUD（100% 保留热文件红线）
     lines.append("""
 [node name="HD2DPostProcess" type="CanvasLayer" parent="." unique_id=1969443450]
 
@@ -1063,7 +879,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.95, 0.92, 1)
 theme_override_font_sizes/font_size = 14
-text = "《一舟两岸》1558 永昌堡主战场 · 方案 A 格局 (10×14)"
+text = "《一舟两岸》1558 永昌堡主战场 · 16×16 无岛格局 (8°准正交+方案A弹性微跟随)"
 """)
     return "\n".join(lines) + "\n"
 
@@ -1071,7 +887,7 @@ text = "《一舟两岸》1558 永昌堡主战场 · 方案 A 格局 (10×14)"
 def main():
     content = build_scene()
     SCENE_PATH.write_text(content, encoding="utf-8")
-    print(f"[OK] Generated Plan A (10x14) map: {SCENE_PATH} ({len(content.splitlines())} lines)")
+    print(f"[OK] Generated 16x16 No-Island map: {SCENE_PATH} ({len(content.splitlines())} lines)")
 
 
 if __name__ == "__main__":
