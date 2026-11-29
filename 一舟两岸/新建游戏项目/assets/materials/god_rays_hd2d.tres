@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/god_rays_hd2d.gdshader" id="1_l1h7u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_l1h7u")
+shader_parameter/ray_color = null
+shader_parameter/intensity = null
+shader_parameter/drift_speed = null

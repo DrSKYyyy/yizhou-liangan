@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hd2d_post.gdshader" id="1_2tfps"]
+
+[resource]
+shader = ExtResource("1_2tfps")
+shader_parameter/post_enabled = null
+shader_parameter/vignette_intensity = null
+shader_parameter/vignette_softness = null
+shader_parameter/vignette_color = null
+shader_parameter/split_tone_strength = null
+shader_parameter/shadow_tint = null
+shader_parameter/highlight_tint = null
+shader_parameter/contrast_boost = null
+shader_parameter/grain_amount = null

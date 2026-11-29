@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://buypr7irlykni"]
+
+[ext_resource type="Shader" uid="uid://dw7g3wmimji7" path="res://assets/shaders/water_hd2d.gdshader" id="1_bso84"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bso84")
+shader_parameter/shallow_color = Color(0.16, 0.34, 0.31, 1)
+shader_parameter/deep_color = Color(0.028, 0.088, 0.115, 1)
+shader_parameter/foam_color = Color(0.86, 0.91, 0.89, 1)
+shader_parameter/sky_tint = Color(0.62, 0.74, 0.8, 1)
+shader_parameter/depth_fade_distance = 1.65
+shader_parameter/absorption_rate = 1.45
+shader_parameter/refraction_strength = 0.011
+shader_parameter/foam_distance = 0.34
+shader_parameter/flow_speed = 0.22
+shader_parameter/wave_amp = 0.01
+shader_parameter/normal_strength = 0.46
+shader_parameter/caustics_strength = 0.32
+shader_parameter/sparkle_strength = 0.68
+shader_parameter/sparkle_color = Color(1, 0.93, 0.78, 1)

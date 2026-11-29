@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_staircase.glb" id="1_1iw27"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i4mqx"]
+size = Vector3(5.3601513, 0.34, 1.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_np4k0"]
+size = Vector3(5.3601513, 0.52, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sldq5"]
+size = Vector3(2.6999998, 0.84000003, 1.5600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wnwcu"]
+size = Vector3(1.5999999, 0.84999996, 1.5600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ebq4"]
+size = Vector3(0.5499997, 0.8000001, 1.5600001)
+
+[node name="WallStaircase" type="Node3D" unique_id=953856657]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=1618154863 instance=ExtResource("1_1iw27")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=1108995939]
+collision_mask = 0
+
+[node name="StairSmoothRamp" type="CollisionShape3D" parent="CollisionBody" unique_id=55755345]
+transform = Transform3D(0.79543173, -0.60604316, 0, 0.60604316, 0.79543173, 0, 0, 0, 1, 2.2030272, 1.4647766, -0.91)
+shape = SubResource("BoxShape3D_i4mqx")
+
+[node name="StairOuterRail" type="CollisionShape3D" parent="CollisionBody" unique_id=794235916]
+transform = Transform3D(0.79543173, -0.60604316, 0, 0.60604316, 0.79543173, 0, 0, 0, 1, 1.9802458, 1.7571774, -0.11)
+shape = SubResource("BoxShape3D_np4k0")
+
+[node name="StairCoreLow" type="CollisionShape3D" parent="CollisionBody" unique_id=2038915881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.38, -0.8)
+shape = SubResource("BoxShape3D_sldq5")
+
+[node name="StairCoreMid" type="CollisionShape3D" parent="CollisionBody" unique_id=1927860115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3999999, 1.225, -0.8)
+shape = SubResource("BoxShape3D_wnwcu")
+
+[node name="StairCoreHigh" type="CollisionShape3D" parent="CollisionBody" unique_id=1641181909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 2.05, -0.8)
+shape = SubResource("BoxShape3D_6ebq4")

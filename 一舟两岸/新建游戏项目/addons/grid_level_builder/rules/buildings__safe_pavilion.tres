@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://qo6aagixbbls"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_feang"]
+
+[resource]
+script = ExtResource("1_feang")
+asset_id = "buildings__safe_pavilion"
+display_name = "Safe Pavilion"
+category = "buildings"
+source_path = "res://scenes/placeables/buildings/safe_pavilion.tscn"
+footprint = Vector2i(3, 3)
+y_offset = 0.04
+measured_aabb_size = Vector3(5.7469077, 4.6099997, 5.7469077)

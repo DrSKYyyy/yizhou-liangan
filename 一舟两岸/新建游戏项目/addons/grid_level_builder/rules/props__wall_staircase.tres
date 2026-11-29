@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cj125ekskpeyj"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_l3n1n"]
+
+[resource]
+script = ExtResource("1_l3n1n")
+asset_id = "props__wall_staircase"
+display_name = "Wall Staircase"
+category = "props"
+source_path = "res://scenes/placeables/props/wall_staircase.tscn"
+layer = 3
+placement_mode = 2
+footprint = Vector2i(2, 1)
+y_offset = 0.04
+center_offset = Vector3(-2.1, 0, 0.8)
+surface_snap = true
+measured_aabb_size = Vector3(4.2200003, 3.6599998, 1.6)

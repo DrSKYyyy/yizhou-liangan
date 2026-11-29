@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cye7sqtreobh"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_2hr3n"]
+
+[resource]
+script = ExtResource("1_2hr3n")
+asset_id = "bridge__yongchang_stone_bridge"
+display_name = "Yongchang Stone Bridge"
+category = "bridge"
+source_path = "res://scenes/placeables/bridge/yongchang_stone_bridge.tscn"
+footprint = Vector2i(4, 2)
+y_offset = 0.8
+default_height_preset = 0
+measured_aabb_size = Vector3(10.1, 4.5699997, 3.3)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cmtphtw1k74td"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_52cj4"]
+
+[resource]
+script = ExtResource("1_52cj4")
+asset_id = "embankment__embankment_straight_4m"
+display_name = "Embankment Straight 4m"
+category = "embankment"
+source_path = "res://scenes/placeables/embankment/embankment_straight_4m.tscn"
+footprint = Vector2i(2, 1)
+y_offset = 0.8
+center_offset = Vector3(-2.5, 0, -0.595)
+default_height_preset = 0
+measured_aabb_size = Vector3(5, 1.95, 1.30625)

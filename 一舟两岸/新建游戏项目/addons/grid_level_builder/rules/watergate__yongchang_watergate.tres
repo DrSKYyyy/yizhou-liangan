@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dko2rco8e3frm"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_rdxf2"]
+
+[resource]
+script = ExtResource("1_rdxf2")
+asset_id = "watergate__yongchang_watergate"
+display_name = "Yongchang Watergate"
+category = "watergate"
+source_path = "res://scenes/placeables/watergate/yongchang_watergate.tscn"
+footprint = Vector2i(4, 1)
+y_offset = 0.8
+default_height_preset = 0
+measured_aabb_size = Vector3(10, 5.7500005, 2.5375)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cpoc3jp1eb2ni"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_mk7va"]
+
+[resource]
+script = ExtResource("1_mk7va")
+asset_id = "props__watergate_winch"
+display_name = "Watergate Winch"
+category = "props"
+source_path = "res://scenes/placeables/props/watergate_winch.tscn"
+layer = 3
+placement_mode = 2
+y_offset = 0.02
+surface_snap = true
+measured_aabb_size = Vector3(2, 1.4199998, 1.6)

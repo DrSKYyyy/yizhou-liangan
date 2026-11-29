@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/training_dummy.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/placeholder_villager.png" id="2_tex"]
+[ext_resource type="Material" path="res://assets/materials/pixel_actor_shadow.tres" id="3_shadow"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dummy"]
+radius = 0.36
+height = 1.45
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_shadow"]
+size = Vector2(0.92, 0.65)
+
+[node name="TrainingDummy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("CapsuleShape3D_dummy")
+
+[node name="DummySprite" type="Sprite3D" parent="."]
+centered = false
+offset = Vector2(-8, 0)
+pixel_size = 0.072
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("2_tex")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0)
+material_override = ExtResource("3_shadow")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="HpBarRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
+
+[node name="InfoLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+billboard = 1
+no_depth_test = true
+text = "倭寇小兵"
+font_size = 24
+outline_size = 6

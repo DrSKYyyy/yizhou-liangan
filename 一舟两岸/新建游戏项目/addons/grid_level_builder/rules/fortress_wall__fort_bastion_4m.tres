@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://g35svhovjh2x"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_ao8r3"]
+
+[resource]
+script = ExtResource("1_ao8r3")
+asset_id = "fortress_wall__fort_bastion_4m"
+display_name = "Fort Bastion 4m"
+category = "fortress_wall"
+source_path = "res://scenes/placeables/fortress_wall/fort_bastion_4m.tscn"
+footprint = Vector2i(2, 2)
+y_offset = 0.08
+center_offset = Vector3(-2.5, 0, 0.77)
+measured_aabb_size = Vector3(5.05, 4.13, 3.9375002)

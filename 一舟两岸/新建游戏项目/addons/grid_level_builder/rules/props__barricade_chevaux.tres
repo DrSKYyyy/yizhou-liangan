@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://c4ndjtbl73pr3"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_qsjtt"]
+
+[resource]
+script = ExtResource("1_qsjtt")
+asset_id = "props__barricade_chevaux"
+display_name = "Barricade Chevaux"
+category = "props"
+source_path = "res://scenes/placeables/props/barricade_chevaux.tscn"
+layer = 3
+placement_mode = 2
+y_offset = 0.03
+surface_snap = true
+measured_aabb_size = Vector3(2.24, 1.1767396, 1.0738598)

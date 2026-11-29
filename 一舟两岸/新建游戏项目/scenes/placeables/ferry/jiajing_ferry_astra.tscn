@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ferry/jiajing_ferry_astra.glb" id="1_rrep2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yt8ng"]
+size = Vector3(1.96, 0.71999997, 4.52)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ryhdn"]
+size = Vector3(1.56, 0.35999998, 0.21999979)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6xmvv"]
+size = Vector3(1.88, 0.38000003, 0.17999983)
+
+[node name="JiajingFerryAstra" type="AnimatableBody3D" unique_id=579849786]
+collision_layer = 2
+collision_mask = 0
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=2080834090 instance=ExtResource("1_rrep2")]
+
+[node name="DeckWalkable" type="CollisionShape3D" parent="." unique_id=1264885811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+shape = SubResource("BoxShape3D_yt8ng")
+
+[node name="BowRim" type="CollisionShape3D" parent="." unique_id=164005337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65999997, -2.25)
+shape = SubResource("BoxShape3D_ryhdn")
+
+[node name="SternRim" type="CollisionShape3D" parent="." unique_id=1937596369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 2.27)
+shape = SubResource("BoxShape3D_6xmvv")

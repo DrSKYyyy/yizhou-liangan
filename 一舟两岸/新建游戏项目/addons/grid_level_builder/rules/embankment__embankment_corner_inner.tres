@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://bixnhmqedqavl"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_sjxho"]
+
+[resource]
+script = ExtResource("1_sjxho")
+asset_id = "embankment__embankment_corner_inner"
+display_name = "Embankment Corner Inner"
+category = "embankment"
+source_path = "res://scenes/placeables/embankment/embankment_corner_inner.tscn"
+y_offset = 0.8
+center_offset = Vector3(-1.25, 0, 0)
+default_height_preset = 0
+measured_aabb_size = Vector3(2.5, 1.95, 2.5)

@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://b3n5xrvt2df23"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.28, 0.45, 0.68, 1)
+sky_horizon_color = Color(0.84, 0.8, 0.72, 1)
+ground_bottom_color = Color(0.16, 0.22, 0.24, 1)
+ground_horizon_color = Color(0.68, 0.75, 0.76, 1)
+
+[sub_resource type="Sky" id="Sky_playground"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_playground"]
+background_mode = 2
+sky = SubResource("Sky_playground")
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.43, 0.54, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 2
+tonemap_exposure = 1.05
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_water"]
+albedo_color = Color(0.14, 0.31, 0.3, 1)
+roughness = 0.65
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_water"]
+size = Vector3(60, 0.1, 60)
+
+[node name="EditorPlayground" type="Node3D" unique_id=1572548107]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=815386971]
+environment = SubResource("Environment_playground")
+
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=722935189]
+transform = Transform3D(0.766044, -0.377886, 0.519837, 0, 0.809017, 0.587785, -0.642788, -0.450269, 0.619743, 0, 12, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.8
+shadow_enabled = true
+
+[node name="ReferenceWaterPlane" type="StaticBody3D" parent="." unique_id=286845697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceWaterPlane" unique_id=338461971]
+mesh = SubResource("PlaneMesh_water")
+surface_material_override/0 = SubResource("StandardMaterial3D_water")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ReferenceWaterPlane" unique_id=498663058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("BoxShape3D_water")
+
+[node name="PreviewCamera" type="Camera3D" parent="." unique_id=749251931]
+transform = Transform3D(1, 0, 0, 0, 0.809017, 0.587785, 0, -0.587785, 0.809017, 0, 22, 28)
+fov = 35.0
+
+[node name="MapRoot" type="Node3D" parent="." unique_id=1810751749]
+
+[node name="Ground" type="Node3D" parent="MapRoot" unique_id=836826446]
+
+[node name="Structures" type="Node3D" parent="MapRoot" unique_id=1588857466]
+
+[node name="Gameplay" type="Node3D" parent="MapRoot" unique_id=820249989]
+
+[node name="Decor" type="Node3D" parent="MapRoot" unique_id=709432521]

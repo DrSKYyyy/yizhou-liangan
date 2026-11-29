@@ -1,0 +1,85 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/pixel_actor_8dir.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_run.png" id="3_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_jump.png" id="4_jump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_attack.png" id="5_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_hurt.png" id="6_hurt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_death.png" id="7_death"]
+[ext_resource type="Material" path="res://assets/materials/pixel_actor_shadow.tres" id="8_shadow_mat"]
+[ext_resource type="Material" path="res://assets/materials/pixel_actor_hd2d.tres" id="9_sprite_mat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_sprint.png" id="10_sprint"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_flying_kick.png" id="11_flying_kick"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.30
+height = 1.44
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_shadow"]
+size = Vector2(0.96, 0.68)
+
+[node name="TangHePixelActor" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+floor_stop_on_slope = true
+floor_max_angle = 0.872665
+floor_snap_length = 0.25
+safe_margin = 0.015
+script = ExtResource("1_script")
+idle_sheet = ExtResource("2_idle")
+idle_frames = 4
+idle_fps = 6.0
+run_sheet = ExtResource("3_run")
+run_frames = 6
+run_fps = 10.0
+jump_sheet = ExtResource("4_jump")
+jump_frames = 4
+jump_fps = 12.0
+attack_sheet = ExtResource("5_attack")
+attack_frames = 5
+attack_fps = 12.0
+hurt_sheet = ExtResource("6_hurt")
+hurt_frames = 2
+hurt_fps = 12.0
+death_sheet = ExtResource("7_death")
+death_frames = 5
+death_fps = 12.0
+sprint_sheet = ExtResource("10_sprint")
+sprint_frames = 6
+sprint_fps = 14.0
+flying_kick_sheet = ExtResource("11_flying_kick")
+flying_kick_frames = 5
+flying_kick_fps = 12.0
+num_dirs = 8
+frame_size_px = 64
+foot_margin_px = 5
+sprite_pixel_size = 0.0375
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="GroundShadowRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+target_position = Vector3(0, -12, 0)
+collision_mask = 3
+
+[node name="PixelSprite" type="Sprite3D" parent="."]
+material_override = ExtResource("9_sprite_mat")
+centered = false
+offset = Vector2(-32, -5)
+pixel_size = 0.0375
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("2_idle")
+hframes = 4
+vframes = 8
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+material_override = ExtResource("8_shadow_mat")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")

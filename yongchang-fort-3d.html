@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="转动三维地图，沿永昌堡的内河、护城河和塘河一路看到瓯江口，理解永昌堡为何建在这里。">
+<meta name="color-scheme" content="light">
+<title>永昌堡与瓯江口</title>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#182e2c;background:#eef2ed;--green:#163e36;--line:#d8e2d9;--muted:#4a645e}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}a{color:#175e54;text-underline-offset:3px}
+.page{max-width:1500px;padding:35px clamp(16px,4vw,58px) 36px;margin:auto}
+header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+h1{font-size:clamp(34px,5vw,64px);letter-spacing:-.05em;line-height:1.05;margin:0}
+header p{margin:12px 0 0;color:var(--muted);font-size:16px}
+.scope{border-left:1px solid #b4c6bc;padding:3px 0 3px 16px;color:var(--muted);font-size:14px;line-height:1.6;white-space:nowrap}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button,.controls button{border:1px solid #c8d8cf;background:#fbfcf8;color:#24483e;border-radius:8px;padding:9px 13px;font-weight:650;min-height:42px}
+.tabs button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+button:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #008f8e;outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,335px);gap:16px;align-items:start}
+.viewer{overflow:hidden;border:1px solid #a4bab1;border-radius:15px;background:#274d4d;position:relative}
+canvas{display:block;width:100%;height:clamp(445px,62vh,705px);touch-action:none;cursor:grab;outline-offset:-5px!important}
+canvas:active{cursor:grabbing}
+.controls{display:flex;gap:6px;position:absolute;top:12px;left:12px;flex-wrap:wrap}
+.controls button{box-shadow:0 1px 4px #0d241c28;background:#f5faf3f2;min-width:42px;padding:5px 9px}
+.instructions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px;background:#173a36;color:#e9f5eb;font-size:13px}
+.panel{border:1px solid var(--line);border-radius:15px;background:#fbfcf8;padding:22px}
+.panel h2{font-size:23px;letter-spacing:-.02em;margin:0 0 9px}
+.panel p{font-size:16px;line-height:1.62;margin:0 0 12px}
+.panel .small{font-size:14px;color:var(--muted)}.panel p:last-child{margin-bottom:0}
+.note{border-top:1px solid var(--line);padding-top:12px;margin-top:13px}
+.flow{display:grid;gap:4px;margin:11px 0 12px}
+.flow button{width:100%;display:flex;align-items:center;gap:9px;padding:6px 7px;background:#fff;border:1px solid var(--line);border-radius:7px;color:#244135;text-align:left;min-height:35px;font-size:14px}
+.flow button[aria-pressed=true]{background:#d7efeb;border-color:#5aa9a5;font-weight:700}
+.num{display:grid;place-items:center;border-radius:100%;width:22px;height:22px;background:#dcefeb;color:#184b41;flex:none;font-size:13px;font-weight:750}
+.legend{display:grid;gap:8px;margin:13px 0;font-size:14px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}.sample{width:20px;height:4px;border-radius:4px;display:inline-block;background:#309aaf;flex:none}.sample.route{background:repeating-linear-gradient(90deg,#cc6e38 0 5px,transparent 5px 8px)}.sample.wall{background:#826749}
+.sources{margin-top:15px;font-size:14px;line-height:1.7;color:var(--muted)}.sources summary{cursor:pointer;width:fit-content}.sources ul{padding-left:1.3em}
+[hidden]{display:none!important}
+@media(max-width:910px){.layout{grid-template-columns:1fr}.panel{padding:16px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.scope{display:none}.page{padding-top:25px}canvas{height:clamp(390px,58vh,580px)}}
+@media(max-width:520px){header{margin-bottom:17px}.tabs{gap:5px}.tabs button{padding:7px 9px;font-size:14px}.controls{top:8px;left:8px}.controls button{font-size:13px;min-height:34px;min-width:33px}.instructions{font-size:12px}canvas{height:425px}.page{padding-left:10px;padding-right:10px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header><div><h1>永昌堡与瓯江口</h1><p>看清堡里的两条小河，怎样一路接到海。</p></div><div class="scope">温州龙湾<br>地形和水系关系示意</div></header>
+<nav class="tabs" aria-label="查看主题">
+<button type="button" data-mode="terrain" aria-pressed="true">整体地形</button>
+<button type="button" data-mode="water" aria-pressed="false">跟着水走</button>
+<button type="button" data-mode="history" aria-pressed="false">来袭与筑堡</button>
+</nav>
+<div class="layout">
+<section class="viewer" aria-label="可旋转的永昌堡三维地图">
+<canvas id="map" tabindex="0" aria-label="永昌堡三维地图。拖动或用方向键旋转，加减键缩放。水系和史实也可从地图旁的文字阅读。">这张地图需要支持 Canvas 的浏览器。右侧文字可阅读水系和史实。</canvas>
+<div class="controls" aria-label="地图视角">
+<button type="button" id="plan" aria-pressed="false">正北俯视</button>
+<button type="button" id="fort" aria-pressed="false">放大城堡</button>
+<button type="button" id="reset">复位</button>
+<button type="button" id="minus" aria-label="缩小">−</button>
+<button type="button" id="plus" aria-label="放大">＋</button>
+</div>
+<div class="instructions"><span>拖动旋转 · 滚轮缩放 · 可点水系编号</span><span>地形、水宽与城墙高度经过示意化处理</span></div>
+</section>
+<aside class="panel" id="terrain">
+<h2>山、堡、江、海</h2>
+<p><strong>永昌堡在山脚下的沿海平原。</strong> 西侧是大罗山，东侧向海，北面是通往东海的瓯江口。</p>
+<p>石墙围住的是一片聚落。堡内有<strong>上河、下河</strong>和民居，外面另有一圈护城河。城墙上的水门让内外水网接通。</p>
+<div class="legend"><span><i class="sample wall"></i>城墙与城门</span><span><i class="sample"></i>河道与河口</span><span><i class="sample route"></i>海上来向示意，见「来袭与筑堡」</span></div>
+<p class="small note"><strong>从堡里到海</strong><br>内河经过水门接护城河，再连到塘河，经排水闸流入瓯江，最后到东海。</p>
+</aside>
+<aside class="panel" id="water" hidden>
+<h2>水怎么接到海？</h2>
+<p class="small">按编号从山脚追到海，点其中一步看地图对应位置。</p>
+<div class="flow" id="flow" aria-label="水系各段">
+<button data-step="0" aria-pressed="true"><span class="num">1</span>双岙溪与庙上河</button>
+<button data-step="1" aria-pressed="false"><span class="num">2</span>南侧护城河与水门</button>
+<button data-step="2" aria-pressed="false"><span class="num">3</span>堡内上河、下河</button>
+<button data-step="3" aria-pressed="false"><span class="num">4</span>北侧水门、新辟城河</button>
+<button data-step="4" aria-pressed="false"><span class="num">5</span>温瑞塘河与蓝田陡门</button>
+<button data-step="5" aria-pressed="false"><span class="num">6</span>瓯江入海口与东海</button>
+</div>
+<p class="note" id="water-note" aria-live="polite"></p>
+<p class="small">按书稿所述水网串联。各水门、河段和陡门的画法是示意，今日部分护城河已淤塞或填埋。</p>
+</aside>
+<aside class="panel" id="history" hidden>
+<h2>海上来袭，岸上守乡</h2>
+<p><strong>1556 年</strong>，《永嘉县志》记有倭寇在蒲洲登岸，屯据龙湾，随后分掠永嘉场。这是一例有记载的登陆，图中橙色虚线概括了从海上到蒲洲的来向，具体航迹和上岸后的行进路线都未绘制。</p>
+<p><strong>1558 年</strong>，当地抗倭的王沛、王德先后牺牲。王叔果、王叔杲随后带头筹资筑堡，<strong>1559 年建成</strong>。</p>
+<p class="note"><strong>堡护住的是人家。</strong> 乡民可以进堡避险。护城河和城墙围住聚落，陆上有城门，水路有闸，堡内水道平时供生活和灌溉使用。</p>
+</aside>
+</div>
+<details class="sources"><summary>史料和地图说明</summary>
+<ul><li>《永昌堡十三进士与抗倭纪略》书内第 439–441 页，族居图、四座水门与水系说明。书中水系描述涉及不同时期，图中不把这些排水设施统一标成嘉靖旧貌。</li>
+<li><a href="https://www.wzmuseum.cn/Art/Art_96/Art_96_4206.aspx" target="_blank" rel="noopener">温州博物馆 · 永昌堡筑城背景</a>，1558 年开工、1559 年完工。</li>
+<li><a href="https://www.ha.cuhk.edu.hk/Papers%202015/XIE%2C%20Shi_%E6%98%8E%E4%BB%A3%E6%B5%99%E6%B1%9F%E6%B0%B8%E5%98%89%E7%9B%90%E5%9C%BA%E7%9A%84%E8%B5%8B%E5%BD%B9%E6%94%B9%E9%9D%A9%E4%B8%8E%E5%9C%B0%E6%96%B9%E5%8F%98%E8%BF%81.pdf" target="_blank" rel="noopener">谢湜 ·《明代浙江永嘉盐场的赋役改革与地方变迁》</a>，引嘉靖《永嘉县志》所记的 1556 年蒲洲登陆。</li>
+<li>地图保留山、堡、江海的相对方位，压缩了距离，放大了城堡及河网。蒲洲、宁村等仅标示大致方位。</li></ul>
+</details>
+</main>
+<script>
+"use strict";
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+const colors = { sea:"#42899b", estuary:"#4a92a1", coast:"#b6c48a", land:"#b2bb8b", river:"#378592", bright:"#bafdff", amber:"#943e1e", wall:["#a79372","#806d52","#c3b497"] };
+const camera = { angle:-.19, tilt:.99, zoom:1, x:0, z:0 };
+const shapes = [], surfaces = [], marks = [];
+let mode = "terrain", selectedStep = 0, view = "region", w = 1, h = 1, scale = 1, hitAreas = [], frame = 0;
+const pos = (x,z,y=0) => ({x,y,z});
+const coast = [[303,-295],[342,-239],[338,-171],[367,-121],[381,-65],[372,-14],[442,45],[431,117],[462,173],[447,226],[481,283],[486,414]];
+const regionLand = [[-640,-250],[-514,-250],[-414,-216],[-307,-222],[-196,-237],[-83,-225],[16,-256],[135,-260],[213,-278],...coast,[ -640,414 ]];
+const northernShore = [[-640,-430],[351,-430],[330,-383],[286,-365],[199,-355],[82,-335],[-35,-338],[-171,-325],[-281,-308],[-410,-333],[-503,-321],[-640,-318]];
+const supply = [[-381,351],[-329,316],[-290,321],[-241,308],[-204,277],[-151,277]];
+const outlet = [[-132,-65],[-113,-118],[-68,-129],[-27,-114],[28,-149],[74,-167],[103,-200],[102,-255]];
+const estuaryRoute = [[102,-255],[132,-307],[220,-319],[327,-332],[462,-328],[559,-277]];
+const landingRoute = [[510,-316],[398,-337],[274,-325],[153,-299],[38,-288],[-85,-282],[-188,-271],[-275,-249]];
+const moat = [[-244,-67],[-18,-67],[-18,277],[-244,277],[-244,-67]];
+const innerWest = [[-186,277],[-186,-67]], innerEast = [[-78,277],[-78,-67]];
+const hall = {x1:-222,x2:-40,z1:-45,z2:255};
+const steps = [
+ {name:"双岙溪 · 庙上河", label:[-321,326], note:"山脚的双岙溪来水经庙上河，接入永昌堡南侧护城河。图里的小河先从陆地来。", lines:[supply]},
+ {name:"南侧护城河", label:[-153,291], note:"南面的护城河把来水送到两座水门。水门是穿过城墙的水道口，过去可以下闸。", lines:[[[-204,277],[-78,277]],[[-186,277],[-186,240]],[[-78,277],[-78,240]]]},
+ {name:"上河 · 下河", label:[-135,147], note:"堡里有两条平行的河。靠西是上河，靠东是下河，沿河还有小支渠和石桥。平日用于生活、灌溉等。", lines:[innerWest,innerEast]},
+ {name:"新辟城河", label:[-100,-102], note:"两条内河经北侧水门出堡，再接北侧护城河。书稿描述这片水网汇入新辟城河，接到塘河。", lines:[[[-186,-38],[-186,-67],[-78,-67],[-78,-38]],outlet.slice(0,4)]},
+ {name:"温瑞塘河 · 蓝田陡门", label:[69,-166], note:"温瑞塘河属于平原水网。按书稿所述，水网经蓝田陡门排入瓯江。陡门是管理水进出的闸口。", lines:[outlet.slice(3)]},
+ {name:"瓯江入海口", label:[260,-324], note:"江水向东通过瓯江口，汇入东海。水门外紧接的是护城河，水从平原河网排入瓯江后才到海。", lines:[estuaryRoute]}
+];
+function polygon(points, fill, stroke=null, lineWidth=1) {
+ ctx.beginPath();
+ points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+ ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill();}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
+}
+function project(p) {
+ const x=p.x-camera.x, z=p.z-camera.z;
+ const c=Math.cos(camera.angle), s=Math.sin(camera.angle);
+ const depth=x*s+z*c;
+ return [w*.50+(x*c-z*s)*scale, h*.52+(depth*Math.sin(camera.tilt)-p.y*Math.cos(camera.tilt))*scale, depth*Math.cos(camera.tilt)+p.y*Math.sin(camera.tilt)];
+}
+function plane(points, fill, y=0) {
+ surfaces.push({points:points.map(([x,z])=>pos(x,z,y)),fill});
+}
+function path(points, fill, worldWidth, y=0, dashed=false) {
+ const nodes=points.map(([x,z])=>project(pos(x,z,y)));
+ line(nodes,fill,worldWidth*scale,dashed);
+ return nodes;
+}
+function line(nodes, color, width, dashed=false){
+ ctx.beginPath();
+ ctx.lineJoin="round";ctx.lineCap="round";ctx.lineWidth=width;ctx.strokeStyle=color;
+ ctx.setLineDash(dashed?[8,7]:[]);
+ nodes.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+ ctx.stroke();ctx.setLineDash([]);
+}
+function face(points, fill, edge=null){ shapes.push({points,fill,edge}); }
+function box(x1,z1,x2,z2,y0,y1,palette) {
+ const a=pos(x1,z1,y0),b=pos(x2,z1,y0),c=pos(x2,z2,y0),d=pos(x1,z2,y0);
+ const A=pos(x1,z1,y1),B=pos(x2,z1,y1),C=pos(x2,z2,y1),D=pos(x1,z2,y1);
+ face([a,b,B,A],palette[0]);face([b,c,C,B],palette[1]);face([c,d,D,C],palette[1]);face([d,a,A,D],palette[0]);face([A,B,C,D],palette[2]);
+}
+function building(x,z,wide,long,height,tower=false){
+ const wall=tower?["#ab825f","#856346","#bd9871"]:["#e0dbc2","#a6a78c","#eee7cc"];
+ const x1=x-wide/2,x2=x+wide/2,z1=z-long/2,z2=z+long/2;
+ box(x1,z1,x2,z2,0,height,wall);
+ const a=pos(x1-2,z1-2,height),b=pos(x2+2,z1-2,height),c=pos(x2+2,z2+2,height),d=pos(x1-2,z2+2,height);
+ const ridge1=pos(x1+wide*.17,z,height+wide*.29),ridge2=pos(x2-wide*.17,z,height+wide*.29);
+ const edge="#374844";
+ face([a,b,ridge2,ridge1],tower?"#53645d":"#65716a",edge);
+ face([c,d,ridge1,ridge2],"#495b55",edge);
+ face([b,c,ridge2],"#42544e",edge);
+ face([d,a,ridge1],"#586c62",edge);
+}
+function ridge(x,z,rx,rz,y) {
+ const ring=Array.from({length:8},(_,i)=>{
+  const theta=i*Math.PI/4;
+  return pos(x+Math.cos(theta)*rx,z+Math.sin(theta)*rz);
+ });
+ const crest=pos(x-rx*.08,z-rz*.05,y);
+ const greens=["#779068","#88a074","#7b966d","#6c875f","#5f7f5b","#627e5b","#6c8b64","#789773"];
+ ring.forEach((p,i)=>face([p,ring[(i+1)%ring.length],crest],greens[i]));
+}
+function walls(axis, fixed, start, end, gaps) {
+ const segments=[]; let cursor=start;
+ for(const [left,right] of gaps){segments.push([cursor,left]);cursor=right;}
+ segments.push([cursor,end]);
+ const near=(a,b,y0,y1,thick=6,palette=colors.wall)=>axis==="x"?box(a,fixed-thick/2,b,fixed+thick/2,y0,y1,palette):box(fixed-thick/2,a,fixed+thick/2,b,y0,y1,palette);
+ for(const [left,right] of segments){
+  near(left,right,0,17);
+  for(let t=left+2;t+4<right;t+=9)near(t,t+4,17,21);
+ }
+ for(const [left,right,isRiver] of gaps){
+  if(!isRiver){near(left,right,8,18);continue;}
+  // Short wedge faces approximate an arched stone opening under the wall.
+  const mid=(left+right)/2, radius=(right-left)/2;
+  for(let i=0;i<10;i++){
+   const a=left+(right-left)*i/10,b=left+(right-left)*(i+1)/10;
+   const bottom=t=>3+7*Math.sqrt(Math.max(0,1-Math.pow((t-mid)/radius,2)));
+   near(a,b,Math.max(bottom(a),bottom(b)),17);
+  }
+ }
+}
+function initGeometry(){
+ plane(northernShore,"#849c77");
+ plane(regionLand,colors.land);
+ plane([[313,-294],[342,-239],[338,-171],[367,-121],[381,-65],[372,-14],[442,45],[431,117],[462,173],[447,226],[481,283],[486,414],[407,414],[382,249],[387,185],[354,127],[357,63],[321,-24],[319,-88],[281,-154],[292,-220],[250,-253]],"#c4c792");
+ plane([[-640,379],[-390,356],[-284,378],[-284,414],[-640,414]],"#a7b584");
+ for(const [x,z,rx,rz,y] of [[-545,-85,105,133,99],[-437,-88,103,114,127],[-545,68,112,129,124],[-445,49,104,123,180],[-365,84,87,106,111],[-521,203,119,143,152],[-402,209,97,125,144],[-479,309,101,101,106],[-348,266,87,82,80],[-596,135,84,128,114]])ridge(x,z,rx,rz,y);
+ const {x1,x2,z1,z2}=hall;
+ plane([[x1,z1],[x2,z1],[x2,z2],[x1,z2]],"#d8ce9e",.4);
+ walls("x",z1,x1,x2,[[-196,-176,true],[-144,-122,false],[-88,-68,true]]);
+ walls("x",z2,x1,x2,[[-196,-176,true],[-144,-122,false],[-88,-68,true]]);
+ walls("z",x1,z1,z2,[[92,116,false]]);
+ walls("z",x2,z1,z2,[[92,116,false]]);
+ for(const [x,z,wide,long] of [[-133,z1,27,17],[-133,z2,27,17],[x1,104,21,25],[x2+1,104,27,30]]) {
+  box(x-wide/2,z-long/2,x+wide/2,z+long/2,16,20,colors.wall);
+  const a=shapes.length;
+  building(x,z,wide*.86,long*.85,30,true);
+  for(const f of shapes.slice(a))for(const p of new Set(f.points))p.y=Math.max(18,p.y);
+ }
+ for(const [x,z] of [[x1,z1],[x2,z1],[x1,z2],[x2,z2]])box(x-6,z-6,x+6,z+6,0,20,colors.wall);
+ // Stone bridge blocks leave the waterways visible beneath the deck.
+ for(const x of [-186,-78])for(const z of [15,105,193]){
+  box(x-10,z-4,x+10,z+4,4,6,["#b1ac8b","#8f8f77","#d4cdb1"]);
+  for(const pier of [x-9,x+7])box(pier,z-4,pier+2,z+4,0,4,["#b1ac8b","#8f8f77","#d4cdb1"]);
+ }
+ for(const [x,z,cols,rows] of [[-206,18,1,4],[-158,4,3,4],[-158,123,3,4],[-57,22,1,3],[-58,140,1,5],[-204,139,1,4],[144,-139,4,3],[-270,-193,3,2],[167,43,3,2]]){
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   building(x+col*17,z+row*19,11+(row+col)%3,12+(2*row+col)%4,6+(row+col)%4);
+  }
+ }
+ for(let i=0;i<5;i++){
+  const x=37+i*31,z=202+i%2*11;
+  plane([[x,z],[x+24,z],[x+24,z+42],[x,z+42]],i%2?"#a1aa76":"#96ad81",.2);
+ }
+ for(let i=0;i<5;i++){
+  const z=139+i*16;
+  plane([[-159,z],[-105,z],[-105,z+12],[-159,z+12]],i%2?"#c0bb86":"#b7bb80",.45);
+ }
+}
+function arrow(nodes,color){
+ if(nodes.length<2)return;
+ const [x,y]=nodes.at(-1),[prevX,prevY]=nodes.at(-2);
+ const a=Math.atan2(y-prevY,x-prevX);
+ polygon([[x,y],[x-12*Math.cos(a-.47),y-12*Math.sin(a-.47)],[x-12*Math.cos(a+.47),y-12*Math.sin(a+.47)]],color);
+}
+function textColor(color){ctx.fillStyle=color;}
+function addMark(title,x,z,opts={}){
+ marks.push({title,x,z,...opts});
+}
+function labelMap(){
+ marks.length=0;
+ if(view==="close"){
+  if(mode==="water"){
+   addMark("上河",-186,104,{offset:[-44,-8]});
+   addMark("下河",-78,104,{offset:[37,-8]});
+  }else{
+   addMark("永昌堡",-137,142,{major:true,y:37});
+   addMark("北侧水门",-186,-55,{offset:[-70,-18]});
+   addMark("东门 · 环海楼",-37,104,{offset:[61,-2],y:37});
+   addMark("上河",-186,166,{offset:[-46,14]});
+   addMark("下河",-77,168,{offset:[37,10]});
+   addMark("南侧护城河",-121,276,{offset:[21,17]});
+  }
+ }else{
+  addMark("大罗山",-435,73,{y:166,major:true});
+  addMark("永昌堡",-125,128,{y:25,major:true,offset:[-4,14]});
+  addMark("瓯江口",263,-324,{water:true,offset:[15,-15]});
+  addMark("东海",452,-47,{water:true,major:true});
+  if(mode!=="water")addMark("宁村所城",169,-146,{offset:[19,0]});
+  if(mode==="history"){
+   addMark("蒲洲 · 登岸",-272,-236,{hot:true,offset:[-18,-15]});
+   addMark("海上来向（示意）",405,-285,{hot:true,offset:[22,14]});
+   addMark("永嘉场 · 遭袭一带",101,112,{offset:[13,10]});
+  }else if(mode==="terrain"){
+   addMark("沿海平原",119,122,{offset:[11,13]});
+   addMark("塘河水网",27,-144,{offset:[12,12]});
+  }
+ }
+ if(mode==="water")steps.forEach((step,i)=>{
+  if(view==="close"&&(i===0||i>3))return;
+  const narrow=w<540;
+  const offset=i===2?(view==="close"?[0,27]:[narrow?36:0,-12]):i===1&&narrow?[37,16]:[0,0];
+  addMark((i+1)+"  "+step.name,...step.label,{step:i,major:i===selectedStep,offset});
+ });
+}
+function plotLabels(){
+ hitAreas=[];
+ labelMap();
+ const placed=[];
+ const mobile=w<540;
+ const sorted=marks.toSorted((a,b)=>Number(b.step===selectedStep)-Number(a.step===selectedStep)||Number(!!b.major)-Number(!!a.major));
+ for(const mark of sorted){
+  const [ax,ay]=project(pos(mark.x,mark.z,mark.y??0));
+  if(ax<-6||ax>w+6||ay<27||ay>h-16)continue;
+  const size=mark.major?17:14;
+  const title=mobile&&mark.step!==undefined&&mark.step!==selectedStep?String(mark.step+1):mark.title;
+  ctx.font=(mark.major?"700 ":"600 ")+size+"px 'Microsoft YaHei', sans-serif";
+  const width=Math.ceil(ctx.measureText(title).width)+18,height=size+13;
+  const [dx,dy]=mark.offset??[0,0];
+  const lx=Math.max(5,Math.min(w-width-5,ax+dx-width/2));
+  let ly=Math.max(51,Math.min(h-height-12,ay+dy-height/2));
+  for(let i=0;i<6;i++){
+   const overlap=placed.find(p=>lx<p.x+p.w+4&&lx+width+4>p.x&&ly<p.y+p.h+3&&ly+height+3>p.y);
+   if(!overlap)break;
+   ly=overlap.y+overlap.h+5;
+  }
+  if(ly+height>h-6)continue;
+  placed.push({x:lx,y:ly,w:width,h:height});
+  const active=mark.step===selectedStep;
+  if(mark.step!==undefined)hitAreas.push({x:lx,y:ly,w:width,h:height,i:mark.step});
+  if(Math.abs(ly+height/2-ay)>15||Math.abs(lx+width/2-ax)>20)line([[ax,ay],[lx+width/2,ly+height/2]],active?"#83eaf1":"#e2f1e6a0",1.2);
+  ctx.beginPath();ctx.roundRect(lx,ly,width,height,7);
+  ctx.fillStyle=active?"#b1f4f0":mark.hot?"#ffe7cb":mark.water?"#184b55e9":mark.major?"#193e36ee":"#f3f5e9eF";ctx.fill();
+  textColor(active||mark.hot?"#17382f":mark.water||mark.major?"#fff":"#244037");
+  ctx.textBaseline="middle";
+  ctx.fillText(title,lx+9,ly+height/2+1);
+ }
+}
+function compass(){
+ const x=w-31,y=43;
+ const a=camera.angle;
+ const vx=Math.sin(a),vy=-Math.cos(a)*Math.sin(camera.tilt);
+ const n=Math.hypot(vx,vy);
+ ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fillStyle="#183c3bdc";ctx.fill();
+ ctx.font="bold 13px 'Microsoft YaHei',sans-serif";textColor("#eef8e7");ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText("北",x,y-29);
+ arrow([[x-vx/n*9,y-vy/n*9],[x+vx/n*15,y+vy/n*15]],"#e7f1d7");
+ ctx.textAlign="left";
+}
+function draw(){
+ frame=0;
+ const min=Math.min(w/1400,h/840);
+ const closeScale=Math.min(w/340,h/385);
+ scale=(view==="close"?closeScale:min)*camera.zoom;
+ const sky=ctx.createLinearGradient(0,0,w,h);sky.addColorStop(0,"#c6d8cc");sky.addColorStop(1,"#83adb1");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ polygon([[-640,-430],[628,-430],[628,414],[-640,414]].map(([x,z])=>project(pos(x,z))),colors.sea,"#284e50",1.5);
+ for(const s of surfaces)polygon(s.points.map(project),s.fill);
+ path(coast,"#d9d1a0",2.8);
+ for(const wave of [[[452,-242],[477,-244]],[[504,-115],[538,-118]],[[463,-81],[510,-80]],[[520,141],[548,145]],[[532,202],[567,210]],[[491,69],[518,75]],[[195,-308],[225,-312]],[[25,-294],[44,-297]],[[-360,-266],[-341,-268]]])path(wave,"#c9ebdf65",2);
+ path(supply,colors.river,14,.7);
+ path(outlet,colors.river,17,.7);
+ path([[-374,298],[-251,305],[-18,319],[97,301],[119,251],[98,157],[91,45],[93,-118],[74,-167]],"#699b8d",8,.6);
+ path(moat,"#557e72",23,.7);
+ path(moat,colors.river,16,.75);
+ path(innerWest,colors.river,15,.8);path(innerEast,colors.river,15,.8);
+ for(const z of [37,156,213]){
+  path([[-205,z],[-186,z],[-151,z]],"#5a8b82",4,.9);
+  path([[-101,z+12],[-78,z+12],[-53,z+12]],"#5a8b82",4,.9);
+ }
+ if(mode==="history"){
+  arrow(path(landingRoute,"#f4a261",5,1,true),"#f4a261");
+  const [lx,ly]=project(pos(-275,-249,1));
+  ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fillStyle="#ffba85";ctx.fill();
+ }
+ if(mode==="water"){
+  for(const step of steps) for(const points of step.lines)path(points,"#b9f8f2a0",2.3,2);
+  for(const points of steps[selectedStep].lines)arrow(path(points,colors.bright,Math.max(4,4/scale),3),colors.bright);
+ }
+ const projections=shapes.map(({points,fill,edge})=>{
+  const projected=points.map(project);
+  const depth=projected.reduce((sum,p)=>sum+p[2],0)/projected.length;
+  return {projected,fill,edge,depth};
+ }).sort((a,b)=>a.depth-b.depth);
+ for(const item of projections)polygon(item.projected,item.fill,item.edge,.55);
+ plotLabels();compass();
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+function preset(next){
+ view=next==="close"?"close":"region";
+ Object.assign(camera,{angle:next==="north"?0:next==="close"?-.45:-.19,tilt:next==="north"?Math.PI/2:next==="close"?.94:.99,zoom:1,x:next==="close"?-131:0,z:next==="close"?106:0});
+ document.getElementById("plan").setAttribute("aria-pressed",String(next==="north"));
+ document.getElementById("fort").setAttribute("aria-pressed",String(next==="close"));
+ schedule();
+}
+function zoomBy(ratio){camera.zoom=clamp(camera.zoom*ratio,.58,2.6);schedule();}
+function pickStep(index){
+ selectedStep=index;
+ if(view==="close"&&(index===0||index>3))preset("region");
+ document.querySelectorAll("[data-step]").forEach((el,i)=>el.setAttribute("aria-pressed",String(i===index)));
+ document.getElementById("water-note").textContent=steps[index].note;
+ schedule();
+}
+function setMode(next){
+ mode=next;
+ for(const button of document.querySelectorAll("[data-mode]"))button.setAttribute("aria-pressed",String(button.dataset.mode===next));
+ for(const id of ["terrain","water","history"])document.getElementById(id).hidden=id!==next;
+ if(next==="history"&&view==="close")preset("region");
+ if(next==="water")pickStep(view==="close"?2:0);
+ schedule();
+}
+let drag=null;
+canvas.addEventListener("pointerdown",e=>{
+ if(e.button!==0)return;
+ canvas.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+});
+canvas.addEventListener("pointermove",e=>{
+ if(drag?.id!==e.pointerId)return;
+ drag.dx+=Math.abs(e.clientX-drag.x);drag.dy+=Math.abs(e.clientY-drag.y);
+ camera.angle+=(e.clientX-drag.x)*.007;
+ camera.tilt=clamp(camera.tilt+(e.clientY-drag.y)*.004,.50,Math.PI/2);
+ drag.x=e.clientX;drag.y=e.clientY;schedule();
+});
+canvas.addEventListener("pointerup",e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(drag.dx+drag.dy<5&&mode==="water"){
+  const bounds=canvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;
+  const hit=hitAreas.find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);
+  if(hit)pickStep(hit.i);
+ }
+ drag=null;
+});
+canvas.addEventListener("pointercancel",()=>{drag=null;});
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0011));},{passive:false});
+canvas.addEventListener("keydown",e=>{
+ const keys={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,.10],ArrowDown:[0,-.10]};
+ if(keys[e.key]){
+  e.preventDefault();const [a,t]=keys[e.key];camera.angle+=a;camera.tilt=clamp(camera.tilt+t,.50,Math.PI/2);schedule();
+ }else if(e.key==="+"||e.key==="="||e.key==="-"){
+  e.preventDefault();zoomBy(e.key==="-"?1/1.2:1.2);
+ }
+});
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>pickStep(Number(b.dataset.step))));
+document.getElementById("plan").onclick=()=>preset("north");
+document.getElementById("fort").onclick=()=>{
+ preset("close");if(mode==="water")pickStep(2);else if(mode==="history")setMode("terrain");
+};
+document.getElementById("reset").onclick=()=>preset("region");
+document.getElementById("plus").onclick=()=>zoomBy(1.2);
+document.getElementById("minus").onclick=()=>zoomBy(1/1.2);
+new ResizeObserver(()=>{
+ const box=canvas.getBoundingClientRect();
+ const dpr=Math.min(devicePixelRatio||1,2);
+ w=box.width;h=box.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);schedule();
+}).observe(canvas);
+initGeometry();
+pickStep(0);
+</script>
+</body>
+</html>
+

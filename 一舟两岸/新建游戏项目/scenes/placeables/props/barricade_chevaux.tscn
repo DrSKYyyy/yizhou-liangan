@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/barricade_chevaux.glb" id="1_afwmx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0fltg"]
+size = Vector3(2.24, 1.14, 0.96)
+
+[node name="BarricadeChevaux" type="Node3D" unique_id=1434445160]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=589488135 instance=ExtResource("1_afwmx")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=807776627]
+collision_mask = 0
+
+[node name="BarricadeBox" type="CollisionShape3D" parent="CollisionBody" unique_id=1582828304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57, 0)
+shape = SubResource("BoxShape3D_0fltg")

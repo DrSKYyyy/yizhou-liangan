@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://benyc6vr8sk21"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_podku"]
+
+[resource]
+script = ExtResource("1_podku")
+asset_id = "props__fence_wood_2m"
+display_name = "Fence Wood 2m"
+category = "props"
+source_path = "res://scenes/placeables/props/fence_wood_2m.tscn"
+layer = 3
+placement_mode = 2
+y_offset = 0.04
+center_offset = Vector3(-1.25, 0, 0)
+surface_snap = true
+measured_aabb_size = Vector3(2.5, 1.0999999, 0.3125)

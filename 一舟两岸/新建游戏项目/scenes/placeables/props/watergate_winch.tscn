@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/watergate_winch.glb" id="1_1oe65"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jr3nj"]
+size = Vector3(1.72, 1.38, 1.56)
+
+[node name="WatergateWinch" type="Node3D" unique_id=711327265]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=536731992 instance=ExtResource("1_1oe65")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=413598873]
+collision_mask = 0
+
+[node name="WinchBox" type="CollisionShape3D" parent="CollisionBody" unique_id=1646213002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+shape = SubResource("BoxShape3D_jr3nj")

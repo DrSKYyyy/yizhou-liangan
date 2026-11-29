@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cw110lak43cx5"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_ntjpo"]
+
+[resource]
+script = ExtResource("1_ntjpo")
+asset_id = "ferry__jiajing_ferry_astra"
+display_name = "Jiajing Ferry Astra"
+category = "ferry"
+source_path = "res://scenes/placeables/ferry/jiajing_ferry_astra.tscn"
+layer = 2
+footprint = Vector2i(1, 3)
+y_offset = 0.255
+center_offset = Vector3(0, 0, -0.69)
+default_height_preset = 0
+measured_aabb_size = Vector3(2.1, 1.3111705, 6.177411)

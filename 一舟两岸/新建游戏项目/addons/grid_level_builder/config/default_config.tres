@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GridBuilderConfig" format=3 uid="uid://cvg0wat3qs2km"]
+
+[ext_resource type="Script" uid="uid://cv5wlwrlbvhfj" path="res://addons/grid_level_builder/resources/builder_config.gd" id="1_5h384"]
+
+[resource]
+script = ExtResource("1_5h384")
+scan_roots = PackedStringArray("res://scenes/placeables", "res://assets/models")
