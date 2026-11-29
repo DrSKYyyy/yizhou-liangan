@@ -20,75 +20,70 @@ extends Node3D
 @export var enable_battle_match: bool = true
 @export var gameplay_balance: GameplayBalance
 
-# ─── 方案 A 永昌堡主战场网格基准参数（10×14 扩容版，单格 = 2.50 m，与 GameplayInterface/RiverGridConfig 完全一致） ───
-const GRID_COLS: int = 10
-const GRID_ROWS: int = 14
+# ─── 方案 A 永昌堡主战场网格基准参数（16×16 无岛开阔大河道版，单格 = 2.50 m） ───
+const GRID_COLS: int = 16
+const GRID_ROWS: int = 16
 const CELL_SIZE: float = 2.5
-const GRID_ORIGIN := Vector3(-12.5, 0.0, -17.5)
+const GRID_ORIGIN := Vector3(-20.0, 0.0, -20.0)
 const WATER_Y: float = 0.0
 const DECK_Y: float = 0.48
-const PIER_TOP_Y: float = 0.56
-const BANK_Y: float = 1.15
+const PIER_TOP_Y: float = 0.65
+const BANK_Y: float = 1.45
 
 # 上游刷怪缓冲水域（北水闸以北 2 行，供敌船生成并驶向闸门）
 const UPSTREAM_ROW_START: int = -3
 const UPSTREAM_ROW_END: int = -2
 
-# 北水闸咽喉（row = -1，正中宽 4 格：col 3..6，两侧 col 0..2 / 7..9 门墩严格封闭）
+# 北水闸咽喉（row = -1，正中宽 6 格：col 5..10，两侧严密封闭）
 const WATERGATE_ROW: int = -1
-const WATERGATE_COLS: Array[int] = [3, 4, 5, 6]
+const WATERGATE_COLS: Array[int] = [5, 6, 7, 8, 9, 10]
 
-# 中段江心抢建石墩（2×4 格固定阻挡 col 4..5, row 4..7，左右各留 4 列宽阔航道，上下完全连通）
-const CENTRAL_PIER_CELLS: Array[Vector2i] = [
-	Vector2i(4, 4), Vector2i(5, 4),
-	Vector2i(4, 5), Vector2i(5, 5),
-	Vector2i(4, 6), Vector2i(5, 6),
-	Vector2i(4, 7), Vector2i(5, 7),
-]
+# 默认取消中心岛（河道全贯通；场景保留默认隐藏的 OptionalCentralPier 供对照）
+const CENTRAL_PIER_CELLS: Array[Vector2i] = []
 
-# 左右 4 个内凹 2×3 港湾小本营（完全不侵占主河道 col 0..9；初始小船横向占 2×1 格，船头正对主河道）
+# 左右 4 个内凹 2×3 港湾小本营（完全不侵占主河道 col 0..15；初始小船横向占 2×1 格，船头正对主河道）
 const HARBOR_DEFINITIONS := {
 	"harbor_nw": {
 		"name": "西北港湾小本营",
 		"side": "west",
 		"col_start": -2, "col_end": -1,
-		"row_start": 3, "row_end": 5,
-		"dispatch_pos": Vector3(-19.5, BANK_Y, -6.25),
-		"initial_ferry_cells": [Vector2i(-2, 4), Vector2i(-1, 4)],
+		"row_start": 2, "row_end": 4,
+		"dispatch_pos": Vector3(-26.5, BANK_Y, -11.25),
+		"initial_ferry_cells": [Vector2i(-2, 3), Vector2i(-1, 3)],
 		"initial_ferry_facing": Vector2i(1, 0),
 	},
 	"harbor_sw": {
 		"name": "西南港湾小本营",
 		"side": "west",
 		"col_start": -2, "col_end": -1,
-		"row_start": 9, "row_end": 11,
-		"dispatch_pos": Vector3(-19.5, BANK_Y, 8.75),
-		"initial_ferry_cells": [Vector2i(-2, 10), Vector2i(-1, 10)],
+		"row_start": 10, "row_end": 12,
+		"dispatch_pos": Vector3(-26.5, BANK_Y, 8.75),
+		"initial_ferry_cells": [Vector2i(-2, 11), Vector2i(-1, 11)],
 		"initial_ferry_facing": Vector2i(1, 0),
 	},
 	"harbor_ne": {
 		"name": "东北港湾小本营",
 		"side": "east",
-		"col_start": 10, "col_end": 11,
-		"row_start": 3, "row_end": 5,
-		"dispatch_pos": Vector3(19.5, BANK_Y, -6.25),
-		"initial_ferry_cells": [Vector2i(10, 4), Vector2i(11, 4)],
+		"col_start": 16, "col_end": 17,
+		"row_start": 2, "row_end": 4,
+		"dispatch_pos": Vector3(26.5, BANK_Y, -11.25),
+		"initial_ferry_cells": [Vector2i(16, 3), Vector2i(17, 3)],
 		"initial_ferry_facing": Vector2i(-1, 0),
 	},
 	"harbor_se": {
 		"name": "东南港湾小本营",
 		"side": "east",
-		"col_start": 10, "col_end": 11,
-		"row_start": 9, "row_end": 11,
-		"dispatch_pos": Vector3(19.5, BANK_Y, 8.75),
-		"initial_ferry_cells": [Vector2i(10, 10), Vector2i(11, 10)],
+		"col_start": 16, "col_end": 17,
+		"row_start": 10, "row_end": 12,
+		"dispatch_pos": Vector3(26.5, BANK_Y, 8.75),
+		"initial_ferry_cells": [Vector2i(16, 11), Vector2i(17, 11)],
 		"initial_ferry_facing": Vector2i(-1, 0),
 	},
 }
 
-# 下边缘居民区防线与全宽 25.0m 出水退场口
-const DEFENSE_LINE_ROW: int = 14
-const DEFENSE_LINE_Z: float = 17.5
+# 下边缘居民区防线与全宽 40.0m 出水退场口
+const DEFENSE_LINE_ROW: int = 16
+const DEFENSE_LINE_Z: float = 20.0
 
 # 兼容旧引用别名（指向江心石墩固定阻挡格）
 const CATCH_SPUR_CELLS: Array[Vector2i] = CENTRAL_PIER_CELLS
@@ -211,38 +206,43 @@ const MOODS := {
 
 const PRESETS := [
 	{
-		"name": "主战场斜俯全景",
-		"target": Vector3(0.0, 0.5, -2.0),
+		"name": "16×16 准正交满屏实战（8°/35°）",
+		"target": Vector3(0.0, 0.7, 0.8),
 		"yaw": 0.0,
-		"pitch": 44.0,
-		"dist": 82.0,
-		"fov": 32.0,
+		"pitch": 35.0,
+		"dist": 219.0,
+		"fov": 8.0,
 	},
 	{
-		"name": "江心抢建石墩与双分流",
-		"target": Vector3(0.0, 0.7, -2.5),
+		"name": "主河道中游特写",
+		"target": Vector3(0.0, 0.7, 0.0),
 		"yaw": -14.0,
 		"pitch": 35.0,
-		"dist": 27.0,
-		"fov": 31.0,
+		"dist": 36.0,
+		"fov": 28.0,
 	},
 	{
-		"name": "北水闸咽喉与上游刷怪区",
-		"target": Vector3(0.0, 1.4, -18.75),
+		"name": "北水闸咽喉与厚顶城墙",
+		"target": Vector3(0.0, 1.8, -21.25),
 		"yaw": 0.0,
 		"pitch": 30.0,
-		"dist": 31.0,
-		"fov": 31.0,
+		"dist": 36.0,
+		"fov": 28.0,
 	},
 	{
-		"name": "西南港湾小本营与初始小船",
-		"target": Vector3(-15.0, 0.9, 9.0),
-		"yaw": 20.0,
-		"pitch": 31.0,
-		"dist": 22.0,
-		"fov": 30.0,
+		"name": "西南港湾小本营与亮灯民居门",
+		"target": Vector3(-22.5, 1.2, 8.75),
+		"yaw": 24.0,
+		"pitch": 32.0,
+		"dist": 24.0,
+		"fov": 28.0,
 	},
 ]
+
+# 方案 A 弹性微跟随配置（12% 安全限幅，保证顶边城墙 0 露外、4 港湾常驻屏内）
+const SOFT_LEAD_STRENGTH: float = 0.12
+const SOFT_LEAD_MAX_X: float = 2.6
+const SOFT_LEAD_MAX_Z: float = 2.0
 
 @onready var _world_env: WorldEnvironment = get_node_or_null("HD2DWorldEnvironment")
 @onready var _sun: DirectionalLight3D = get_node_or_null("Lighting/WarmSunLight")
@@ -583,7 +583,7 @@ func _apply_mood(key: String) -> void:
 		env.ambient_light_color = m["ambient_color"]
 		env.ambient_light_energy = m["ambient_energy"]
 		env.fog_light_color = m["fog_color"]
-		env.fog_density = m["fog_density"]
+		env.fog_density = float(m["fog_density"]) * 0.22
 		env.fog_enabled = _fog_on
 		env.tonemap_exposure = m["exposure"]
 		env.glow_hdr_threshold = m["glow_threshold"]
@@ -660,13 +660,18 @@ func _apply_camera_transform() -> void:
 	if attrs:
 		attrs.dof_blur_far_enabled = _dof_on
 		attrs.dof_blur_near_enabled = _dof_on
-		# 按镜头焦距比例动态计算微缩景深：无论贴近跟随汤和(13.5m)还是主战场全景(59.5m)，
-		# 均保持核心玩法焦带锐利、前景底部与远山平滑柔焦
-		attrs.dof_blur_far_distance = _cam_distance * 1.18
-		attrs.dof_blur_far_transition = maxf(_cam_distance * 0.42, 5.0)
-		attrs.dof_blur_near_distance = maxf(_cam_distance * 0.78, 1.8)
-		attrs.dof_blur_near_transition = maxf(_cam_distance * 0.28, 3.0)
-		attrs.dof_blur_amount = clampf(0.115 + (22.0 / maxf(_cam_distance, 12.0)) * 0.022, 0.11, 0.145)
+		if _cam_fov <= 12.0:
+			attrs.dof_blur_far_distance = _cam_distance * 1.32
+			attrs.dof_blur_far_transition = maxf(_cam_distance * 0.48, 8.0)
+			attrs.dof_blur_near_distance = maxf(_cam_distance * 0.68, 2.0)
+			attrs.dof_blur_near_transition = maxf(_cam_distance * 0.34, 5.0)
+			attrs.dof_blur_amount = 0.055
+		else:
+			attrs.dof_blur_far_distance = _cam_distance * 1.18
+			attrs.dof_blur_far_transition = maxf(_cam_distance * 0.42, 5.0)
+			attrs.dof_blur_near_distance = maxf(_cam_distance * 0.78, 1.8)
+			attrs.dof_blur_near_transition = maxf(_cam_distance * 0.28, 3.0)
+			attrs.dof_blur_amount = clampf(0.115 + (22.0 / maxf(_cam_distance, 12.0)) * 0.022, 0.11, 0.145)
 
 
 func _apply_preset(idx: int) -> void:
@@ -721,10 +726,21 @@ func _process(delta: float) -> void:
 		_lantern_lights[i].light_energy = _lantern_base_energy * flick
 
 	if _battle_match_active and not _free_cam_debug:
-		# 对局全景模式：保持全局俯视双人同屏视角，仅响应震屏偏移，不抢占汤和/P2 视角与 Q/E 按键
-		var has_shake_m := _impact_ctrl != null and _impact_ctrl.has_method("get_camera_shake_offset") and (_impact_ctrl.call("get_camera_shake_offset") as Vector3).length_squared() > 0.00001
-		if has_shake_m:
-			_apply_camera_transform()
+		# 方案 A：8° 准正交满屏全景 + 12% 弹性微跟随（仅在安全限幅内柔和呼吸，4 港湾与防线常驻屏内，顶边城墙 0 露外）
+		var base_p: Dictionary = PRESETS[0]
+		var base_target: Vector3 = base_p["target"]
+		var desired_target := base_target
+		var desired_yaw := 0.0
+		if _tanghe_actor and is_instance_valid(_tanghe_actor):
+			var tpos: Vector3 = _tanghe_actor.get_global_transform_interpolated().origin
+			var lead_x := clampf(tpos.x * SOFT_LEAD_STRENGTH * 1.4, -SOFT_LEAD_MAX_X, SOFT_LEAD_MAX_X)
+			var lead_z := clampf(tpos.z * SOFT_LEAD_STRENGTH * 1.2, -SOFT_LEAD_MAX_Z, SOFT_LEAD_MAX_Z)
+			desired_target = base_target + Vector3(lead_x, 0.0, lead_z)
+			desired_yaw = -lead_x * 0.35
+		var smooth_k := 1.0 - exp(-6.5 * delta)
+		_cam_target = _cam_target.lerp(desired_target, smooth_k)
+		_cam_yaw_deg = lerpf(_cam_yaw_deg, desired_yaw, smooth_k)
+		_apply_camera_transform()
 		return
 
 	if _control_tanghe and _tanghe_actor and not _capture_mode:
@@ -775,10 +791,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_MIDDLE:
 			_mmb_dragging = event.pressed
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_cam_distance = clampf(_cam_distance - 2.0, 10.0, 105.0)
+			_cam_distance = clampf(_cam_distance - maxf(2.0, _cam_distance * 0.06), 10.0, 320.0)
 			_apply_camera_transform()
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_cam_distance = clampf(_cam_distance + 2.0, 10.0, 105.0)
+			_cam_distance = clampf(_cam_distance + maxf(2.0, _cam_distance * 0.06), 10.0, 320.0)
 			_apply_camera_transform()
 	elif allow_preview_mouse and event is InputEventMouseMotion:
 		if _rmb_dragging:
