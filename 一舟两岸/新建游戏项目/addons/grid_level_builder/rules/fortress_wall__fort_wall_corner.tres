@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://d0t0dm3bfmejx"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_d67w7"]
+
+[resource]
+script = ExtResource("1_d67w7")
+asset_id = "fortress_wall__fort_wall_corner"
+display_name = "Fort Wall Corner"
+category = "fortress_wall"
+source_path = "res://scenes/placeables/fortress_wall/fort_wall_corner.tscn"
+footprint = Vector2i(2, 2)
+y_offset = 0.08
+center_offset = Vector3(-1.855, 0, -0.645)
+measured_aabb_size = Vector3(3.7062502, 3.88, 3.70625)

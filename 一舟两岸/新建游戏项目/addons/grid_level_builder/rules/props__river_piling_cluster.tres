@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dbf127fexoptw"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_i8o1d"]
+
+[resource]
+script = ExtResource("1_i8o1d")
+asset_id = "props__river_piling_cluster"
+display_name = "River Piling Cluster"
+category = "props"
+source_path = "res://scenes/placeables/props/river_piling_cluster.tscn"
+layer = 3
+placement_mode = 2
+y_offset = 0.8
+center_offset = Vector3(0, 0, -0.02)
+surface_snap = true
+measured_aabb_size = Vector3(0.92, 1.9200001, 0.92)

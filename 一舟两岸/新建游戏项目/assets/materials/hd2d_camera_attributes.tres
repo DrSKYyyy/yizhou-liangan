@@ -1,0 +1,10 @@
+[gd_resource type="CameraAttributesPractical" format=3 uid="uid://bxw5f1joftgh8"]
+
+[resource]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 26.0
+dof_blur_far_transition = 9.2
+dof_blur_near_enabled = true
+dof_blur_near_distance = 15.8
+dof_blur_near_transition = 5.3
+dof_blur_amount = 0.13

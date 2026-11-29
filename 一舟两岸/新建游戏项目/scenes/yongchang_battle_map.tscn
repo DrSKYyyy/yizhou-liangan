@@ -1,0 +1,1905 @@
+[gd_scene format=3 uid="uid://26wmxe32peie"]
+
+[ext_resource type="PackedScene" path="res://scenes/actors/training_dummy.tscn" id="actor_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/actors/tanghe_pixel_actor.tscn" id="actor_tanghe"]
+[ext_resource type="CameraAttributesPractical" path="res://assets/materials/battle_camera_attributes.tres" id="cam_attr"]
+[ext_resource type="Environment" uid="uid://c8j6lqjm8ky68" path="res://assets/materials/battle_hd2d_environment.tres" id="env_battle"]
+[ext_resource type="Material" uid="uid://c4aeluc1xmnqu" path="res://assets/materials/battle_construction_stone.tres" id="mat_const_stone"]
+[ext_resource type="Material" path="res://assets/materials/battle_distant_roof.tres" id="mat_dist_roof"]
+[ext_resource type="Material" path="res://assets/materials/battle_distant_wall.tres" id="mat_dist_wall"]
+[ext_resource type="Material" path="res://assets/materials/battle_god_rays.tres" id="mat_god_rays"]
+[ext_resource type="Material" path="res://assets/materials/battle_grid_line.tres" id="mat_grid"]
+[ext_resource type="Material" uid="uid://qkp85gtoyhkh" path="res://assets/materials/ground_foundation.tres" id="mat_ground"]
+[ext_resource type="Material" uid="uid://b63mkub1qphl3" path="res://assets/materials/battle_lantern_glow.tres" id="mat_lantern_glow"]
+[ext_resource type="Material" path="res://assets/materials/lantern_wood.tres" id="mat_lantern_wood"]
+[ext_resource type="Material" path="res://assets/materials/battle_distant_mountain_far.tres" id="mat_mtn_far"]
+[ext_resource type="Material" path="res://assets/materials/battle_distant_mountain.tres" id="mat_mtn_near"]
+[ext_resource type="Material" path="res://assets/materials/battle_distant_plain.tres" id="mat_plain"]
+[ext_resource type="Material" path="res://assets/materials/battle_hd2d_post.tres" id="mat_post"]
+[ext_resource type="Material" path="res://assets/materials/riverbed_dark.tres" id="mat_riverbed"]
+[ext_resource type="Material" uid="uid://crp6e238kiyq7" path="res://assets/materials/battle_scaffold_wood.tres" id="mat_scaffold"]
+[ext_resource type="Material" path="res://assets/materials/battle_water_hd2d.tres" id="mat_water"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/fortress_wall/fort_bastion_4m.tscn" id="mdl_bastion_4m"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/props/barricade_chevaux.tscn" id="mdl_chevaux"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/embankment/embankment_straight_4m.tscn" id="mdl_emb_4m"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/embankment/embankment_end_cap_l.tscn" id="mdl_emb_cap_l"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/embankment/embankment_end_cap_r.tscn" id="mdl_emb_cap_r"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/embankment/embankment_corner_outer.tscn" id="mdl_emb_outer"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/props/fence_wood_2m.tscn" id="mdl_fence"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/ferry/jiajing_ferry_astra.tscn" id="mdl_ferry"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/paving/paving_tile_2x4m.tscn" id="mdl_pave_2x4"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/paving/paving_tile_4x4m.tscn" id="mdl_pave_4x4"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/buildings/safe_pavilion.tscn" id="mdl_pavilion"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/pier/waterfront_pier_4m.tscn" id="mdl_pier_4m"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/props/river_piling_cluster.tscn" id="mdl_piling"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/props/wall_staircase.tscn" id="mdl_stair"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/fortress_wall/fort_wall_straight_6m.tscn" id="mdl_wall_6m"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/fortress_wall/fort_wall_corner.tscn" id="mdl_wall_corner"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/watergate/yongchang_watergate.tscn" id="mdl_watergate"]
+[ext_resource type="PackedScene" path="res://scenes/placeables/props/watergate_winch.tscn" id="mdl_winch"]
+[ext_resource type="Script" uid="uid://djeoi6u2v2bd5" path="res://scripts/yongchang_battle_map.gd" id="script_battle"]
+[ext_resource type="Texture2D" uid="uid://cr07bd4jtr04" path="res://assets/sprites/placeholder_villager.png" id="spr_villager"]
+[ext_resource type="Texture2D" uid="uid://b70t8nuck2osf" path="res://assets/materials/mote_soft_dot.tres" id="tex_mote"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/impact_frame_overlay.tscn" id="vfx_impact_overlay"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_unit"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_riverbed"]
+size = Vector3(320, 0.3, 320)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_riverbed"]
+size = Vector3(320, 0.3, 320)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+size = Vector2(320, 320)
+subdivide_width = 160
+subdivide_depth = 160
+
+[sub_resource type="BoxMesh" id="BoxMesh_bank_main"]
+size = Vector3(7.4, 1.76, 37.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_n"]
+size = Vector3(4.9, 1.76, 9.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_mid"]
+size = Vector3(4.9, 1.76, 7.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bank_spur_s"]
+size = Vector3(4.9, 1.76, 4.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_watergate_wing"]
+size = Vector3(2.55, 2.25, 2.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_watergate_wing"]
+size = Vector3(2.55, 2.5, 2.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_central_pier_base"]
+size = Vector3(4.96, 1.24, 9.96)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_central_pier"]
+size = Vector3(5.0, 1.56, 10.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stone_stack"]
+size = Vector3(2.0, 1.1, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_defense_line"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.96, 0.36, 0.22, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_defense_buoy"]
+albedo_color = Color(0.86, 0.28, 0.18, 1)
+roughness = 0.65
+emission_enabled = true
+emission = Color(0.95, 0.44, 0.22, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_buoy"]
+top_radius = 0.18
+bottom_radius = 0.24
+height = 0.42
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island"]
+top_radius = 12.0
+bottom_radius = 15.5
+radial_segments = 9
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mtn_cone"]
+top_radius = 2.2
+bottom_radius = 16.0
+height = 20.0
+radial_segments = 7
+rings = 2
+
+[sub_resource type="PrismMesh" id="PrismMesh_roof"]
+size = Vector3(5.2, 1.6, 3.6)
+
+[sub_resource type="QuadMesh" id="QuadMesh_godray"]
+size = Vector2(9, 15)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_motes"]
+emission_shape = 3
+emission_box_extents = Vector3(26, 4.5, 22)
+direction = Vector3(0.3, 0.4, 0.15)
+spread = 35.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.28
+gravity = Vector3(0, 0.025, 0)
+scale_min = 0.55
+scale_max = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mote"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.68, 1)
+albedo_texture = ExtResource("tex_mote")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_mote"]
+material = SubResource("StandardMaterial3D_mote")
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_bracket"]
+size = Vector3(0.14, 0.85, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_arm"]
+size = Vector3(0.56, 0.11, 0.11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_cap"]
+size = Vector3(0.28, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_core"]
+size = Vector3(0.22, 0.36, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_post"]
+size = Vector3(0.14, 2.3, 0.14)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.09, 0.12, 0.76)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.7, 0.56, 0.45)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="YongchangBattleMap" type="Node3D" unique_id=381042254]
+script = ExtResource("script_battle")
+
+[node name="HD2DWorldEnvironment" type="WorldEnvironment" parent="." unique_id=238240858]
+environment = ExtResource("env_battle")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=862872321]
+
+[node name="WarmSunLight" type="DirectionalLight3D" parent="Lighting" unique_id=760017989]
+transform = Transform3D(0.766043, 0.37782186, -0.52002764, 0, 0.80901873, 0.587787, 0.6427864, -0.45027056, 0.61974484, 0, 0, 0)
+light_color = Color(1, 0.91, 0.75, 1)
+light_energy = 2.38
+shadow_enabled = true
+shadow_bias = 0.035
+shadow_normal_bias = 1.15
+shadow_blur = 1.7
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 145.0
+
+[node name="SkyFillLight" type="DirectionalLight3D" parent="Lighting" unique_id=124845]
+transform = Transform3D(-0.70711, -0.37471, 0.59966, 0, 0.84805, 0.52992, -0.70711, 0.37471, -0.59966, 0, 0, 0)
+light_color = Color(0.62, 0.76, 0.92, 1)
+light_energy = 0.34
+
+[node name="BattleCamera" type="Camera3D" parent="." unique_id=1958298559]
+transform = Transform3D(1, 0, 0, 0, 0.71934, 0.69466, 0, -0.69466, 0.71934, 0, 57.46, 56.99)
+attributes = ExtResource("cam_attr")
+current = true
+fov = 32.0
+near = 0.5
+far = 420.0
+
+[node name="GameplayInterface" type="Node3D" parent="." unique_id=1138599616]
+
+[node name="RiverGridConfig" type="Marker3D" parent="GameplayInterface" unique_id=153630286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -17.5)
+metadata/layout_plan = "A"
+metadata/cell_size = 2.5
+metadata/cols = 10
+metadata/rows = 14
+metadata/upstream_rows = PackedInt32Array(-3, -2)
+metadata/watergate_row = -1
+metadata/watergate_cols = PackedInt32Array(3, 4, 5, 6)
+metadata/central_pier_cols = PackedInt32Array(4, 5)
+metadata/central_pier_rows = PackedInt32Array(4, 5, 6, 7)
+metadata/defense_line_z = 17.5
+metadata/water_y = 0.0
+metadata/deck_y = 0.48
+metadata/pier_top_y = 0.56
+metadata/bank_y = 1.15
+metadata/flow_direction = Vector3(0, 0, 1)
+
+[node name="EnemySpawnPoints" type="Node3D" parent="GameplayInterface" unique_id=850222334]
+
+[node name="Spawn_Upstream_Col3" type="Marker3D" parent="GameplayInterface/EnemySpawnPoints" unique_id=1246091810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0, -23.75)
+metadata/grid_col = 3
+metadata/grid_row = -3
+metadata/gated_by = "NorthWatergate"
+
+[node name="Spawn_Upstream_Col4" type="Marker3D" parent="GameplayInterface/EnemySpawnPoints" unique_id=1411469185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, -23.75)
+metadata/grid_col = 4
+metadata/grid_row = -3
+metadata/gated_by = "NorthWatergate"
+
+[node name="Spawn_Upstream_Col5" type="Marker3D" parent="GameplayInterface/EnemySpawnPoints" unique_id=589725463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, -23.75)
+metadata/grid_col = 5
+metadata/grid_row = -3
+metadata/gated_by = "NorthWatergate"
+
+[node name="Spawn_Upstream_Col6" type="Marker3D" parent="GameplayInterface/EnemySpawnPoints" unique_id=976170669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0, -23.75)
+metadata/grid_col = 6
+metadata/grid_row = -3
+metadata/gated_by = "NorthWatergate"
+
+[node name="HarborBases" type="Node3D" parent="GameplayInterface" unique_id=674375352]
+
+[node name="Harbor_NW" type="Marker3D" parent="GameplayInterface/HarborBases" unique_id=1798113927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -6.25)
+metadata/col_start = -2
+metadata/col_end = -1
+metadata/row_start = 3
+metadata/row_end = 5
+metadata/side = "west"
+metadata/dispatch_pos = Vector3(-19.5, 1.15, -6.25)
+
+[node name="Harbor_SW" type="Marker3D" parent="GameplayInterface/HarborBases" unique_id=339830427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 8.75)
+metadata/col_start = -2
+metadata/col_end = -1
+metadata/row_start = 9
+metadata/row_end = 11
+metadata/side = "west"
+metadata/dispatch_pos = Vector3(-19.5, 1.15, 8.75)
+
+[node name="Harbor_NE" type="Marker3D" parent="GameplayInterface/HarborBases" unique_id=412384207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -6.25)
+metadata/col_start = 10
+metadata/col_end = 11
+metadata/row_start = 3
+metadata/row_end = 5
+metadata/side = "east"
+metadata/dispatch_pos = Vector3(19.5, 1.15, -6.25)
+
+[node name="Harbor_SE" type="Marker3D" parent="GameplayInterface/HarborBases" unique_id=1744312275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 8.75)
+metadata/col_start = 10
+metadata/col_end = 11
+metadata/row_start = 9
+metadata/row_end = 11
+metadata/side = "east"
+metadata/dispatch_pos = Vector3(19.5, 1.15, 8.75)
+
+[node name="WatergateControl" type="Node3D" parent="GameplayInterface" unique_id=718215786]
+
+[node name="GateTrigger_NorthCenter" type="Marker3D" parent="GameplayInterface/WatergateControl" unique_id=1343122763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.75)
+metadata/blocked_cols = PackedInt32Array(3, 4, 5, 6)
+metadata/grid_row = -1
+metadata/linked_gate = "NorthWatergate"
+
+[node name="WinchAnchor_NorthWest" type="Marker3D" parent="GameplayInterface/WatergateControl" unique_id=261634598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 1.15, -16)
+metadata/linked_gate = "NorthWatergate"
+
+[node name="HomeBaseAnchors" type="Node3D" parent="GameplayInterface" unique_id=1369778489]
+
+[node name="CentralPier_Center" type="Marker3D" parent="GameplayInterface/HomeBaseAnchors" unique_id=1311958126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -2.5)
+metadata/col_start = 4
+metadata/col_end = 5
+metadata/row_start = 4
+metadata/row_end = 7
+
+[node name="TangHe_Spawn" type="Marker3D" parent="GameplayInterface/HomeBaseAnchors" unique_id=1480245875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.15, 15)
+metadata/role = "tanghe_spawn_sw_harbor"
+
+[node name="DownstreamDefenseLine" type="Marker3D" parent="GameplayInterface/HomeBaseAnchors" unique_id=982690106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 17.5)
+metadata/exit_z = 17.5
+metadata/exit_row = 14
+metadata/defense_hp = 3
+
+[node name="GridSubtleGuides" type="Node3D" parent="GameplayInterface" unique_id=163747412]
+visible = false
+
+[node name="GridColLine_0" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1019862521]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, -12.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_1" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1271852399]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, -10, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_2" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1388821717]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, -7.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_3" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=633375811]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, -5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_4" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1000610272]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, -2.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_5" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1285761398]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 0, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_6" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1437235404]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 2.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_7" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=581781594]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_8" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=840062411]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 7.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_9" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1159030109]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 10, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridColLine_10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=698182917]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 42.5, 12.5, 0.04, -3.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_0" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1655391231]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_1" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=363623273]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -22.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_2" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=212148947]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -20)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_3" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=2074219077]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -17.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_4" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1707509734]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -15)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_5" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=314685296]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -12.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_6" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=197715658]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_7" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=2093995612]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_8" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1819331533]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_9" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=460847963]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, -2.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1075882670]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 0)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_11" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=925342264]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 2.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_12" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=774818690]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_13" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1495923476]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_14" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1196256951]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_15" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=810180129]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 12.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_16" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=692260763]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 15)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="GridRowLine_17" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1581530893]
+transform = Transform3D(25, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 0, 0.04, 17.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_C-2" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=2013101747]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -17.5, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_C-1" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1861496585]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -15, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_C0" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1933963865]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -12.5, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_R3" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=966099187]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, -10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_R4" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=670111056]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, -7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_R5" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1358308806]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, -5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NW_R6" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1241478268]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, -2.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_C-2" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1219850230]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -17.5, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_C-1" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1371291212]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -15, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_C0" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1798676842]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, -12.5, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_R9" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1093679838]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, 5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_R10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1562942144]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, 7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_R11" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=707766870]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, 10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SW_R12" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=858192876]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, -15, 0.04, 12.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_C10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1705281056]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 12.5, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_C11" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=312719030]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 15, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_C12" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=195749644]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 17.5, 0.04, -6.25)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_R3" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1132797927]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, -10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_R4" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1575062084]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, -7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_R5" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=719764178]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, -5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_NE_R6" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=871361384]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, -2.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_C10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1525454693]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 12.5, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_C11" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=770418675]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 15, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_C12" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=887289417]
+transform = Transform3D(0.06, 0, 0, 0, 0.01, 0, 0, 0, 7.5, 17.5, 0.04, 8.75)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_R9" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=991995338]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, 5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_R10" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=1191730722]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, 7.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_R11" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=806317748]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, 10)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Grid_Harbor_SE_R12" type="MeshInstance3D" parent="GameplayInterface/GridSubtleGuides" unique_id=688275214]
+transform = Transform3D(5, 0, 0, 0, 0.01, 0, 0, 0, 0.06, 15, 0.04, 12.5)
+material_override = ExtResource("mat_grid")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Stage" type="Node3D" parent="." unique_id=831217964]
+
+[node name="WaterAndRiverbed" type="Node3D" parent="Stage" unique_id=717560156]
+
+[node name="RiverBed" type="MeshInstance3D" parent="Stage/WaterAndRiverbed" unique_id=288929716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+material_override = ExtResource("mat_riverbed")
+mesh = SubResource("BoxMesh_riverbed")
+
+[node name="RiverBedBody" type="StaticBody3D" parent="Stage/WaterAndRiverbed/RiverBed" unique_id=1672286555]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage/WaterAndRiverbed/RiverBed/RiverBedBody" unique_id=935145411]
+shape = SubResource("BoxShape3D_riverbed")
+
+[node name="HD2DRiverWater" type="MeshInstance3D" parent="Stage/WaterAndRiverbed" unique_id=790982386]
+material_override = ExtResource("mat_water")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_water")
+
+[node name="NorthWallAndWatergate" type="Node3D" parent="Stage" unique_id=1676204515]
+
+[node name="NorthWatergate" parent="Stage/NorthWallAndWatergate" unique_id=1626325550 instance=ExtResource("mdl_watergate")]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.75)
+
+[node name="WatergateWing_West" type="MeshInstance3D" parent="Stage/NorthWallAndWatergate" unique_id=1668121945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0.28, -18.75)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_watergate_wing")
+
+[node name="WatergateWing_East" type="MeshInstance3D" parent="Stage/NorthWallAndWatergate" unique_id=510964369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0.28, -18.75)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_watergate_wing")
+
+[node name="WatergateWingColliders" type="StaticBody3D" parent="Stage/NorthWallAndWatergate" unique_id=1409740057]
+collision_mask = 0
+
+[node name="WingCol_W" type="CollisionShape3D" parent="Stage/NorthWallAndWatergate/WatergateWingColliders" unique_id=1056167335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0.4, -18.75)
+shape = SubResource("BoxShape3D_watergate_wing")
+
+[node name="WingCol_E" type="CollisionShape3D" parent="Stage/NorthWallAndWatergate/WatergateWingColliders" unique_id=1296737519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0.4, -18.75)
+shape = SubResource("BoxShape3D_watergate_wing")
+
+[node name="NorthWestCorner" parent="Stage/NorthWallAndWatergate" unique_id=175412193 instance=ExtResource("mdl_wall_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, -16.25)
+
+[node name="NorthWall_West_1" parent="Stage/NorthWallAndWatergate" unique_id=79522444 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.15, -18.75)
+
+[node name="NorthWall_West_2" parent="Stage/NorthWallAndWatergate" unique_id=498350902 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.15, -18.75)
+
+[node name="NorthWall_West_Bastion" parent="Stage/NorthWallAndWatergate" unique_id=1232621554 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 1.15, -18.75)
+
+[node name="NorthWall_East_Bastion" parent="Stage/NorthWallAndWatergate" unique_id=427970323 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 1.15, -18.75)
+
+[node name="NorthWall_East_1" parent="Stage/NorthWallAndWatergate" unique_id=1059287004 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.15, -18.75)
+
+[node name="NorthWall_East_2" parent="Stage/NorthWallAndWatergate" unique_id=640302694 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.15, -18.75)
+
+[node name="NorthEastCorner" parent="Stage/NorthWallAndWatergate" unique_id=1958974264 instance=ExtResource("mdl_wall_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 1.15, -18.75)
+
+[node name="UpstreamGuidePilings" type="Node3D" parent="Stage/NorthWallAndWatergate" unique_id=648883819]
+
+[node name="GuidePiling_NW1" parent="Stage/NorthWallAndWatergate/UpstreamGuidePilings" unique_id=29698556 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -5.45, 0, -20.6)
+
+[node name="GuidePiling_NW2" parent="Stage/NorthWallAndWatergate/UpstreamGuidePilings" unique_id=416053318 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.52992, 0, 0.84805, 0, 1, 0, -0.84805, 0, 0.52992, -5.45, 0, -23)
+
+[node name="GuidePiling_NE1" parent="Stage/NorthWallAndWatergate/UpstreamGuidePilings" unique_id=2033277231 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.92718, 0, -0.37461, 0, 1, 0, 0.37461, 0, 0.92718, 5.45, 0, -20.6)
+
+[node name="GuidePiling_NE2" parent="Stage/NorthWallAndWatergate/UpstreamGuidePilings" unique_id=1614284949 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 5.45, 0, -23)
+
+[node name="WestBankAndFortress" type="Node3D" parent="Stage" unique_id=1961045916]
+
+[node name="EmbankmentsAndPiers" type="Node3D" parent="Stage/WestBankAndFortress" unique_id=1601435708]
+
+[node name="WestMain_N_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=562110908 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.004, -20)
+
+[node name="WestMain_N_2" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=948465670 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.008, -15)
+
+[node name="WestMain_Mid_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1370108611 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.004, -2.5)
+
+[node name="WestMain_Mid_2_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1885722934 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.012, 2.5)
+
+[node name="WestMain_Mid_2_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=123922848 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.012, 3.75)
+
+[node name="WestMain_S_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=897520031 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.5, -0.004, 12.5)
+
+[node name="WestHarborNW_NorthWall_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=974059460 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.5, -0.003, -10)
+
+[node name="WestHarborNW_SouthWall_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=990712769 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.003, -2.5)
+
+[node name="WestHarborNW_BackN_1_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=773062875 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.5, -0.008, -10)
+
+[node name="WestHarborNW_BackN_1_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1494429773 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.5, -0.008, -8.75)
+
+[node name="WestPier_HarborNW" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1696011111 instance=ExtResource("mdl_pier_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.75, 0, -5)
+
+[node name="WestHarborSW_NorthWall_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1799797747 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.5, -0.003, 5)
+
+[node name="WestHarborSW_SouthWall_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1782931446 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.003, 12.5)
+
+[node name="WestHarborSW_BackN_1_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1017375945 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.5, -0.008, 5)
+
+[node name="WestHarborSW_BackN_1_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1269095519 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.5, -0.008, 6.25)
+
+[node name="WestPier_HarborSW" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=444301179 instance=ExtResource("mdl_pier_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.75, 0, 10)
+
+[node name="WestOuter_Line_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=970217814 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.004, -15)
+
+[node name="WestOuter_Line_2" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=551356652 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.008, -10)
+
+[node name="WestOuter_Line_3" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1473919098 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.004, -5)
+
+[node name="WestOuter_Line_4" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1237233113 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.008, 0)
+
+[node name="WestOuter_Line_5" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1052351823 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.004, 5)
+
+[node name="WestOuter_Line_6" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=665898229 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.008, 10)
+
+[node name="WestOuter_Line_7" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1354234979 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.004, 15)
+
+[node name="WestOuter_Line_8_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=732230161 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.012, 16.25)
+
+[node name="WestOuter_Line_8_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1554236039 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25, -0.012, 17.5)
+
+[node name="WestNorth_Edge_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=392255507 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -0.003, -20)
+
+[node name="WestNorth_Edge_2" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=241699241 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -0.006, -20)
+
+[node name="WestNorth_Edge_3_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1576581267 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -0.007, -20)
+
+[node name="WestNorth_Edge_3_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=721389573 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, -0.007, -20)
+
+[node name="WestSouth_Edge_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=1728753528 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, -0.003, 17.5)
+
+[node name="WestSouth_Edge_2" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=2114191042 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, -0.006, 17.5)
+
+[node name="WestSouth_Edge_3_0" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=2015894827 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.75, -0.007, 17.5)
+
+[node name="WestSouth_Edge_3_1" parent="Stage/WestBankAndFortress/EmbankmentsAndPiers" unique_id=254750141 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.5, -0.007, 17.5)
+
+[node name="PavingAndFoundation" type="Node3D" parent="Stage/WestBankAndFortress" unique_id=1697894624]
+
+[node name="WestPave_BackW_N0" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=2015553513 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 1.155, -20)
+
+[node name="WestPave_BackE_N0" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=36862205 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 1.153, -20)
+
+[node name="WestPave_BackW_0" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=502884197 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.156, -12.5)
+
+[node name="WestPave_BackE_0" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=39522427 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.154, -12.5)
+
+[node name="WestPave_BackW_1" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1795053555 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.152, -7.5)
+
+[node name="WestPave_BackE_1" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1968972013 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.15, -7.5)
+
+[node name="WestPave_BackW_2" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1945568841 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.156, -2.5)
+
+[node name="WestPave_BackW_3" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=82851551 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.152, 2.5)
+
+[node name="WestPave_BackE_3" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=458375617 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.15, 2.5)
+
+[node name="WestPave_BackW_4" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=445948796 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.156, 7.5)
+
+[node name="WestPave_BackE_4" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=87479394 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.154, 7.5)
+
+[node name="WestPave_BackW_5" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1838388202 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.152, 12.5)
+
+[node name="WestPave_BackW_6" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1956299344 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1.156, 17.5)
+
+[node name="WestPave_BackE_6" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1798878542 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.154, 17.5)
+
+[node name="WestSpurPave_N1" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=682920327 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.154, -15)
+
+[node name="WestSpurPave_N2" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=834525245 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.152, -10)
+
+[node name="WestSpurPave_Mid1" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=19591484 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.154, 2.5)
+
+[node name="WestSpurPave_Mid2" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=404988038 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17.5, 1.152, 2.5)
+
+[node name="WestSpurPave_S" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=1060818531 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.154, 17.5)
+
+[node name="WestFoundation_Main" type="MeshInstance3D" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=2132994445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0.08, -1.25)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_main")
+
+[node name="WestFoundation_SpurN" type="MeshInstance3D" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=346964030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.08, -15)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_n")
+
+[node name="WestFoundation_SpurMid" type="MeshInstance3D" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=174495562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.08, 1.25)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_mid")
+
+[node name="WestFoundation_SpurS" type="MeshInstance3D" parent="Stage/WestBankAndFortress/PavingAndFoundation" unique_id=2007510247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.08, 15)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_s")
+
+[node name="FortressWallAndBastions" type="Node3D" parent="Stage/WestBankAndFortress" unique_id=748583678]
+
+[node name="WestWall_01" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=2097782250 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, -8.75)
+
+[node name="WestBastion_Mid" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=140061188 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, -3.75)
+
+[node name="WestWall_02" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=1677773904 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, 3.75)
+
+[node name="WestBastion_Mid2" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=498082622 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, 8.75)
+
+[node name="WestWall_03" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=319290566 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, 15)
+
+[node name="WestBastion_S" parent="Stage/WestBankAndFortress/FortressWallAndBastions" unique_id=1713146380 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 1.15, 17.5)
+
+[node name="HarborBasePavilion_NW" parent="Stage/WestBankAndFortress" unique_id=1472384231 instance=ExtResource("mdl_pavilion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 1.15, -6.25)
+
+[node name="PavilionLanternLight" type="OmniLight3D" parent="Stage/WestBankAndFortress/HarborBasePavilion_NW" unique_id=989548250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.66, 0.28, 1)
+light_energy = 1.15
+omni_range = 13.0
+omni_attenuation = 1.15
+
+[node name="HarborBasePavilion_SW" parent="Stage/WestBankAndFortress" unique_id=682533115 instance=ExtResource("mdl_pavilion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 1.15, 8.75)
+
+[node name="PavilionLanternLight" type="OmniLight3D" parent="Stage/WestBankAndFortress/HarborBasePavilion_SW" unique_id=538951927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.66, 0.28, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_bias = 0.08
+omni_range = 13.5
+omni_attenuation = 1.15
+
+[node name="EastBankAndFortress" type="Node3D" parent="Stage" unique_id=415090017]
+
+[node name="EmbankmentsAndPiers" type="Node3D" parent="Stage/EastBankAndFortress" unique_id=711441715]
+
+[node name="EastMain_N_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=377603100 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.004, -15)
+
+[node name="EastMain_N_2" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=260609446 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.008, -10)
+
+[node name="EastMain_Mid_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=802009053 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.004, 2.5)
+
+[node name="EastMain_Mid_2_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=714766199 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.012, 3.75)
+
+[node name="EastMain_Mid_2_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1570588641 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.012, 5)
+
+[node name="EastMain_S_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=41940031 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.5, -0.004, 17.5)
+
+[node name="EastHarborNE_NorthWall_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=177337011 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, -0.003, -10)
+
+[node name="EastHarborNE_SouthWall_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=194123446 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -0.003, -2.5)
+
+[node name="EastHarborNE_BackN_1_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1823680632 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, -0.008, -8.75)
+
+[node name="EastHarborNE_BackN_1_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=464787694 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, -0.008, -7.5)
+
+[node name="EastPier_HarborNE" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=389016711 instance=ExtResource("mdl_pier_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.75, 0, -5)
+
+[node name="EastHarborSE_NorthWall_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1540996740 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, -0.003, 5)
+
+[node name="EastHarborSE_SouthWall_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1524259457 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -0.003, 12.5)
+
+[node name="EastHarborSE_BackN_1_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=2114241642 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, -0.008, 6.25)
+
+[node name="EastHarborSE_BackN_1_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=151254268 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.5, -0.008, 7.5)
+
+[node name="EastPier_HarborSE" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1749254299 instance=ExtResource("mdl_pier_4m")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.75, 0, 10)
+
+[node name="EastOuter_Line_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1663825687 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.004, -20)
+
+[node name="EastOuter_Line_2" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=2049091245 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.008, -15)
+
+[node name="EastOuter_Line_3" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=220567099 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.004, -10)
+
+[node name="EastOuter_Line_4" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=323027864 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.008, -5)
+
+[node name="EastOuter_Line_5" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1682322190 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.004, 0)
+
+[node name="EastOuter_Line_6" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=2102354612 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.008, 5)
+
+[node name="EastOuter_Line_7" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=172511778 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.004, 10)
+
+[node name="EastOuter_Line_8_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1940412485 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.012, 15)
+
+[node name="EastOuter_Line_8_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=78604499 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 25, -0.012, 16.25)
+
+[node name="EastNorth_Edge_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1302263378 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -0.003, -20)
+
+[node name="EastNorth_Edge_2" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1419225064 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, -0.006, -20)
+
+[node name="EastNorth_Edge_3_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=99881671 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, -0.007, -20)
+
+[node name="EastNorth_Edge_3_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1928536657 instance=ExtResource("mdl_emb_cap_r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.75, -0.007, -20)
+
+[node name="EastSouth_Edge_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1039466809 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, -0.003, 17.5)
+
+[node name="EastSouth_Edge_2" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=620515459 instance=ExtResource("mdl_emb_4m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.5, -0.006, 17.5)
+
+[node name="EastSouth_Edge_3_0" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=539277183 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.75, -0.007, 17.5)
+
+[node name="EastSouth_Edge_3_1" parent="Stage/EastBankAndFortress/EmbankmentsAndPiers" unique_id=1461946345 instance=ExtResource("mdl_emb_cap_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25, -0.007, 17.5)
+
+[node name="PavingAndFoundation" type="Node3D" parent="Stage/EastBankAndFortress" unique_id=271029743]
+
+[node name="EastPave_BackW_N0" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=2040752449 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 1.153, -20)
+
+[node name="EastPave_BackE_N0" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=62125653 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 1.155, -20)
+
+[node name="EastPave_BackW_0" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1191627044 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.154, -12.5)
+
+[node name="EastPave_BackE_0" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1487191610 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.156, -12.5)
+
+[node name="EastPave_BackW_1" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=805435826 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.15, -7.5)
+
+[node name="EastPave_BackE_1" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=799248044 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.152, -7.5)
+
+[node name="EastPave_BackE_2" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=917167894 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.156, -2.5)
+
+[node name="EastPave_BackW_3" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1578080414 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.15, 2.5)
+
+[node name="EastPave_BackE_3" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1101918080 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.152, 2.5)
+
+[node name="EastPave_BackW_4" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1080757565 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.154, 7.5)
+
+[node name="EastPave_BackE_4" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1607039523 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.156, 7.5)
+
+[node name="EastPave_BackE_5" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=684608181 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.152, 12.5)
+
+[node name="EastPave_BackW_6" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=778398737 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 1.154, 17.5)
+
+[node name="EastPave_BackE_6" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=835132175 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.156, 17.5)
+
+[node name="EastSpurPave_N1" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1388696441 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.154, -15)
+
+[node name="EastSpurPave_N2" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1271694019 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.152, -10)
+
+[node name="EastSpurPave_Mid1" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=11239316 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.154, 2.5)
+
+[node name="EastSpurPave_Mid2" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=430059054 instance=ExtResource("mdl_pave_2x4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 1.152, 2.5)
+
+[node name="EastSpurPave_S" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1096635261 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.154, 17.5)
+
+[node name="EastFoundation_Main" type="MeshInstance3D" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=335311050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.3, 0.08, -1.25)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_main")
+
+[node name="EastFoundation_SpurN" type="MeshInstance3D" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=2088389268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.08, -15)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_n")
+
+[node name="EastFoundation_SpurMid" type="MeshInstance3D" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=1046201059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.08, 1.25)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_mid")
+
+[node name="EastFoundation_SpurS" type="MeshInstance3D" parent="Stage/EastBankAndFortress/PavingAndFoundation" unique_id=528229965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.08, 15)
+material_override = ExtResource("mat_ground")
+mesh = SubResource("BoxMesh_bank_spur_s")
+
+[node name="FortressWallAndBastions" type="Node3D" parent="Stage/EastBankAndFortress" unique_id=1641411653]
+
+[node name="EastWall_01" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=222411681 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, -16.25)
+
+[node name="EastBastion_Mid" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=2106718331 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, -8.75)
+
+[node name="EastWall_02" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=340322843 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, -3.75)
+
+[node name="EastBastion_Mid2" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=1577027393 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, 3.75)
+
+[node name="EastWall_03" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=1666177677 instance=ExtResource("mdl_wall_6m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, 8.75)
+
+[node name="EastBastion_S" parent="Stage/EastBankAndFortress/FortressWallAndBastions" unique_id=664562039 instance=ExtResource("mdl_bastion_4m")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 1.15, 12.5)
+
+[node name="HarborBasePavilion_NE" parent="Stage/EastBankAndFortress" unique_id=626385259 instance=ExtResource("mdl_pavilion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 1.15, -6.25)
+
+[node name="PavilionLanternLight" type="OmniLight3D" parent="Stage/EastBankAndFortress/HarborBasePavilion_NE" unique_id=473898952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.66, 0.28, 1)
+light_energy = 1.15
+omni_range = 13.0
+omni_attenuation = 1.15
+
+[node name="HarborBasePavilion_SE" parent="Stage/EastBankAndFortress" unique_id=1513721207 instance=ExtResource("mdl_pavilion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.1, 1.15, 8.75)
+
+[node name="PavilionLanternLight" type="OmniLight3D" parent="Stage/EastBankAndFortress/HarborBasePavilion_SE" unique_id=115053029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.66, 0.28, 1)
+light_energy = 1.15
+omni_range = 13.0
+omni_attenuation = 1.15
+
+[node name="CentralConstructionPier" type="Node3D" parent="Stage" unique_id=2094728828]
+
+[node name="PierStoneBase" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=549048636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -2.5)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_central_pier_base")
+
+[node name="CentralPierCollider" type="StaticBody3D" parent="Stage/CentralConstructionPier" unique_id=151523867]
+collision_mask = 0
+
+[node name="PierBoxShape" type="CollisionShape3D" parent="Stage/CentralConstructionPier/CentralPierCollider" unique_id=1574565617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, -2.5)
+shape = SubResource("BoxShape3D_central_pier")
+
+[node name="PierTopPave_N" parent="Stage/CentralConstructionPier" unique_id=1386408054 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.56, -2.5)
+
+[node name="PierTopPave_S" parent="Stage/CentralConstructionPier" unique_id=832865455 instance=ExtResource("mdl_pave_4x4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.558, 2.5)
+
+[node name="PierPiling_NW" parent="Stage/CentralConstructionPier" unique_id=1049713823 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -2.55, 0, -7.55)
+
+[node name="PierPiling_NE" parent="Stage/CentralConstructionPier" unique_id=1294478807 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 2.55, 0, -7.55)
+
+[node name="PierPiling_SW" parent="Stage/CentralConstructionPier" unique_id=1107112067 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -2.55, 0, 2.55)
+
+[node name="PierPiling_SE" parent="Stage/CentralConstructionPier" unique_id=843334091 instance=ExtResource("mdl_piling")]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 2.55, 0, 2.55)
+
+[node name="PierStoneBlock_A" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=1009850605]
+transform = Transform3D(1.15, 0, 0, 0, 0.45, 0, 0, 0, 0.65, -1.55, 0.78, -6.75)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="PierStoneBlock_B" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=624445783]
+transform = Transform3D(0.85, 0, 0, 0, 0.4, 0, 0, 0, 0.55, 1.65, 0.76, -6.8)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="PierScaf_Post1" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=1309732102]
+transform = Transform3D(0.12, 0, 0, 0, 2.3, 0, 0, 0, 0.12, -2.15, 1.71, -7.05)
+material_override = ExtResource("mat_scaffold")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="PierScaf_Post2" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=1461304508]
+transform = Transform3D(0.12, 0, 0, 0, 2.3, 0, 0, 0, 0.12, -0.85, 1.71, -7.05)
+material_override = ExtResource("mat_scaffold")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="PierScaf_Cross" type="MeshInstance3D" parent="Stage/CentralConstructionPier" unique_id=160195449]
+transform = Transform3D(1.6, 0, 0, 0, 0.1, 0, 0, 0, 0.12, -1.5, 2.51, -7.05)
+material_override = ExtResource("mat_scaffold")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="SouthDefenseLine" type="Node3D" parent="Stage" unique_id=877122910]
+
+[node name="DefenseLineRibbon" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=2084079472]
+transform = Transform3D(25, 0, 0, 0, 0.02, 0, 0, 0, 0.18, 0, 0.05, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_line")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="DefenseBuoy_0" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=872100200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_1" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=1157366270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_2" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=1576357956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_3" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=720527570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_4" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=882308465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_5" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=1133626855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_6" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=1519948893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_7" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=765437131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="DefenseBuoy_8" type="MeshInstance3D" parent="Stage/SouthDefenseLine" unique_id=1025554778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.06, 17.5)
+material_override = SubResource("StandardMaterial3D_defense_buoy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_buoy")
+
+[node name="ConstructionAndDefenseProps" type="Node3D" parent="Stage" unique_id=1965151793]
+
+[node name="Winches" type="Node3D" parent="Stage/ConstructionAndDefenseProps" unique_id=1754812085]
+
+[node name="Winch_NorthWestGate" parent="Stage/ConstructionAndDefenseProps/Winches" unique_id=1075577202 instance=ExtResource("mdl_winch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.1, 1.15, -16.1)
+
+[node name="Winch_NorthEastGate" parent="Stage/ConstructionAndDefenseProps/Winches" unique_id=181211959 instance=ExtResource("mdl_winch")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.1, 1.15, -16.1)
+
+[node name="WallStaircases" type="Node3D" parent="Stage/ConstructionAndDefenseProps" unique_id=2006750893]
+
+[node name="Stair_WestNorth" parent="Stage/ConstructionAndDefenseProps/WallStaircases" unique_id=1801469633 instance=ExtResource("mdl_stair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.7, 1.15, -13.3)
+
+[node name="Stair_EastNorth" parent="Stage/ConstructionAndDefenseProps/WallStaircases" unique_id=1830574796 instance=ExtResource("mdl_stair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.1, 1.15, -13.3)
+
+[node name="BarricadesAndFences" type="Node3D" parent="Stage/ConstructionAndDefenseProps" unique_id=1870213455]
+
+[node name="Fence_WestSouth" parent="Stage/ConstructionAndDefenseProps/BarricadesAndFences" unique_id=1253159324 instance=ExtResource("mdl_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 1.15, 16.5)
+
+[node name="Chevaux_WestNorth" parent="Stage/ConstructionAndDefenseProps/BarricadesAndFences" unique_id=948107118 instance=ExtResource("mdl_chevaux")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -19.3, 1.15, -14.7)
+
+[node name="Fence_EastSouth" parent="Stage/ConstructionAndDefenseProps/BarricadesAndFences" unique_id=1288557969 instance=ExtResource("mdl_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 1.15, 16.5)
+
+[node name="Chevaux_EastNorth" parent="Stage/ConstructionAndDefenseProps/BarricadesAndFences" unique_id=1056871267 instance=ExtResource("mdl_chevaux")]
+transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, 19.3, 1.15, -14.7)
+
+[node name="StoneBlocksAndScaffolding" type="Node3D" parent="Stage/ConstructionAndDefenseProps" unique_id=83709376]
+
+[node name="StoneStack_W1_A" type="MeshInstance3D" parent="Stage/ConstructionAndDefenseProps/StoneBlocksAndScaffolding" unique_id=1692493935]
+transform = Transform3D(1.4, 0, 0, 0, 0.55, 0, 0, 0, 0.75, -20.7, 1.43, 1.25)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="StoneStack_E1_A" type="MeshInstance3D" parent="Stage/ConstructionAndDefenseProps/StoneBlocksAndScaffolding" unique_id=519174011]
+transform = Transform3D(1.4, 0, 0, 0, 0.55, 0, 0, 0, 0.75, 20.7, 1.43, 1.25)
+material_override = ExtResource("mat_const_stone")
+mesh = SubResource("BoxMesh_unit")
+
+[node name="StoneStackColliders" type="StaticBody3D" parent="Stage/ConstructionAndDefenseProps/StoneBlocksAndScaffolding" unique_id=1729852524]
+collision_mask = 0
+
+[node name="Col_W1" type="CollisionShape3D" parent="Stage/ConstructionAndDefenseProps/StoneBlocksAndScaffolding/StoneStackColliders" unique_id=71193246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.7, 1.6, 1.25)
+shape = SubResource("BoxShape3D_stone_stack")
+
+[node name="Col_E1" type="CollisionShape3D" parent="Stage/ConstructionAndDefenseProps/StoneBlocksAndScaffolding/StoneStackColliders" unique_id=2093621837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.7, 1.6, 1.25)
+shape = SubResource("BoxShape3D_stone_stack")
+
+[node name="ScaleReferenceUnits" type="Node3D" parent="Stage" unique_id=935522754]
+
+[node name="RefFerry_HarborNW" parent="Stage/ScaleReferenceUnits" unique_id=632764216 instance=ExtResource("mdl_ferry")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15, 0, -6.25)
+
+[node name="RefFerry_HarborSW" parent="Stage/ScaleReferenceUnits" unique_id=1524325156 instance=ExtResource("mdl_ferry")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15, 0, 8.75)
+
+[node name="RefFerry_HarborNE" parent="Stage/ScaleReferenceUnits" unique_id=1443776112 instance=ExtResource("mdl_ferry")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0, -6.25)
+
+[node name="RefFerry_HarborSE" parent="Stage/ScaleReferenceUnits" unique_id=694299244 instance=ExtResource("mdl_ferry")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0, 8.75)
+
+[node name="TangHe_Actor" parent="Stage/ScaleReferenceUnits" unique_id=246417859 instance=ExtResource("actor_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.15, 15)
+player_controlled = true
+
+[node name="RefActor_CrewNW" type="Sprite3D" parent="Stage/ScaleReferenceUnits" unique_id=1102669306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 1.15, -8.5)
+centered = false
+offset = Vector2(-8, 0)
+pixel_size = 0.06875
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("spr_villager")
+
+[node name="RefActor_CrewSW" type="Sprite3D" parent="Stage/ScaleReferenceUnits" unique_id=1054149094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 1.15, 6.5)
+centered = false
+offset = Vector2(-8, 0)
+pixel_size = 0.06875
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("spr_villager")
+
+[node name="RefActor_CrewNE" type="Sprite3D" parent="Stage/ScaleReferenceUnits" unique_id=838866098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 1.15, -8.5)
+centered = false
+offset = Vector2(-8, 0)
+pixel_size = 0.06875
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("spr_villager")
+
+[node name="RefActor_CrewSE" type="Sprite3D" parent="Stage/ScaleReferenceUnits" unique_id=1298954414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 1.15, 6.5)
+centered = false
+offset = Vector2(-8, 0)
+pixel_size = 0.06875
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("spr_villager")
+
+[node name="CombatTestTargets" type="Node3D" parent="Stage" unique_id=103068744]
+
+[node name="Dummy_PierMinion" parent="Stage/CombatTestTargets" unique_id=799194848 instance=ExtResource("actor_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.56, -4.2)
+display_name = "石墩倭寇"
+max_hp = 3
+
+[node name="Dummy_PierElite" parent="Stage/CombatTestTargets" unique_id=983037077 instance=ExtResource("actor_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.56, -0.8)
+display_name = "石墩重甲头目"
+is_elite = true
+max_hp = 5
+
+[node name="Dummy_BankMinion" parent="Stage/CombatTestTargets" unique_id=403540070 instance=ExtResource("actor_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.15, 1.25)
+display_name = "隔堤倭寇"
+max_hp = 3
+
+[node name="Dummy_BankWingman" parent="Stage/CombatTestTargets" unique_id=2066486821 instance=ExtResource("actor_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.15, -13.5)
+display_name = "北岸护卫"
+max_hp = 3
+
+[node name="DistantLandscape" type="Node3D" parent="Stage" unique_id=392232213]
+
+[node name="DaluoMountainRange" type="Node3D" parent="Stage/DistantLandscape" unique_id=737759017]
+
+[node name="WestFoothill_North" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1877977142]
+transform = Transform3D(1.18882, 0, 0.57168, 0, 1, 0, -0.38627, 0, 1.75945, -50, -0.25, -26)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="WestFoothill_South" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=703502209]
+transform = Transform3D(1.3099, 0, -0.39917, 0, 1, 0, 0.32659, 0, 1.60099, -52, -0.25, 12)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="Peak_Near_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=792168935]
+transform = Transform3D(1.10545, 0, 0.34455, 0, 0.98, 0, -0.31698, 0, 1.20158, -46, 7.8, -44)
+material_override = ExtResource("mat_mtn_near")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="Peak_Near_W1" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1585754531]
+transform = Transform3D(1.00325, 0, 1.03715, 0, 1.25, 0, -0.90333, 0, 1.15187, -54, 11, -20)
+material_override = ExtResource("mat_mtn_near")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="Peak_Near_W2" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1214551698]
+transform = Transform3D(1.11262, 0, -0.50572, 0, 1, 0, 0.44953, 0, 1.2517, -52, 8.5, 12)
+material_override = ExtResource("mat_mtn_near")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="Peak_Far_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1091721357]
+transform = Transform3D(1.72175, 0, 0.98589, 0, 1.75, 0, -0.91547, 0, 1.85419, -62, 15, -62)
+material_override = ExtResource("mat_mtn_far")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="Peak_Far_W1" type="MeshInstance3D" parent="Stage/DistantLandscape/DaluoMountainRange" unique_id=1351606839]
+transform = Transform3D(1.075, 0, 2.03516, 0, 2.1, 0, -1.86195, 0, 1.175, -70, 18.5, -28)
+material_override = ExtResource("mat_mtn_far")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="NorthPlainAndOujiang" type="Node3D" parent="Stage/DistantLandscape" unique_id=955736620]
+
+[node name="TangheBank_NW" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=2106065618]
+transform = Transform3D(1.05058, 0, 0.42707, 0, 0.9, 0, -0.46775, 0, 0.95922, -29, -0.22, -48)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="TangheBank_NE" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=329839725]
+transform = Transform3D(1.18882, 0, -0.35537, 0, 0.9, 0, 0.38627, 0, 1.09371, 31, -0.22, -46)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="OujiangNorthRidge_W" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=1718448603]
+transform = Transform3D(2.28254, 0, 0.40172, 0, 0.85, 0, -0.74164, 0, 1.23637, -14, 6.5, -112)
+material_override = ExtResource("mat_mtn_far")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="OujiangNorthRidge_M" type="MeshInstance3D" parent="Stage/DistantLandscape/NorthPlainAndOujiang" unique_id=692240161]
+transform = Transform3D(2.73881, 0, -0.24949, 0, 0.72, 0, 0.58215, 0, 1.17378, 26, 5.5, -120)
+material_override = ExtResource("mat_mtn_far")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mtn_cone")
+
+[node name="EastCoastalPlain" type="Node3D" parent="Stage/DistantLandscape" unique_id=1918010439]
+
+[node name="CoastalLand_E1" type="MeshInstance3D" parent="Stage/DistantLandscape/EastCoastalPlain" unique_id=1454604880]
+transform = Transform3D(1.20741, 0, 0.45293, 0, 0.9, 0, -0.32352, 0, 1.69037, 50, -0.22, -6)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="CoastalLand_E2" type="MeshInstance3D" parent="Stage/DistantLandscape/EastCoastalPlain" unique_id=674079596]
+transform = Transform3D(0.98668, 0, -0.42753, 0, 0.85, 0, 0.35912, 0, 1.17462, 54, -0.26, 20)
+material_override = ExtResource("mat_plain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_island")
+
+[node name="DistantVillageSilhouettes" type="Node3D" parent="Stage/DistantLandscape" unique_id=1271181447]
+
+[node name="DistHouse_NE1" type="Node3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes" unique_id=956467468]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 27.5, 0.55, -40)
+
+[node name="Walls" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NE1" unique_id=1666984058]
+transform = Transform3D(4.6, 0, 0, 0, 2, 0, 0, 0, 3.2, 0, 1, 0)
+material_override = ExtResource("mat_dist_wall")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Roof" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NE1" unique_id=131869997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+material_override = ExtResource("mat_dist_roof")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_roof")
+
+[node name="DistHouse_NW1" type="Node3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes" unique_id=231011519]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -27.5, 0.55, -40)
+
+[node name="Walls" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NW1" unique_id=945288520]
+transform = Transform3D(4.6, 0, 0, 0, 2, 0, 0, 0, 3.2, 0, 1, 0)
+material_override = ExtResource("mat_dist_wall")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_unit")
+
+[node name="Roof" type="MeshInstance3D" parent="Stage/DistantLandscape/DistantVillageSilhouettes/DistHouse_NW1" unique_id=650996839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+material_override = ExtResource("mat_dist_roof")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_roof")
+
+[node name="AtmosphereFX" type="Node3D" parent="." unique_id=569389595]
+
+[node name="GodRays" type="Node3D" parent="AtmosphereFX" unique_id=1833133219]
+
+[node name="GodRay_Watergate" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=606039935]
+transform = Transform3D(0.84702235, 0.3771215, -0.37460572, -0.40673557, 0.9135499, 0, 0.34221923, 0.15236697, 0.9271817, 0, 6.5, -15.5)
+material_override = ExtResource("mat_god_rays")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_godray")
+
+[node name="GodRay_CentralPier" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=1183018412]
+transform = Transform3D(1.0164273, 0.41483122, -0.37460572, -0.48808292, 1.004899, 0, 0.41066328, 0.16760269, 0.9271817, 0.5, 6.8, -2.5)
+material_override = ExtResource("mat_god_rays")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_godray")
+
+[node name="GodRay_SouthRiver" type="MeshInstance3D" parent="AtmosphereFX/GodRays" unique_id=2536467]
+transform = Transform3D(0.84702235, 0.3771215, -0.37460572, -0.40673557, 0.9135499, 0, 0.34221923, 0.15236697, 0.9271817, -5.0, 6.2, 10.5)
+material_override = ExtResource("mat_god_rays")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_godray")
+
+[node name="FloatingMotes" type="GPUParticles3D" parent="AtmosphereFX" unique_id=34369972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -1.5)
+amount = 80
+lifetime = 8.0
+preprocess = 6.0
+visibility_aabb = AABB(-30, -4, -28, 60, 12, 56)
+process_material = SubResource("ParticleProcessMaterial_motes")
+draw_pass_1 = SubResource("QuadMesh_mote")
+
+[node name="Lanterns" type="Node3D" parent="AtmosphereFX" unique_id=739081395]
+
+[node name="Lantern_HarborNW" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=1954408132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 1.15, -10.5)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=649348201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=536798927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=649969698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=964418553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=788219503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNW" unique_id=1345391356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_HarborSW" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=185699032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 1.15, 4.5)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=549304679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=548861834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=2066900228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=1693744863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=2142440024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSW" unique_id=1750984639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_bias = 0.08
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_HarborNE" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=130324364]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.3, 1.15, -10.5)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=1756030969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=98443821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=405010036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=132509103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=2057328126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_HarborNE" unique_id=1475211837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_HarborSE" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=2024340368]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.3, 1.15, 4.5)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=1856183031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=982922088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=1168921426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=1516914825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=736631241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_HarborSE" unique_id=1870733182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_CentralPier" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=1367844445]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.9, 0.56, -6.7)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=177596319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=1740872561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=730093674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=876757937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=546847998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_CentralPier" unique_id=1471662676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_DefenseW" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=854899518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 1.15, 16.9)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=1435505510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=1740597832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=1412066206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=1273786437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=83069055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseW" unique_id=1294733910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="Lantern_DefenseE" type="Node3D" parent="AtmosphereFX/Lanterns" unique_id=1095617142]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.3, 1.15, 16.9)
+
+[node name="Post" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=462336246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_post")
+
+[node name="Arm" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=2107616938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.22, 0)
+material_override = ExtResource("mat_lantern_wood")
+mesh = SubResource("BoxMesh_lantern_arm")
+
+[node name="CapTop" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=1790205384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 2.02, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="CapBot" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=1970423315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.58, 0)
+material_override = ExtResource("mat_lantern_wood")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_cap")
+
+[node name="LanternCore" type="MeshInstance3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=1353227246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.8, 0)
+material_override = ExtResource("mat_lantern_glow")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lantern_core")
+
+[node name="LanternLight" type="OmniLight3D" parent="AtmosphereFX/Lanterns/Lantern_DefenseE" unique_id=1257302679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.76, 0)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.15
+omni_range = 11.5
+omni_attenuation = 1.25
+
+[node name="HD2DPostProcess" type="CanvasLayer" parent="." unique_id=1969443450]
+
+[node name="PostRect" type="ColorRect" parent="HD2DPostProcess" unique_id=732421190]
+material = ExtResource("mat_post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ImpactFrameOverlay" parent="." unique_id=1059710692 instance=ExtResource("vfx_impact_overlay")]
+
+[node name="DebugHUD" type="CanvasLayer" parent="." unique_id=1937781642]
+layer = 10
+
+[node name="Panel" type="PanelContainer" parent="DebugHUD" unique_id=149099156]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 14.0
+offset_bottom = 14.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="InfoLabel" type="Label" parent="DebugHUD/Panel" unique_id=723757984]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+text = "《一舟两岸》1558 永昌堡主战场 · 方案 A 格局 (10×14)"
+

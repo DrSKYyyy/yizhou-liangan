@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://bootrltd4inw"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_qqli0"]
+
+[resource]
+script = ExtResource("1_qqli0")
+asset_id = "pier__waterfront_pier_4m"
+display_name = "Waterfront Pier 4m"
+category = "pier"
+source_path = "res://scenes/placeables/pier/waterfront_pier_4m.tscn"
+footprint = Vector2i(2, 1)
+y_offset = 0.8
+center_offset = Vector3(0, 0, 0.065)
+default_height_preset = 1
+measured_aabb_size = Vector3(5.1125, 1.95, 2.63125)

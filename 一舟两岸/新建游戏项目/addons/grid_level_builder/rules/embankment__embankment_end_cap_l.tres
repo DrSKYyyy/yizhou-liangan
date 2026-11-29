@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dvvci5vyscre4"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_uphc7"]
+
+[resource]
+script = ExtResource("1_uphc7")
+asset_id = "embankment__embankment_end_cap_l"
+display_name = "Embankment End Cap L"
+category = "embankment"
+source_path = "res://scenes/placeables/embankment/embankment_end_cap_l.tscn"
+y_offset = 0.8
+center_offset = Vector3(-0.595, 0, -0.595)
+default_height_preset = 0
+measured_aabb_size = Vector3(1.30625, 1.95, 1.30625)

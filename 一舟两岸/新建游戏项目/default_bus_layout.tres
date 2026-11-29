@@ -1,0 +1,54 @@
+[gd_resource type="AudioBusLayout" format=3 uid="uid://xbveyc027sk8"]
+
+[sub_resource type="AudioEffectLimiter" id="AudioEffectLimiter_master"]
+resource_name = "Limiter"
+ceiling_db = -0.8
+threshold_db = -2.5
+soft_clip_ratio = 8.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_worldmix"]
+resource_name = "ImpactStunLowPass"
+cutoff_hz = 20500.0
+resonance = 0.55
+
+[resource]
+bus/0/effect/0/effect = SubResource("AudioEffectLimiter_master")
+bus/0/effect/0/enabled = true
+bus/1/name = &"WorldMix"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("AudioEffectLowPassFilter_worldmix")
+bus/1/effect/0/enabled = false
+bus/2/name = &"SFX"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = -1.5
+bus/2/send = &"WorldMix"
+bus/3/name = &"Impact"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.5
+bus/3/send = &"Master"
+bus/4/name = &"Ambience"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = -8.5
+bus/4/send = &"WorldMix"
+bus/5/name = &"BGM"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = -6.0
+bus/5/send = &"WorldMix"
+bus/6/name = &"UI"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = -4.0
+bus/6/send = &"WorldMix"

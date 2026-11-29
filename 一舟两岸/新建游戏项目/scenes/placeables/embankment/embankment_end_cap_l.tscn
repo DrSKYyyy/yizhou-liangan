@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/embankment/embankment_end_cap_l.glb" id="1_2v30b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kns1h"]
+size = Vector3(1.27, 1.95, 1.27)
+
+[node name="EmbankmentEndCapL" type="Node3D" unique_id=914451321]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=182830271 instance=ExtResource("1_2v30b")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=1421271746]
+collision_mask = 0
+
+[node name="EndCapLBox" type="CollisionShape3D" parent="CollisionBody" unique_id=727159279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.615, 0.17499998, 0.615)
+shape = SubResource("BoxShape3D_kns1h")

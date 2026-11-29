@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dvq3d130lv4to"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_38kmw"]
+
+[resource]
+script = ExtResource("1_38kmw")
+asset_id = "embankment__embankment_corner_outer"
+display_name = "Embankment Corner Outer"
+category = "embankment"
+source_path = "res://scenes/placeables/embankment/embankment_corner_outer.tscn"
+y_offset = 0.8
+center_offset = Vector3(-0.655, 0, -0.595)
+default_height_preset = 0
+measured_aabb_size = Vector3(1.3062501, 1.95, 1.30625)

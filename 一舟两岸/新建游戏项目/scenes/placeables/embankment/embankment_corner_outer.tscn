@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/embankment/embankment_corner_outer.glb" id="1_jgiwp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s6l3m"]
+size = Vector3(1.27, 1.95, 1.27)
+
+[node name="EmbankmentCornerOuter" type="Node3D" unique_id=2023993433]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=618724791 instance=ExtResource("1_jgiwp")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=65563817]
+collision_mask = 0
+
+[node name="CornerOuterBox" type="CollisionShape3D" parent="CollisionBody" unique_id=251957212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.635, 0.17499998, 0.615)
+shape = SubResource("BoxShape3D_s6l3m")

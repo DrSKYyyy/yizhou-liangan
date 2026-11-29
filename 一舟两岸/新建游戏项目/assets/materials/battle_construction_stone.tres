@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://c4aeluc1xmnqu"]
+
+[ext_resource type="Texture2D" uid="uid://fx3g5dlel2b6" path="res://assets/models/watergate/yongchang_watergate_px_stone_wall_a.png" id="1_alb"]
+[ext_resource type="Texture2D" uid="uid://40chnadobxey" path="res://assets/textures/normals/px_stone_wall_a_nrm.png" id="2_nrm"]
+
+[resource]
+albedo_color = Color(0.95, 0.94, 0.91, 1)
+albedo_texture = ExtResource("1_alb")
+roughness = 0.88
+normal_enabled = true
+normal_scale = 0.48
+normal_texture = ExtResource("2_nrm")
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+texture_filter = 5

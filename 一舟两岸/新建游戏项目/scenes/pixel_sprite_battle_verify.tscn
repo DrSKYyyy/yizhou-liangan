@@ -1,0 +1,61 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/pixel_sprite_battle_verify.gd" id="1_verify"]
+[ext_resource type="PackedScene" path="res://scenes/yongchang_battle_map.tscn" id="2_battle"]
+[ext_resource type="PackedScene" path="res://scenes/actors/tanghe_pixel_actor.tscn" id="3_tanghe"]
+
+[node name="PixelSpriteBattleVerify" type="Node3D"]
+script = ExtResource("1_verify")
+
+[node name="YongchangBattleMap" parent="." instance=ExtResource("2_battle")]
+
+[node name="VerifyActors" type="Node3D" parent="."]
+
+[node name="TangHe_OnFerry_SE" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0.48, 10.4)
+preview_action = "idle"
+preview_dir = 1
+preview_frame_col = 1
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnPier_AttackE" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, 1.15, 9.2)
+preview_action = "attack"
+preview_dir = 2
+preview_frame_col = 2
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnPier_RunNE" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 1.15, 8.6)
+preview_action = "run"
+preview_dir = 3
+preview_frame_col = 2
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnPier_JumpS" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.45, 10.2)
+preview_action = "jump"
+preview_dir = 0
+preview_frame_col = 2
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnPier_HurtSW" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 1.15, 10.8)
+preview_action = "hurt"
+preview_dir = 7
+preview_frame_col = 1
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnPier_DeathE" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 1.15, 10.9)
+preview_action = "death"
+preview_dir = 2
+preview_frame_col = 4
+auto_animate_in_runtime = false
+
+[node name="TangHe_OnMidFerry_SW" parent="VerifyActors" instance=ExtResource("3_tanghe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.48, 1.25)
+preview_action = "attack"
+preview_dir = 7
+preview_frame_col = 2
+auto_animate_in_runtime = false

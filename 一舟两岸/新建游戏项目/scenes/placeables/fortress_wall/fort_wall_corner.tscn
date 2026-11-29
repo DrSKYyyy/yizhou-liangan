@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fortress_wall/fort_wall_corner.glb" id="1_5sw58"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8q7ho"]
+size = Vector3(3.66, 3.28, 2.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elsfd"]
+size = Vector3(2.3200002, 3.28, 1.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bi5s4"]
+size = Vector3(3.68, 0.5999999, 0.45999992)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_376dm"]
+size = Vector3(0.46000004, 0.5999999, 3.22)
+
+[node name="FortWallCorner" type="Node3D" unique_id=1330357232]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=585683783 instance=ExtResource("1_5sw58")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=1747225297]
+collision_mask = 0
+
+[node name="CornerArmX" type="CollisionShape3D" parent="CollisionBody" unique_id=1928074279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.83, 1.5600001, 0)
+shape = SubResource("BoxShape3D_8q7ho")
+
+[node name="CornerArmZ" type="CollisionShape3D" parent="CollisionBody" unique_id=228162638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5600001, 1.8299999)
+shape = SubResource("BoxShape3D_elsfd")
+
+[node name="ParapetNorth" type="CollisionShape3D" parent="CollisionBody" unique_id=73088769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.84, 3.5, -0.95)
+shape = SubResource("BoxShape3D_bi5s4")
+
+[node name="ParapetEast" type="CollisionShape3D" parent="CollisionBody" unique_id=2116436055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 3.5, 0.89)
+shape = SubResource("BoxShape3D_376dm")

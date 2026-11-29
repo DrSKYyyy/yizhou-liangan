@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/pixel_actor_hd2d.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tanghe/tanghe_idle.png" id="2_tex"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/sprite_texture = ExtResource("2_tex")
+shader_parameter/alpha_scissor = 0.5
+shader_parameter/shadow_floor = 0.14
+shader_parameter/direct_light_scale = 0.62
+shader_parameter/lantern_boost = 0.85

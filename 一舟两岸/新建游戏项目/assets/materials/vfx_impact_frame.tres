@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/impact_frame.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/effect_intensity = 0.0
+shader_parameter/progress = 0.0
+shader_parameter/invert_mode = 0.0
+shader_parameter/impact_center = Vector2(0.5, 0.5)
+shader_parameter/luma_threshold = 0.38
+shader_parameter/edge_softness = 0.04
+shader_parameter/outline_strength = 0.95
+shader_parameter/outline_thickness = 1.6
+shader_parameter/ray_density = 132.0
+shader_parameter/ray_strength = 0.9
+shader_parameter/center_clear_radius = 0.19
+shader_parameter/chromatic_strength = 0.016
+shader_parameter/radial_zoom_strength = 0.045
+shader_parameter/accent_red_strength = 0.45
+shader_parameter/accent_red_color = Color(0.92, 0.14, 0.12, 1)
+shader_parameter/ink_dark_color = Color(0.03, 0.03, 0.05, 1)
+shader_parameter/ink_light_color = Color(0.97, 0.96, 0.93, 1)

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fortress_wall/fort_wall_straight_6m.glb" id="1_k57ki"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0x4dk"]
+size = Vector3(7.5, 3.28, 2.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vqgrn"]
+size = Vector3(7.5, 0.5999999, 0.45999992)
+
+[node name="FortWallStraight6m" type="Node3D" unique_id=351899011]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=1207383597 instance=ExtResource("1_k57ki")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=585024160]
+collision_mask = 0
+
+[node name="WallBody" type="CollisionShape3D" parent="CollisionBody" unique_id=1428534037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 1.5600001, 0)
+shape = SubResource("BoxShape3D_0x4dk")
+
+[node name="OuterParapet" type="CollisionShape3D" parent="CollisionBody" unique_id=1488461679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 3.5, -0.95)
+shape = SubResource("BoxShape3D_vqgrn")

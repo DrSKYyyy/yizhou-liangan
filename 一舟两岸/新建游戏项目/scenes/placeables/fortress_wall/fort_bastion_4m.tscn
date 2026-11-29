@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fortress_wall/fort_bastion_4m.glb" id="1_5enae"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6udkx"]
+size = Vector3(5, 3.53, 3.8400002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ixdi"]
+size = Vector3(5, 0.60000014, 0.44000006)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ldbf"]
+size = Vector3(0.42, 0.60000014, 1.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y7pcr"]
+size = Vector3(0.42000008, 0.60000014, 1.16)
+
+[node name="FortBastion4m" type="Node3D" unique_id=1733022807]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=590732731 instance=ExtResource("1_5enae")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=896249483]
+collision_mask = 0
+
+[node name="BastionBody" type="CollisionShape3D" parent="CollisionBody" unique_id=531454326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.6850001, -0.76000005)
+shape = SubResource("BoxShape3D_6udkx")
+
+[node name="BastionParapetNorth" type="CollisionShape3D" parent="CollisionBody" unique_id=1012378422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.75, -2.48)
+shape = SubResource("BoxShape3D_6ixdi")
+
+[node name="BastionParapetWest" type="CollisionShape3D" parent="CollisionBody" unique_id=2073011338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21, 3.75, -1.6800001)
+shape = SubResource("BoxShape3D_7ldbf")
+
+[node name="BastionParapetEast" type="CollisionShape3D" parent="CollisionBody" unique_id=1109274351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.79, 3.75, -1.6800001)
+shape = SubResource("BoxShape3D_y7pcr")

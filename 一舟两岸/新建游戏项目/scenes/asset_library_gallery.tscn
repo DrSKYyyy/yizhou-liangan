@@ -1,0 +1,302 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/asset_gallery.gd" id="1_ceagm"]
+[ext_resource type="PackedScene" path="res://assets/models/embankment/embankment_straight_4m.glb" id="2_gg6sd"]
+[ext_resource type="PackedScene" path="res://assets/models/paving/paving_tile_4x4m.glb" id="3_thd0w"]
+[ext_resource type="Material" path="res://assets/materials/ground_foundation.tres" id="4_dqh0r"]
+[ext_resource type="Material" path="res://assets/materials/riverbed_dark.tres" id="5_qutqj"]
+[ext_resource type="Shader" path="res://assets/shaders/water_hd2d.gdshader" id="6_sncpq"]
+[ext_resource type="PackedScene" path="res://assets/models/ferry/jiajing_ferry_astra.glb" id="7_304so"]
+[ext_resource type="PackedScene" path="res://assets/models/bridge/yongchang_stone_bridge.glb" id="8_ufew8"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/safe_pavilion.glb" id="9_opaes"]
+[ext_resource type="PackedScene" path="res://assets/models/props/watergate_winch.glb" id="10_a0tw7"]
+[ext_resource type="PackedScene" path="res://assets/models/props/barricade_chevaux.glb" id="11_pahfa"]
+[ext_resource type="PackedScene" path="res://assets/models/props/fence_wood_2m.glb" id="12_qg4aa"]
+[ext_resource type="PackedScene" path="res://assets/models/props/river_piling_cluster.glb" id="13_5pm5f"]
+[ext_resource type="PackedScene" path="res://assets/models/fortress_wall/fort_wall_straight_6m.glb" id="14_bv4ri"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_staircase.glb" id="15_pssy1"]
+[ext_resource type="Shader" path="res://assets/shaders/hd2d_post.gdshader" id="16_djfe5"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_y8p6x"]
+sky_top_color = Color(0.28, 0.44, 0.68, 1)
+sky_horizon_color = Color(0.84, 0.8, 0.72, 1)
+ground_bottom_color = Color(0.18, 0.24, 0.28, 1)
+ground_horizon_color = Color(0.68, 0.74, 0.75, 1)
+
+[sub_resource type="Sky" id="Sky_u4cqv"]
+sky_material = SubResource("ProceduralSkyMaterial_y8p6x")
+
+[sub_resource type="Environment" id="Environment_qewyp"]
+background_mode = 2
+sky = SubResource("Sky_u4cqv")
+ambient_light_source = 2
+ambient_light_color = Color(0.28, 0.37, 0.5, 1)
+ambient_light_sky_contribution = 0.14
+ambient_light_energy = 0.28
+tonemap_mode = 3
+tonemap_exposure = 1.06
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.65
+ssao_intensity = 2.35
+ssao_power = 1.65
+ssao_detail = 0.65
+glow_enabled = true
+glow_levels/2 = 0.85
+glow_levels/3 = 1.0
+glow_levels/4 = 0.65
+glow_levels/5 = 0.3
+glow_intensity = 0.95
+glow_strength = 1.05
+glow_bloom = 0.14
+glow_blend_mode = 2
+glow_hdr_threshold = 0.88
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.75, 1)
+fog_density = 0.0052
+fog_aerial_perspective = 0.28
+fog_sky_affect = 0.18
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.14
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_tdraa"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 27.5
+dof_blur_far_transition = 8.5
+dof_blur_near_enabled = true
+dof_blur_near_distance = 15.2
+dof_blur_near_transition = 4.2
+dof_blur_amount = 0.12
+
+[sub_resource type="BoxMesh" id="BoxMesh_xpgrh"]
+size = Vector3(7.96, 1.76, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sjvrt"]
+size = Vector3(7.96, 1.76, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hwidm"]
+size = Vector3(70, 0.2, 70)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5mjx7"]
+render_priority = 0
+shader = ExtResource("6_sncpq")
+shader_parameter/shallow_color = null
+shader_parameter/deep_color = null
+shader_parameter/foam_color = null
+shader_parameter/sky_tint = null
+shader_parameter/depth_fade_distance = null
+shader_parameter/foam_distance = null
+shader_parameter/pixel_density = null
+shader_parameter/flow_speed = null
+shader_parameter/wave_amp = null
+shader_parameter/normal_strength = null
+shader_parameter/sparkle_strength = null
+shader_parameter/sparkle_color = null
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_n0ta7"]
+size = Vector2(70, 70)
+subdivide_width = 96
+subdivide_depth = 96
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51phg"]
+shader = ExtResource("16_djfe5")
+shader_parameter/post_enabled = null
+shader_parameter/vignette_intensity = null
+shader_parameter/vignette_softness = null
+shader_parameter/vignette_color = null
+shader_parameter/split_tone_strength = null
+shader_parameter/shadow_tint = null
+shader_parameter/highlight_tint = null
+shader_parameter/contrast_boost = null
+shader_parameter/grain_amount = null
+
+[node name="AssetLibraryGallery" type="Node3D" unique_id=1048866185]
+script = ExtResource("1_ceagm")
+
+[node name="HD2DWorldEnvironment" type="WorldEnvironment" parent="." unique_id=2141554744]
+environment = SubResource("Environment_qewyp")
+
+[node name="Lighting" type="Node3D" parent="." unique_id=2037709559]
+
+[node name="WarmSunLight" type="DirectionalLight3D" parent="Lighting" unique_id=580322359]
+transform = Transform3D(0.7193398, 0.38844803, -0.57589793, 0, 0.8290376, 0.5591929, 0.6946584, -0.4022497, 0.5963597, 0, 0, 0)
+light_color = Color(1, 0.9, 0.72, 1)
+light_energy = 2.45
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.1
+shadow_blur = 1.8
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="GalleryCamera" type="Camera3D" parent="." unique_id=898274695]
+transform = Transform3D(0.8775288, 0.23916279, -0.41562533, 0, 0.86674565, 0.49875042, 0.479524, -0.43766785, 0.76059425, -9.5, 13.8, 17.5)
+attributes = SubResource("CameraAttributesPractical_tdraa")
+current = true
+fov = 30.0
+near = 0.2
+far = 160.0
+
+[node name="GalleryStage" type="Node3D" parent="." unique_id=126030217]
+
+[node name="BasePlatform" type="Node3D" parent="GalleryStage" unique_id=1366312793]
+
+[node name="WestEmb_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1883941313 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, -7)
+
+[node name="EastEmb_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=147826974 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, -3)
+
+[node name="WestEmb_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1198844026 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, -3)
+
+[node name="EastEmb_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1948395737 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 1)
+
+[node name="WestEmb_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1218370303 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, 1)
+
+[node name="EastEmb_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=2123203257 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 5)
+
+[node name="WestEmb_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=739622212 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3, 0, 5)
+
+[node name="EastEmb_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=645815345 instance=ExtResource("2_gg6sd")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 9)
+
+[node name="Pave_-12_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=309304720 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.15, -7)
+
+[node name="Pave_-12_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1509798370 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.15, -3)
+
+[node name="Pave_-12_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1945199030 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.15, 1)
+
+[node name="Pave_-12_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1885633711 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.15, 5)
+
+[node name="Pave_-8_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1762433358 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.15, -7)
+
+[node name="Pave_-8_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1091469070 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.15, -3)
+
+[node name="Pave_-8_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1423228078 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.15, 1)
+
+[node name="Pave_-8_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1925141765 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.15, 5)
+
+[node name="Pave_4_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1385072903 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.15, -7)
+
+[node name="Pave_4_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1823573771 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.15, -3)
+
+[node name="Pave_4_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=64141769 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.15, 1)
+
+[node name="Pave_4_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1317748279 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.15, 5)
+
+[node name="Pave_8_-7" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=781448154 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.15, -7)
+
+[node name="Pave_8_-3" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=1884786539 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.15, -3)
+
+[node name="Pave_8_1" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=2045067795 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.15, 1)
+
+[node name="Pave_8_5" type="Node3D" parent="GalleryStage/BasePlatform" unique_id=877584884 instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.15, 5)
+
+[node name="Pave_-12_9" type="Node3D" parent="GalleryStage/BasePlatform" instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.15, 9)
+
+[node name="Pave_-8_9" type="Node3D" parent="GalleryStage/BasePlatform" instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.15, 9)
+
+[node name="Pave_4_9" type="Node3D" parent="GalleryStage/BasePlatform" instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.15, 9)
+
+[node name="Pave_8_9" type="Node3D" parent="GalleryStage/BasePlatform" instance=ExtResource("3_thd0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.15, 9)
+
+[node name="WestSoil" type="MeshInstance3D" parent="GalleryStage/BasePlatform" unique_id=1606414847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.08, -1)
+material_override = ExtResource("4_dqh0r")
+mesh = SubResource("BoxMesh_xpgrh")
+
+[node name="EastSoil" type="MeshInstance3D" parent="GalleryStage/BasePlatform" unique_id=1652565414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, -1)
+material_override = ExtResource("4_dqh0r")
+mesh = SubResource("BoxMesh_sjvrt")
+
+[node name="Water" type="Node3D" parent="GalleryStage" unique_id=709923728]
+
+[node name="RiverBed" type="MeshInstance3D" parent="GalleryStage/Water" unique_id=315405712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.92, 0)
+material_override = ExtResource("5_qutqj")
+mesh = SubResource("BoxMesh_hwidm")
+
+[node name="HD2DRiverWater" type="MeshInstance3D" parent="GalleryStage/Water" unique_id=798897]
+material_override = SubResource("ShaderMaterial_5mjx7")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_n0ta7")
+
+[node name="JiajingFerry" type="Node3D" parent="GalleryStage" unique_id=2080834090 instance=ExtResource("7_304so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, 2.2)
+
+[node name="BatchA_Assets" type="Node3D" parent="GalleryStage" unique_id=623964654]
+
+[node name="YongchangStoneBridge" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=940668899 instance=ExtResource("8_ufew8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.5)
+
+[node name="SafePavilion" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=567907804 instance=ExtResource("9_opaes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.15, 0.2)
+
+[node name="PavilionLanternLight" type="OmniLight3D" parent="GalleryStage/BatchA_Assets/SafePavilion" unique_id=343082080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+light_color = Color(1, 0.65, 0.25, 1)
+light_energy = 1.1
+shadow_enabled = true
+shadow_bias = 0.08
+omni_range = 12.0
+omni_attenuation = 1.15
+
+[node name="WatergateWinch" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=536731992 instance=ExtResource("10_a0tw7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.6, 1.15, 3.6)
+
+[node name="BarricadeChevaux" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=589488135 instance=ExtResource("11_pahfa")]
+transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -7.6, 1.15, 4.2)
+
+[node name="WoodFence_01" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=193013129 instance=ExtResource("12_qg4aa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.15, 3.6)
+
+[node name="WoodFence_02" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=244383697 instance=ExtResource("12_qg4aa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.15, 3.6)
+
+[node name="RiverPilingCluster_01" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=1968247899 instance=ExtResource("13_5pm5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 0, 0.6)
+
+[node name="RiverPilingCluster_02" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=299584149 instance=ExtResource("13_5pm5f")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.65, 0, 4.6)
+
+[node name="RefFortWall_6m" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=25236979 instance=ExtResource("14_bv4ri")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.15, -0.2)
+
+[node name="WallStaircase" type="Node3D" parent="GalleryStage/BatchA_Assets" unique_id=1618154863 instance=ExtResource("15_pssy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.15, 2.3)
+
+[node name="HD2DPostProcess" type="CanvasLayer" parent="." unique_id=1947623768]
+
+[node name="PostRect" type="ColorRect" parent="HD2DPostProcess" unique_id=523749252]
+material = SubResource("ShaderMaterial_51phg")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

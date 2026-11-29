@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hd2d_post.gdshader" id="1_post"]
+
+[resource]
+shader = ExtResource("1_post")
+shader_parameter/post_enabled = true
+shader_parameter/vignette_intensity = 0.44
+shader_parameter/vignette_softness = 0.42
+shader_parameter/vignette_color = Color(0.04, 0.04, 0.05, 1)
+shader_parameter/split_tone_strength = 0.14
+shader_parameter/shadow_tint = Color(0.15, 0.24, 0.38, 1)
+shader_parameter/highlight_tint = Color(1, 0.94, 0.82, 1)
+shader_parameter/contrast_boost = 1.04
+shader_parameter/grain_amount = 0.012

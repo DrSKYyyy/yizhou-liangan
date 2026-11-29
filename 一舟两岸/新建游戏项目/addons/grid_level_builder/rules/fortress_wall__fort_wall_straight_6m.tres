@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cx4uetco3dwka"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_1m4oq"]
+
+[resource]
+script = ExtResource("1_1m4oq")
+asset_id = "fortress_wall__fort_wall_straight_6m"
+display_name = "Fort Wall Straight 6m"
+category = "fortress_wall"
+source_path = "res://scenes/placeables/fortress_wall/fort_wall_straight_6m.tscn"
+footprint = Vector2i(3, 1)
+y_offset = 0.08
+center_offset = Vector3(-3.75, 0, 0)
+measured_aabb_size = Vector3(7.5, 3.88, 2.4)

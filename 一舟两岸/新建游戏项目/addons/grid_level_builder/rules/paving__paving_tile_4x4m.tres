@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dpwn8ur7evr22"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_tcsfq"]
+
+[resource]
+script = ExtResource("1_tcsfq")
+asset_id = "paving__paving_tile_4x4m"
+display_name = "Paving Tile 4x 4m"
+category = "paving"
+source_path = "res://scenes/placeables/paving/paving_tile_4x4m.tscn"
+layer = 0
+footprint = Vector2i(2, 2)
+y_offset = 0.18
+center_offset = Vector3(-2.5, 0, 2.5)
+measured_aabb_size = Vector3(5, 0.18, 5)

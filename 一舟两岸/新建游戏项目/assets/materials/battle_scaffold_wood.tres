@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://crp6e238kiyq7"]
+
+[ext_resource type="Texture2D" uid="uid://3kgrvared22u" path="res://assets/models/watergate/yongchang_watergate_px_gate_wood.png" id="1_alb"]
+[ext_resource type="Texture2D" uid="uid://d31l7fkix1hvc" path="res://assets/textures/normals/px_gate_wood_nrm.png" id="2_nrm"]
+
+[resource]
+albedo_color = Color(0.92, 0.86, 0.78, 1)
+albedo_texture = ExtResource("1_alb")
+roughness = 0.88
+normal_enabled = true
+normal_scale = 0.48
+normal_texture = ExtResource("2_nrm")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+texture_filter = 5

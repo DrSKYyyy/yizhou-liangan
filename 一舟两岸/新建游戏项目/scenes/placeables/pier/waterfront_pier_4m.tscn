@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/pier/waterfront_pier_4m.glb" id="1_f0kxi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_81cgw"]
+size = Vector3(5, 1.28, 2.5700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ji1je"]
+size = Vector3(4, 0.66999996, 0.100000024)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_njshl"]
+size = Vector3(4, 0.24, 1.5071164)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rabko"]
+size = Vector3(0.5, 0.66999996, 1.29)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hnqnd"]
+size = Vector3(0.5, 0.4, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ibado"]
+size = Vector3(0.5, 0.66999996, 1.29)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j1uki"]
+size = Vector3(0.5, 0.4, 0.7)
+
+[node name="WaterfrontPier4m" type="Node3D" unique_id=1439802799]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=768931275 instance=ExtResource("1_f0kxi")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=122440140]
+collision_mask = 0
+
+[node name="LowDeckBox" type="CollisionShape3D" parent="CollisionBody" unique_id=1688867368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16000001, -0.035000026)
+shape = SubResource("BoxShape3D_81cgw")
+
+[node name="TopThresholdBox" type="CollisionShape3D" parent="CollisionBody" unique_id=253649796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, 1.2)
+shape = SubResource("BoxShape3D_ji1je")
+
+[node name="StepsSmoothRamp" type="CollisionShape3D" parent="CollisionBody" unique_id=1398471115]
+transform = Transform3D(1, 0, 0, 0, 0.8957503, 0.44455755, 0, -0.44455755, 0.8957503, 0, 0.70751, 0.5283469)
+shape = SubResource("BoxShape3D_njshl")
+
+[node name="WingHigh_L" type="CollisionShape3D" parent="CollisionBody" unique_id=1545951142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.815, 0.605)
+shape = SubResource("BoxShape3D_rabko")
+
+[node name="WingMid_L" type="CollisionShape3D" parent="CollisionBody" unique_id=1349962927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.68, -0.39000002)
+shape = SubResource("BoxShape3D_hnqnd")
+
+[node name="WingHigh_R" type="CollisionShape3D" parent="CollisionBody" unique_id=1702610321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.815, 0.605)
+shape = SubResource("BoxShape3D_ibado")
+
+[node name="WingMid_R" type="CollisionShape3D" parent="CollisionBody" unique_id=2096338040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.68, -0.39000002)
+shape = SubResource("BoxShape3D_j1uki")

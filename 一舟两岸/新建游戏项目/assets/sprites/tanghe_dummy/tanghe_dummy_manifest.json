@@ -1,0 +1,87 @@
+{
+  "character": "tanghe_dummy",
+  "frame_size": [
+    64,
+    64
+  ],
+  "num_dirs": 8,
+  "dir_order": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "cam_pitch_deg": 22.0,
+  "ortho_scale_m": 2.65,
+  "foot_anchor_px_from_bottom_left": [
+    32,
+    5
+  ],
+  "recommended_godot_pixel_size": 0.041406,
+  "recommended_godot_offset": [
+    -32,
+    -5
+  ],
+  "outline_px": 1,
+  "actions": {
+    "idle": {
+      "file": "tanghe_dummy_idle.png",
+      "cols": 4,
+      "rows": 8,
+      "fps": 6,
+      "loop": true,
+      "sampled_blender_frames": [
+        1,
+        5,
+        9,
+        13
+      ]
+    },
+    "run": {
+      "file": "tanghe_dummy_run.png",
+      "cols": 6,
+      "rows": 8,
+      "fps": 10,
+      "loop": true,
+      "sampled_blender_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ]
+    },
+    "jump": {
+      "file": "tanghe_dummy_jump.png",
+      "cols": 4,
+      "rows": 8,
+      "fps": 12,
+      "loop": false,
+      "sampled_blender_frames": [
+        1,
+        6,
+        11,
+        16
+      ]
+    },
+    "attack": {
+      "file": "tanghe_dummy_attack.png",
+      "cols": 5,
+      "rows": 8,
+      "fps": 12,
+      "loop": false,
+      "sampled_blender_frames": [
+        1,
+        6,
+        10,
+        15,
+        20
+      ]
+    }
+  }
+}
