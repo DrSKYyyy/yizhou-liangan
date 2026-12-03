@@ -18,7 +18,7 @@
 ## 二、多平台启动与操作指南
 
 ### 1. Windows 10/11 可运行发行版（主赛道推荐）
-1. 下载发行版压缩包 `一舟两岸_Windows版.zip` 并解压至任意目录；
+1. 在 [Releases · v1.0](https://github.com/DrSKYyyy/yizhou-liangan/releases/tag/v1.0) 下载 `yizhouliangan_windows.zip`，解压至任意目录；
 2. 双击 `一舟两岸.exe` 即可启动（内置 `Forward+` 完整 HD-2D 景深、折射水面、SSAO/SSIL 与移轴后处理）；
 3. 游戏内置**开场序幕**与**一页式 6 组实机动画双人操作图鉴**，也可随时在主菜单或 `ESC` 暂停页复看。
 
@@ -36,7 +36,7 @@
 - **依赖说明**：纯原生 GDScript 与 Godot 内置节点/Shader，**零外部商业插件、零联网依赖、内置 SIL OFL 开源中文字体**，拉取仓库后开箱即跑。
 
 ### 3. KTR2 掌机版（Android `.apk` · 触屏 + 手柄双模适配）
-- 下载 `yizhouliangan_ktr2.apk` 安装至 KTR2 掌机（Android / KOS 系统），已自动启用移动端 `gl_compatibility` 渲染降级保障流畅帧率。
+- 在 [Releases · v1.0](https://github.com/DrSKYyyy/yizhou-liangan/releases/tag/v1.0) 下载 `yizhouliangan_ktr2.apk`，安装至 KTR2 掌机（Android / KOS 系统），已自动启用移动端 `gl_compatibility` 渲染降级保障流畅帧率。
 - **手柄 + 触屏完整体验（支持单人或双人分握同玩）**：
   - **玩家 1（汤和）**：`左摇杆 / 十字键` 移动（推满或按住 `L2` 疾跑） ｜ `X` 挥剑 ｜ `Y` 踢击/飞踢 ｜ `A` 跳跃 ｜ `B` 瞬步闪避 ｜ `Select / L3` 切换临时控船（控船态 `L1` 旋 90°） ｜ `Start` 暂停菜单
   - **玩家 2（水军后勤）**：
