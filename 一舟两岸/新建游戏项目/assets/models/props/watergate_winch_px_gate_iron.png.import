@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5ifxyuhevbi2"
 path.s3tc="res://.godot/imported/watergate_winch_px_gate_iron.png-31ce4e87500bc7073be5e8cbc7c68c5c.s3tc.ctex"
+path.etc2="res://.godot/imported/watergate_winch_px_gate_iron.png-31ce4e87500bc7073be5e8cbc7c68c5c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/watergate_winch_px_gate_iron.png"
-dest_files=["res://.godot/imported/watergate_winch_px_gate_iron.png-31ce4e87500bc7073be5e8cbc7c68c5c.s3tc.ctex"]
+dest_files=["res://.godot/imported/watergate_winch_px_gate_iron.png-31ce4e87500bc7073be5e8cbc7c68c5c.s3tc.ctex", "res://.godot/imported/watergate_winch_px_gate_iron.png-31ce4e87500bc7073be5e8cbc7c68c5c.etc2.ctex"]
 
 [params]
 

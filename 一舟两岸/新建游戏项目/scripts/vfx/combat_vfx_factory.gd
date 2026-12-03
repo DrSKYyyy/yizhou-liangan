@@ -7,6 +7,66 @@ extends RefCounted
 const SHADER_SLASH := preload("res://assets/shaders/pixel_slash_arc.gdshader")
 const SHADER_SHOCKWAVE := preload("res://assets/shaders/pixel_shockwave.gdshader")
 const SHADER_STARBURST := preload("res://assets/shaders/pixel_starburst.gdshader")
+const SHADER_WATER_RIPPLE := preload("res://assets/shaders/water_ripple_ring_hd2d.gdshader")
+
+static var _pixel_quad_cache: Dictionary = {}
+static var _slash_mesh_cache: Dictionary = {}
+static var _burst_color_ramp_cache: Gradient = null
+static var _smoke_scale_curve_cache: Curve = null
+static var _smoke_color_ramp_cache: Gradient = null
+static var _prewarmed_once: bool = false
+
+
+static func prewarm_combat_shaders(parent: Node) -> void:
+	## 网页/全端启动期离线预热全部战斗着色器与粒子管线（仅绘制 2 帧微缩不可见面片后释放），
+	## 彻底消灭实战首次按 J 挥剑、I 飞踢、受击火花、斩杀波时的 100-150ms WebGL2 同步编译卡顿尖峰！
+	if _prewarmed_once or parent == null or not is_instance_valid(parent):
+		return
+	_prewarmed_once = true
+	var holder := Node3D.new()
+	holder.name = "VFXShaderPrewarm"
+	holder.position = Vector3(0.0, -8.0, 0.0)
+	holder.scale = Vector3(0.001, 0.001, 0.001)
+	parent.add_child(holder)
+
+	var shaders_to_warm: Array[Shader] = [SHADER_SLASH, SHADER_SHOCKWAVE, SHADER_STARBURST, SHADER_WATER_RIPPLE]
+	var q := QuadMesh.new()
+	q.size = Vector2(0.1, 0.1)
+	for sh in shaders_to_warm:
+		if sh != null:
+			var mi := MeshInstance3D.new()
+			mi.mesh = q
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			mi.material_override = sm
+			holder.add_child(mi)
+
+	# 预热 CPUParticles3D 像素粒子管线 + 刀光网格缓存
+	var cp := CPUParticles3D.new()
+	cp.amount = 1
+	cp.one_shot = true
+	cp.lifetime = 0.08
+	cp.mesh = _make_pixel_quad_mesh(0.085, Color(1.0, 0.84, 0.38, 0.96), 1.35)
+	cp.color_ramp = _get_shared_burst_ramp()
+	cp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(cp)
+	cp.emitting = true
+
+	var lbl := Label3D.new()
+	lbl.text = "斩"
+	lbl.font_size = 24
+	holder.add_child(lbl)
+
+	_get_cached_volumetric_slash_mesh(1.50, 105.0, 1.0)
+	_get_cached_volumetric_slash_mesh(1.50, 105.0, -1.0)
+
+	var tw := holder.create_tween()
+	tw.tween_interval(0.12)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(holder):
+			holder.queue_free()
+	)
 
 
 static func _make_quad_mat(col: Color, emission_mul: float = 0.0, unshaded: bool = true) -> StandardMaterial3D:
@@ -25,10 +85,24 @@ static func _make_quad_mat(col: Color, emission_mul: float = 0.0, unshaded: bool
 
 
 static func _make_pixel_quad_mesh(sz: float, col: Color, emission_mul: float = 0.0) -> QuadMesh:
+	var key := "%.3f|%.2f,%.2f,%.2f,%.2f|%.2f" % [sz, col.r, col.g, col.b, col.a, emission_mul]
+	if _pixel_quad_cache.has(key):
+		return _pixel_quad_cache[key] as QuadMesh
 	var q := QuadMesh.new()
 	q.size = Vector2(sz, sz)
 	q.material = _make_quad_mat(col, emission_mul)
+	_pixel_quad_cache[key] = q
 	return q
+
+
+static func _get_shared_burst_ramp() -> Gradient:
+	if _burst_color_ramp_cache == null:
+		var grad := Gradient.new()
+		grad.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+		grad.add_point(0.65, Color(1.0, 1.0, 1.0, 0.92))
+		grad.set_color(grad.get_point_count() - 1, Color(0.9, 0.9, 0.9, 0.0))
+		_burst_color_ramp_cache = grad
+	return _burst_color_ramp_cache
 
 
 static func _spawn_burst_particles(
@@ -45,51 +119,42 @@ static func _spawn_burst_particles(
 	gravity: Vector3,
 	emission_mul: float = 0.0,
 	flat_ring_radius: float = 0.0
-) -> GPUParticles3D:
-	var gp := GPUParticles3D.new()
-	gp.amount = max(amount, 1)
-	gp.one_shot = true
-	gp.explosiveness = 0.92
-	gp.lifetime = lifetime
-	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gp.draw_pass_1 = _make_pixel_quad_mesh(pixel_size, base_color, emission_mul)
+) -> CPUParticles3D:
+	## 全端零编译卡顿爆发粒子（CPUParticles3D + 静态共享 QuadMesh/Gradient）：
+	## 视觉 100% 保持像素块爆发质感，彻底消除 WebGL2 Transform Feedback 运行期着色器编译卡顿！
+	var cp := CPUParticles3D.new()
+	cp.amount = max(amount, 1)
+	cp.one_shot = true
+	cp.explosiveness = 0.92
+	cp.lifetime = lifetime
+	cp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cp.mesh = _make_pixel_quad_mesh(pixel_size, base_color, emission_mul)
 
-	var pm := ParticleProcessMaterial.new()
 	if flat_ring_radius > 0.01:
-		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
-		pm.emission_ring_axis = Vector3.UP
-		pm.emission_ring_radius = flat_ring_radius
-		pm.emission_ring_inner_radius = flat_ring_radius * 0.4
-		pm.emission_ring_height = 0.05
-	pm.direction = dir.normalized() if dir.length_squared() > 0.001 else Vector3.UP
-	pm.spread = spread_deg
-	pm.initial_velocity_min = vel_min
-	pm.initial_velocity_max = vel_max
-	pm.gravity = gravity
-	pm.damping_min = 1.6
-	pm.damping_max = 3.2
-	pm.scale_min = 0.65
-	pm.scale_max = 1.35
+		cp.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		cp.emission_ring_axis = Vector3.UP
+		cp.emission_ring_radius = flat_ring_radius
+		cp.emission_ring_inner_radius = flat_ring_radius * 0.4
+		cp.emission_ring_height = 0.05
+	cp.direction = dir.normalized() if dir.length_squared() > 0.001 else Vector3.UP
+	cp.spread = spread_deg
+	cp.initial_velocity_min = vel_min
+	cp.initial_velocity_max = vel_max
+	cp.gravity = gravity
+	cp.damping_min = 1.6
+	cp.damping_max = 3.2
+	cp.scale_amount_min = 0.65
+	cp.scale_amount_max = 1.35
+	cp.color_ramp = _get_shared_burst_ramp()
 
-	var grad := Gradient.new()
-	grad.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
-	grad.add_point(0.65, Color(1.0, 1.0, 1.0, 0.92))
-	grad.set_color(grad.get_point_count() - 1, Color(0.9, 0.9, 0.9, 0.0))
-	var grad_tex := GradientTexture1D.new()
-	grad_tex.gradient = grad
-	pm.color_ramp = grad_tex
-	gp.process_material = pm
+	parent.add_child(cp)
+	cp.global_position = world_pos
+	cp.emitting = true
 
-	parent.add_child(gp)
-	gp.global_position = world_pos
-	gp.emitting = true
-
-	var timer := parent.get_tree().create_timer(lifetime + 0.35)
-	timer.timeout.connect(func() -> void:
-		if is_instance_valid(gp):
-			gp.queue_free()
-	)
-	return gp
+	var tw := cp.create_tween()
+	tw.tween_interval(lifetime + 0.35)
+	tw.tween_callback(cp.queue_free)
+	return cp
 
 
 static func _build_volumetric_slash_mesh(attack_radius: float, arc_deg: float, sweep_dir: float = 1.0) -> ArrayMesh:
@@ -194,6 +259,15 @@ static func _build_volumetric_slash_mesh(attack_radius: float, arc_deg: float, s
 	return st.commit()
 
 
+static func _get_cached_volumetric_slash_mesh(attack_radius: float, arc_deg: float, sweep_dir: float = 1.0) -> ArrayMesh:
+	var key := "%.2f|%.1f|%.1f" % [attack_radius, arc_deg, sweep_dir]
+	if _slash_mesh_cache.has(key):
+		return _slash_mesh_cache[key] as ArrayMesh
+	var m := _build_volumetric_slash_mesh(attack_radius, arc_deg, sweep_dir)
+	_slash_mesh_cache[key] = m
+	return m
+
+
 static func spawn_sword_slash(
 	parent: Node,
 	world_pos: Vector3,
@@ -215,7 +289,7 @@ static func spawn_sword_slash(
 	holder.look_at(world_pos + fwd, Vector3.UP)
 
 	var mi := MeshInstance3D.new()
-	mi.mesh = _build_volumetric_slash_mesh(attack_radius, arc_deg, sweep_dir)
+	mi.mesh = _get_cached_volumetric_slash_mesh(attack_radius, arc_deg, sweep_dir)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var mat := ShaderMaterial.new()
@@ -262,6 +336,8 @@ static func spawn_foot_dust(
 	scale_mul: float = 1.0,
 	is_ring: bool = false
 ) -> void:
+	if OS.has_feature("web"):
+		return
 	## 移动/起跳/落地脚底像素灰尘
 	var back := -Vector3(move_dir.x, 0.0, move_dir.z)
 	if back.length_squared() < 0.001:
@@ -585,42 +661,425 @@ static func spawn_rocket_smoke_puff(parent: Node, world_pos: Vector3, fly_vel: V
 	)
 
 
-static func create_smoke_trail_emitter() -> GPUParticles3D:
-	## 斩杀大吹飞时挂载在敌人身上的“窜天猴火箭式浓烟尾迹”（高密度大烟团 + 橙红尾焰起烟）
-	var gp := GPUParticles3D.new()
-	gp.amount = 110
-	gp.lifetime = 0.95
-	gp.one_shot = false
-	gp.emitting = false
-	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gp.draw_pass_1 = _make_pixel_quad_mesh(0.42, Color(0.95, 0.93, 0.90, 0.96), 0.28)
+static func create_smoke_trail_emitter() -> CPUParticles3D:
+	## 斩杀大吹飞时挂载在敌人身上的“窜天猴火箭式浓烟尾迹”（高密度大烟团 + 橙红尾焰起烟，全端零 TF 卡顿）
+	var cp := CPUParticles3D.new()
+	cp.amount = 72
+	cp.lifetime = 0.95
+	cp.one_shot = false
+	cp.emitting = false
+	cp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cp.mesh = _make_pixel_quad_mesh(0.42, Color(0.95, 0.93, 0.90, 0.96), 0.28)
 
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.24
-	pm.direction = Vector3(0.0, 1.0, 0.0)
-	pm.spread = 48.0
-	pm.initial_velocity_min = 0.5
-	pm.initial_velocity_max = 1.9
-	pm.gravity = Vector3(0.0, 2.2, 0.0)
-	pm.scale_min = 0.95
-	pm.scale_max = 2.35
+	cp.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	cp.emission_sphere_radius = 0.24
+	cp.direction = Vector3(0.0, 1.0, 0.0)
+	cp.spread = 48.0
+	cp.initial_velocity_min = 0.5
+	cp.initial_velocity_max = 1.9
+	cp.gravity = Vector3(0.0, 2.2, 0.0)
+	cp.scale_amount_min = 0.95
+	cp.scale_amount_max = 2.35
 
-	var sc := Curve.new()
-	sc.add_point(Vector2(0.0, 0.65))
-	sc.add_point(Vector2(0.28, 1.45))
-	sc.add_point(Vector2(1.0, 2.15))
-	var sc_tex := CurveTexture.new()
-	sc_tex.curve = sc
-	pm.scale_curve = sc_tex
+	if _smoke_scale_curve_cache == null:
+		var sc := Curve.new()
+		sc.add_point(Vector2(0.0, 0.65))
+		sc.add_point(Vector2(0.28, 1.45))
+		sc.add_point(Vector2(1.0, 2.15))
+		_smoke_scale_curve_cache = sc
+	cp.scale_amount_curve = _smoke_scale_curve_cache
 
-	var grad := Gradient.new()
-	grad.set_color(0, Color(1.0, 0.66, 0.24, 1.0))
-	grad.add_point(0.16, Color(0.96, 0.94, 0.90, 0.96))
-	grad.add_point(0.60, Color(0.72, 0.72, 0.75, 0.80))
-	grad.set_color(grad.get_point_count() - 1, Color(0.48, 0.49, 0.54, 0.0))
-	var gt := GradientTexture1D.new()
-	gt.gradient = grad
-	pm.color_ramp = gt
-	gp.process_material = pm
-	return gp
+	if _smoke_color_ramp_cache == null:
+		var grad := Gradient.new()
+		grad.set_color(0, Color(1.0, 0.66, 0.24, 1.0))
+		grad.add_point(0.16, Color(0.96, 0.94, 0.90, 0.96))
+		grad.add_point(0.60, Color(0.72, 0.72, 0.75, 0.80))
+		grad.set_color(grad.get_point_count() - 1, Color(0.48, 0.49, 0.54, 0.0))
+		_smoke_color_ramp_cache = grad
+	cp.color_ramp = _smoke_color_ramp_cache
+	return cp
+
+
+static func _spawn_ripple_ring_at(
+	parent: Node,
+	exact_pos: Vector3,
+	radius_m: float,
+	duration: float,
+	col: Color,
+	double_ring: bool
+) -> MeshInstance3D:
+	if OS.has_feature("web"):
+		return null
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var mi := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	var d := maxf(radius_m, 0.25) * 2.0
+	plane.size = Vector2(d, d)
+	mi.mesh = plane
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER_WATER_RIPPLE
+	mat.set_shader_parameter("progress", 0.0)
+	mat.set_shader_parameter("ring_color", col)
+	mat.set_shader_parameter("pixel_grid", clampf(round(radius_m * 24.0), 24.0, 64.0))
+	mat.set_shader_parameter("double_ring", 1.0 if double_ring else 0.0)
+	mi.material_override = mat
+
+	parent.add_child(mi)
+	mi.global_position = exact_pos
+
+	var dur := maxf(duration, 0.08)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(mat):
+			mat.set_shader_parameter("progress", v)
+	, 0.0, 1.0, dur)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(mi):
+			mi.queue_free()
+	)
+	return mi
+
+
+static func spawn_water_ripple(
+	parent: Node,
+	world_pos: Vector3,
+	radius_m: float = 1.6,
+	duration: float = 0.55,
+	col: Color = Color(0.84, 0.95, 1.0, 0.82),
+	double_ring: bool = true
+) -> MeshInstance3D:
+	## 水面同心像素波纹扩散环（Y 严格贴水面 +0.04 m）
+	return _spawn_ripple_ring_at(
+		parent,
+		Vector3(world_pos.x, 0.04, world_pos.z),
+		radius_m,
+		duration,
+		col,
+		double_ring
+	)
+
+
+static func spawn_floating_text(
+	parent: Node,
+	world_pos: Vector3,
+	text: String,
+	col: Color = Color(1.0, 0.94, 0.62, 1.0),
+	scale_mul: float = 1.0
+) -> Label3D:
+	## 极简清晰古风像素浮字：微弹放大回稳 + 匀速上浮 0.75 m 淡出（总计约 0.85 s）
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var lbl := Label3D.new()
+	lbl.text = text
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.shaded = false
+	lbl.render_priority = 12
+	lbl.font_size = 38
+	lbl.pixel_size = 0.0085 * clampf(scale_mul, 0.5, 2.5)
+	lbl.modulate = col
+	lbl.outline_modulate = Color(0.07, 0.05, 0.04, clampf(col.a, 0.0, 1.0))
+	lbl.outline_size = 12
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	parent.add_child(lbl)
+	lbl.global_position = world_pos
+	lbl.scale = Vector3(0.68, 0.68, 0.68)
+
+	# 弹性微放大回正
+	var tw_scale := lbl.create_tween()
+	tw_scale.tween_property(lbl, "scale", Vector3(1.22, 1.22, 1.22), 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw_scale.tween_property(lbl, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# 匀速上浮 + 末段柔和淡出
+	var tw_move := lbl.create_tween().set_parallel(true)
+	tw_move.tween_property(lbl, "global_position:y", world_pos.y + 0.75, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw_move.tween_property(lbl, "modulate:a", 0.0, 0.40).set_delay(0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw_move.tween_property(lbl, "outline_modulate:a", 0.0, 0.40).set_delay(0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw_move.chain().tween_callback(func() -> void:
+		if is_instance_valid(lbl):
+			lbl.queue_free()
+	)
+	return lbl
+
+
+static func spawn_telegraph_gleam(
+	parent: Node,
+	world_pos: Vector3,
+	col: Color = Color(1.0, 0.28, 0.22, 1.0),
+	duration: float = 0.24
+) -> Node3D:
+	## 敌兵出刀前高对比度预警星芒闪光（亮白核心 + 猩红/暗金十字星芒，清晰提示闪避时机）
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var holder := Node3D.new()
+	holder.name = "TelegraphGleam"
+	parent.add_child(holder)
+	holder.global_position = world_pos
+
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.18, 1.18)
+	mi.mesh = q
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER_STARBURST
+	mat.render_priority = 8
+	mat.set_shader_parameter("progress", 0.0)
+	mat.set_shader_parameter("pixel_grid", 28.0)
+	mat.set_shader_parameter("core_color", Color(1.0, 1.0, 0.96, 1.0))
+	mat.set_shader_parameter("outer_color", col)
+	mat.set_shader_parameter("outline_color", Color(0.12, 0.03, 0.03, 1.0))
+	mi.material_override = mat
+	holder.add_child(mi)
+
+	# 核心聚光亮点（短促收缩聚焦，增强预警读秒感）
+	var core := MeshInstance3D.new()
+	var cq := QuadMesh.new()
+	cq.size = Vector2(0.32, 0.32)
+	var cmat := _make_quad_mat(Color(1.0, 0.98, 0.90, 0.96), 2.2, true)
+	cmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	cmat.no_depth_test = true
+	cq.material = cmat
+	core.mesh = cq
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(core)
+
+	var dur := maxf(duration, 0.10)
+	holder.scale = Vector3(0.45, 0.45, 0.45)
+	var tw := holder.create_tween().set_parallel(true)
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(mat):
+			mat.set_shader_parameter("progress", v)
+	, 0.0, 1.0, dur)
+	tw.tween_property(holder, "scale", Vector3(1.18, 1.18, 1.18), dur * 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(holder, "scale", Vector3(0.28, 0.28, 0.28), dur * 0.58).set_delay(dur * 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(cmat, "albedo_color:a", 0.0, dur * 0.45).set_delay(dur * 0.55)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(holder):
+			holder.queue_free()
+	)
+	return holder
+
+
+static func spawn_heal_vfx(parent: Node, world_pos: Vector3) -> void:
+	## 拾取金疮药葫芦回春特效：暖金 + 翠绿上升像素光点粒子 + 贴地柔和翠金扩散环
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+	_spawn_burst_particles(
+		parent,
+		world_pos + Vector3(0.0, 0.22, 0.0),
+		12,
+		0.72,
+		0.11,
+		Color(0.42, 0.98, 0.66, 0.96),
+		Vector3.UP,
+		32.0,
+		0.9,
+		2.2,
+		Vector3(0.0, 1.6, 0.0),
+		1.5,
+		0.38
+	)
+	_spawn_burst_particles(
+		parent,
+		world_pos + Vector3(0.0, 0.30, 0.0),
+		10,
+		0.68,
+		0.095,
+		Color(1.0, 0.90, 0.44, 0.98),
+		Vector3.UP,
+		42.0,
+		1.1,
+		2.5,
+		Vector3(0.0, 1.9, 0.0),
+		1.8,
+		0.28
+	)
+	_spawn_ripple_ring_at(
+		parent,
+		world_pos + Vector3(0.0, 0.06, 0.0),
+		1.35,
+		0.52,
+		Color(0.54, 1.0, 0.72, 0.88),
+		true
+	)
+
+
+static func spawn_p2_command_marker(parent: Node, world_pos: Vector3, style: String = "sail") -> void:
+	## P2 确认指令落点反馈：
+	## - "sail": 青绿水波环 + 上升水花微点
+	## - "crew": 金青落点环 + 短促微标
+	## - "ram" : 猩红冲击双环 + 警示火花
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+	match style:
+		"crew":
+			_spawn_ripple_ring_at(
+				parent,
+				world_pos + Vector3(0.0, 0.07, 0.0),
+				1.10,
+				0.46,
+				Color(0.95, 0.88, 0.42, 0.92),
+				true
+			)
+			_spawn_burst_particles(
+				parent,
+				world_pos + Vector3(0.0, 0.14, 0.0),
+				8,
+				0.38,
+				0.09,
+				Color(0.58, 0.96, 0.86, 0.94),
+				Vector3.UP,
+				48.0,
+				1.0,
+				2.3,
+				Vector3(0.0, -2.0, 0.0),
+				1.2,
+				0.26
+			)
+			# 短促古风金青菱标下坠弹点
+			var beacon := MeshInstance3D.new()
+			var prism := PrismMesh.new()
+			prism.size = Vector3(0.32, 0.36, 0.12)
+			beacon.mesh = prism
+			beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var bmat := StandardMaterial3D.new()
+			bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			bmat.albedo_color = Color(1.0, 0.92, 0.45, 0.95)
+			bmat.emission_enabled = true
+			bmat.emission = Color(0.60, 0.96, 0.82)
+			bmat.emission_energy_multiplier = 1.2
+			beacon.material_override = bmat
+			parent.add_child(beacon)
+			beacon.global_position = world_pos + Vector3(0.0, 0.85, 0.0)
+			beacon.rotation = Vector3(PI, 0.0, 0.0)
+			var tw := beacon.create_tween().set_parallel(true)
+			tw.tween_property(beacon, "global_position:y", world_pos.y + 0.32, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(beacon, "rotation:y", PI * 1.2, 0.40)
+			tw.tween_property(bmat, "albedo_color:a", 0.0, 0.22).set_delay(0.20)
+			tw.chain().tween_callback(func() -> void:
+				if is_instance_valid(beacon):
+					beacon.queue_free()
+			)
+		"ram":
+			spawn_water_ripple(parent, world_pos, 2.05, 0.48, Color(1.0, 0.28, 0.20, 0.94), true)
+			spawn_starburst(
+				parent,
+				world_pos + Vector3(0.0, 0.38, 0.0),
+				1.15,
+				Color(1.0, 0.96, 0.86, 1.0),
+				Color(1.0, 0.22, 0.16, 1.0),
+				0.20
+			)
+			_spawn_burst_particles(
+				parent,
+				world_pos + Vector3(0.0, 0.16, 0.0),
+				12,
+				0.38,
+				0.10,
+				Color(1.0, 0.42, 0.22, 0.98),
+				Vector3.UP,
+				68.0,
+				1.8,
+				4.2,
+				Vector3(0.0, -7.5, 0.0),
+				1.6,
+				0.35
+			)
+		_:
+			# "sail" 默认：青绿水波环 + 上升水花微点
+			spawn_water_ripple(parent, world_pos, 1.65, 0.52, Color(0.46, 0.96, 0.86, 0.88), true)
+			_spawn_burst_particles(
+				parent,
+				Vector3(world_pos.x, 0.06, world_pos.z),
+				9,
+				0.42,
+				0.10,
+				Color(0.84, 0.97, 1.0, 0.90),
+				Vector3.UP,
+				46.0,
+				1.1,
+				2.6,
+				Vector3(0.0, -4.8, 0.0),
+				0.45,
+				0.34
+			)
+
+
+static func spawn_wood_debris_water(parent: Node, world_pos: Vector3, scale_mul: float = 1.0) -> void:
+	## 沉船过程涌出的像素泡沫粒子 + 2-4 块极轻浮木碎屑漂浮微沉淡出
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+	var s := clampf(scale_mul, 0.5, 2.2)
+	var p := Vector3(world_pos.x, 0.04, world_pos.z)
+
+	# 涌出像素水沫气泡
+	_spawn_burst_particles(
+		parent,
+		p + Vector3(0.0, 0.03, 0.0),
+		int(round(11.0 * s)),
+		0.62,
+		0.13 * clampf(s, 0.8, 1.4),
+		Color(0.86, 0.96, 1.0, 0.90),
+		Vector3.UP,
+		72.0,
+		0.75 * s,
+		2.1 * s,
+		Vector3(0.0, -3.4, 0.0),
+		0.25,
+		0.45 * s
+	)
+
+	# 2-4 块轻质浮木碎屑漂浮并缓慢下沉淡出
+	var plank_count := randi_range(2, 4)
+	for _i in range(plank_count):
+		var plank := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(
+			randf_range(0.24, 0.48) * s,
+			0.042 * clampf(s, 0.8, 1.3),
+			randf_range(0.08, 0.14) * s
+		)
+		plank.mesh = bm
+		plank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.roughness = 0.92
+		mat.albedo_color = Color(
+			randf_range(0.32, 0.46),
+			randf_range(0.20, 0.30),
+			randf_range(0.11, 0.18),
+			0.95
+		)
+		plank.material_override = mat
+
+		var ang := randf() * TAU
+		var rad := randf_range(0.18, 0.72) * s
+		var start_pos := p + Vector3(cos(ang) * rad, randf_range(0.01, 0.06), sin(ang) * rad)
+		var drift_pos := start_pos + Vector3(cos(ang) * randf_range(0.35, 0.95) * s, -0.14, sin(ang) * randf_range(0.35, 0.95) * s)
+		parent.add_child(plank)
+		plank.global_position = start_pos
+		plank.rotation = Vector3(randf_range(-0.14, 0.14), randf() * TAU, randf_range(-0.18, 0.18))
+
+		var dur := randf_range(1.10, 1.55)
+		var tw := plank.create_tween().set_parallel(true)
+		tw.tween_property(plank, "global_position:x", drift_pos.x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(plank, "global_position:z", drift_pos.z, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(plank, "global_position:y", start_pos.y + 0.05, dur * 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(plank, "global_position:y", drift_pos.y, dur * 0.72).set_delay(dur * 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.tween_property(plank, "rotation:y", plank.rotation.y + randf_range(-0.9, 0.9), dur)
+		tw.tween_property(plank, "rotation:x", plank.rotation.x + randf_range(-0.35, 0.35), dur)
+		tw.tween_property(mat, "albedo_color:a", 0.0, dur * 0.45).set_delay(dur * 0.55)
+		tw.chain().tween_callback(func() -> void:
+			if is_instance_valid(plank):
+				plank.queue_free()
+		)

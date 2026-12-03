@@ -2,29 +2,15 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/ferry/jiajing_ferry_astra.glb" id="1_rrep2"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_yt8ng"]
-size = Vector3(1.96, 0.71999997, 4.52)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ryhdn"]
-size = Vector3(1.56, 0.35999998, 0.21999979)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_6xmvv"]
-size = Vector3(1.88, 0.38000003, 0.17999983)
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_yt8ng"]
+points = PackedVector3Array(-0.34, -0.24, -2.36, 0.34, -0.24, -2.36, 0.9, -0.24, -1.65, 1.02, -0.24, -0.9, 1.02, -0.24, 1.15, 0.78, -0.24, 2.36, -0.78, -0.24, 2.36, -1.02, -0.24, 1.15, -1.02, -0.24, -0.9, -0.9, -0.24, -1.65, -0.34, 0.48, -2.36, 0.34, 0.48, -2.36, 0.9, 0.48, -1.65, 1.02, 0.48, -0.9, 1.02, 0.48, 1.15, 0.78, 0.48, 2.36, -0.78, 0.48, 2.36, -1.02, 0.48, 1.15, -1.02, 0.48, -0.9, -0.9, 0.48, -1.65)
 
 [node name="JiajingFerryAstra" type="AnimatableBody3D" unique_id=579849786]
 collision_layer = 2
 collision_mask = 0
+sync_to_physics = false
 
 [node name="VisualModel" type="Node3D" parent="." unique_id=2080834090 instance=ExtResource("1_rrep2")]
 
 [node name="DeckWalkable" type="CollisionShape3D" parent="." unique_id=1264885811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
-shape = SubResource("BoxShape3D_yt8ng")
-
-[node name="BowRim" type="CollisionShape3D" parent="." unique_id=164005337]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65999997, -2.25)
-shape = SubResource("BoxShape3D_ryhdn")
-
-[node name="SternRim" type="CollisionShape3D" parent="." unique_id=1937596369]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 2.27)
-shape = SubResource("BoxShape3D_6xmvv")
+shape = SubResource("ConvexPolygonShape3D_yt8ng")

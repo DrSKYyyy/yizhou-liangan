@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2cecklt7ywtk"
 path.s3tc="res://.godot/imported/px_stone_fort_nrm.png-bdf5611383fd700cc1a180ebf9ec030b.s3tc.ctex"
+path.etc2="res://.godot/imported/px_stone_fort_nrm.png-bdf5611383fd700cc1a180ebf9ec030b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_stone_fort_nrm.png"
-dest_files=["res://.godot/imported/px_stone_fort_nrm.png-bdf5611383fd700cc1a180ebf9ec030b.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_stone_fort_nrm.png-bdf5611383fd700cc1a180ebf9ec030b.s3tc.ctex", "res://.godot/imported/px_stone_fort_nrm.png-bdf5611383fd700cc1a180ebf9ec030b.etc2.ctex"]
 
 [params]
 

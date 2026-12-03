@@ -1,0 +1,99 @@
+{
+  "character": "ally_crew",
+  "frame_size": [
+    64,
+    64
+  ],
+  "num_dirs": 8,
+  "dir_order": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "cam_pitch_deg": 22.0,
+  "ortho_scale_m": 2.4,
+  "foot_anchor_px_from_bottom_left": [
+    32,
+    5
+  ],
+  "recommended_godot_pixel_size": 0.0375,
+  "recommended_godot_offset": [
+    -32,
+    -5
+  ],
+  "outline_px": 1,
+  "actions": {
+    "idle": {
+      "file": "ally_crew_idle.png",
+      "cols": 4,
+      "rows": 8,
+      "fps": 6,
+      "loop": true,
+      "sampled_blender_frames": [
+        1,
+        6,
+        11,
+        16
+      ]
+    },
+    "run": {
+      "file": "ally_crew_run.png",
+      "cols": 6,
+      "rows": 8,
+      "fps": 12,
+      "loop": true,
+      "sampled_blender_frames": [
+        1,
+        3,
+        5,
+        6,
+        8,
+        10
+      ]
+    },
+    "row": {
+      "file": "ally_crew_row.png",
+      "cols": 6,
+      "rows": 8,
+      "fps": 8,
+      "loop": true,
+      "sampled_blender_frames": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21
+      ]
+    },
+    "hurt": {
+      "file": "ally_crew_hurt.png",
+      "cols": 2,
+      "rows": 8,
+      "fps": 12,
+      "loop": false,
+      "sampled_blender_frames": [
+        1,
+        9
+      ]
+    },
+    "death": {
+      "file": "ally_crew_death.png",
+      "cols": 4,
+      "rows": 8,
+      "fps": 12,
+      "loop": false,
+      "sampled_blender_frames": [
+        1,
+        10,
+        20,
+        29
+      ]
+    }
+  }
+}

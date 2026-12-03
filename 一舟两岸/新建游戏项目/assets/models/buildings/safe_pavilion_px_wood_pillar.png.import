@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgsk6ynwv5udg"
 path.s3tc="res://.godot/imported/safe_pavilion_px_wood_pillar.png-695a11580b4177ed52ce8f4b3911bebf.s3tc.ctex"
+path.etc2="res://.godot/imported/safe_pavilion_px_wood_pillar.png-695a11580b4177ed52ce8f4b3911bebf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/buildings/safe_pavilion_px_wood_pillar.png"
-dest_files=["res://.godot/imported/safe_pavilion_px_wood_pillar.png-695a11580b4177ed52ce8f4b3911bebf.s3tc.ctex"]
+dest_files=["res://.godot/imported/safe_pavilion_px_wood_pillar.png-695a11580b4177ed52ce8f4b3911bebf.s3tc.ctex", "res://.godot/imported/safe_pavilion_px_wood_pillar.png-695a11580b4177ed52ce8f4b3911bebf.etc2.ctex"]
 
 [params]
 

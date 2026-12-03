@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi8xd1wyusrdg"
 path.s3tc="res://.godot/imported/fence_wood_2m_px_rope_hemp.png-946e6becceeeffb80e6e533b2c2a4d4e.s3tc.ctex"
+path.etc2="res://.godot/imported/fence_wood_2m_px_rope_hemp.png-946e6becceeeffb80e6e533b2c2a4d4e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/fence_wood_2m_px_rope_hemp.png"
-dest_files=["res://.godot/imported/fence_wood_2m_px_rope_hemp.png-946e6becceeeffb80e6e533b2c2a4d4e.s3tc.ctex"]
+dest_files=["res://.godot/imported/fence_wood_2m_px_rope_hemp.png-946e6becceeeffb80e6e533b2c2a4d4e.s3tc.ctex", "res://.godot/imported/fence_wood_2m_px_rope_hemp.png-946e6becceeeffb80e6e533b2c2a4d4e.etc2.ctex"]
 
 [params]
 

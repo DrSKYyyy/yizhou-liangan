@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/south_flat_stone_bridge.glb" id="1_c832d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(16.5, 0.34, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier"]
+size = Vector3(1.0, 2.18, 3.0)
+
+[node name="SouthFlatStoneBridge" type="Node3D" unique_id=192654064]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=206922913 instance=ExtResource("1_c832d")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=534703128]
+collision_layer = 1
+collision_mask = 0
+
+[node name="BridgeDeck" type="CollisionShape3D" parent="CollisionBody" unique_id=2093977808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_deck")
+
+[node name="PierWest" type="CollisionShape3D" parent="CollisionBody" unique_id=1668828864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, -0.51, 0)
+shape = SubResource("BoxShape3D_pier")
+
+[node name="PierEast" type="CollisionShape3D" parent="CollisionBody" unique_id=804079020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, -0.51, 0)
+shape = SubResource("BoxShape3D_pier")

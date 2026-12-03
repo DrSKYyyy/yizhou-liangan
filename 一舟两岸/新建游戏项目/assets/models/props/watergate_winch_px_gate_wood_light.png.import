@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://caaqyghgekxp6"
 path.s3tc="res://.godot/imported/watergate_winch_px_gate_wood_light.png-74a733bf5dbe57849a4df1c46ac5e9f7.s3tc.ctex"
+path.etc2="res://.godot/imported/watergate_winch_px_gate_wood_light.png-74a733bf5dbe57849a4df1c46ac5e9f7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/watergate_winch_px_gate_wood_light.png"
-dest_files=["res://.godot/imported/watergate_winch_px_gate_wood_light.png-74a733bf5dbe57849a4df1c46ac5e9f7.s3tc.ctex"]
+dest_files=["res://.godot/imported/watergate_winch_px_gate_wood_light.png-74a733bf5dbe57849a4df1c46ac5e9f7.s3tc.ctex", "res://.godot/imported/watergate_winch_px_gate_wood_light.png-74a733bf5dbe57849a4df1c46ac5e9f7.etc2.ctex"]
 
 [params]
 

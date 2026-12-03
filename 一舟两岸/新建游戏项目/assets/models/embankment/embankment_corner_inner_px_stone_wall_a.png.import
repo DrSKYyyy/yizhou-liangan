@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpk4uej6i0t0k"
 path.s3tc="res://.godot/imported/embankment_corner_inner_px_stone_wall_a.png-4c6d3f3498ec846494c2c6f7eb35cdf1.s3tc.ctex"
+path.etc2="res://.godot/imported/embankment_corner_inner_px_stone_wall_a.png-4c6d3f3498ec846494c2c6f7eb35cdf1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/embankment/embankment_corner_inner_px_stone_wall_a.png"
-dest_files=["res://.godot/imported/embankment_corner_inner_px_stone_wall_a.png-4c6d3f3498ec846494c2c6f7eb35cdf1.s3tc.ctex"]
+dest_files=["res://.godot/imported/embankment_corner_inner_px_stone_wall_a.png-4c6d3f3498ec846494c2c6f7eb35cdf1.s3tc.ctex", "res://.godot/imported/embankment_corner_inner_px_stone_wall_a.png-4c6d3f3498ec846494c2c6f7eb35cdf1.etc2.ctex"]
 
 [params]
 

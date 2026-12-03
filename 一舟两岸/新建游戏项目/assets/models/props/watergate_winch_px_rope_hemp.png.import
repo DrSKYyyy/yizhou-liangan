@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cib8ybb734037"
 path.s3tc="res://.godot/imported/watergate_winch_px_rope_hemp.png-c2a50fe2f3bd9cfa85cc091819102c0b.s3tc.ctex"
+path.etc2="res://.godot/imported/watergate_winch_px_rope_hemp.png-c2a50fe2f3bd9cfa85cc091819102c0b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/watergate_winch_px_rope_hemp.png"
-dest_files=["res://.godot/imported/watergate_winch_px_rope_hemp.png-c2a50fe2f3bd9cfa85cc091819102c0b.s3tc.ctex"]
+dest_files=["res://.godot/imported/watergate_winch_px_rope_hemp.png-c2a50fe2f3bd9cfa85cc091819102c0b.s3tc.ctex", "res://.godot/imported/watergate_winch_px_rope_hemp.png-c2a50fe2f3bd9cfa85cc091819102c0b.etc2.ctex"]
 
 [params]
 

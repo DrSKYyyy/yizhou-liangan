@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://8iu6np3ukhje"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_4rbyg"]
+
+[resource]
+script = ExtResource("1_4rbyg")
+asset_id = "battle_env__north_bastion_thick"
+display_name = "North Bastion Thick"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/north_bastion_thick.tscn"
+footprint = Vector2i(3, 6)
+y_offset = 0.8
+measured_aabb_size = Vector3(6.04, 9.47, 13.896894)

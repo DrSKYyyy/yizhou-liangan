@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/lantern_wall.glb" id="1_model"]
+
+[node name="LanternWall" type="Node3D"]
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]
+
+[node name="LanternGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.26, -0.36)
+light_color = Color(1, 0.64, 0.26, 1)
+light_energy = 1.25
+omni_range = 13.5

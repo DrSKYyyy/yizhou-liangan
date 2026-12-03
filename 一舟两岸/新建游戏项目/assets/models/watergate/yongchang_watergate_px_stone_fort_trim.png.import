@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7q74g0baj0t"
 path.s3tc="res://.godot/imported/yongchang_watergate_px_stone_fort_trim.png-aa71ffa91d55abeb6c9c43186b905ded.s3tc.ctex"
+path.etc2="res://.godot/imported/yongchang_watergate_px_stone_fort_trim.png-aa71ffa91d55abeb6c9c43186b905ded.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/watergate/yongchang_watergate_px_stone_fort_trim.png"
-dest_files=["res://.godot/imported/yongchang_watergate_px_stone_fort_trim.png-aa71ffa91d55abeb6c9c43186b905ded.s3tc.ctex"]
+dest_files=["res://.godot/imported/yongchang_watergate_px_stone_fort_trim.png-aa71ffa91d55abeb6c9c43186b905ded.s3tc.ctex", "res://.godot/imported/yongchang_watergate_px_stone_fort_trim.png-aa71ffa91d55abeb6c9c43186b905ded.etc2.ctex"]
 
 [params]
 

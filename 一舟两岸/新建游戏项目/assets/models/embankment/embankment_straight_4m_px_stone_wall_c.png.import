@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0bviyvqnckne"
 path.s3tc="res://.godot/imported/embankment_straight_4m_px_stone_wall_c.png-5885c12fa842999bd9404e9bc68a50f3.s3tc.ctex"
+path.etc2="res://.godot/imported/embankment_straight_4m_px_stone_wall_c.png-5885c12fa842999bd9404e9bc68a50f3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/embankment/embankment_straight_4m_px_stone_wall_c.png"
-dest_files=["res://.godot/imported/embankment_straight_4m_px_stone_wall_c.png-5885c12fa842999bd9404e9bc68a50f3.s3tc.ctex"]
+dest_files=["res://.godot/imported/embankment_straight_4m_px_stone_wall_c.png-5885c12fa842999bd9404e9bc68a50f3.s3tc.ctex", "res://.godot/imported/embankment_straight_4m_px_stone_wall_c.png-5885c12fa842999bd9404e9bc68a50f3.etc2.ctex"]
 
 [params]
 

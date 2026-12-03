@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/boat_flag_pole.glb" id="1_model"]
+
+[node name="BoatFlagPole" type="Node3D"]
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

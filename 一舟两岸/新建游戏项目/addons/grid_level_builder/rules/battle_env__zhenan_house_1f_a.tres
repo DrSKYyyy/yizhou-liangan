@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://cvqdcak6w8g7f"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_f1ajx"]
+
+[resource]
+script = ExtResource("1_f1ajx")
+asset_id = "battle_env__zhenan_house_1f_a"
+display_name = "Zhenan House 1f A"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/zhenan_house_1f_a.tscn"

@@ -7,8 +7,15 @@ extends Node
 ## 4. 任何音效文件均可直接用同名 .wav / .ogg 覆盖 res://assets/audio/ 对应路径完成无痛升级。
 
 const AUDIO_ROOT := "res://assets/audio/"
-const SFX_POOL_SIZE: int = 16
-const IMPACT_POOL_SIZE: int = 4
+const SFX_POOL_SIZE: int = 20
+const IMPACT_POOL_SIZE: int = 6
+
+const SFX_PAN_BUS_SPECS := [
+	{"name": "SFX_L2", "pan": -0.44},
+	{"name": "SFX_L1", "pan": -0.22},
+	{"name": "SFX_R1", "pan": 0.22},
+	{"name": "SFX_R2", "pan": 0.44},
+]
 
 ## 事件定义表：files(多变体路径), bus(总线), vol_db(基准响度), pitch_var(音高随机幅度), vol_var(响度随机幅度), cooldown(防连发最小间隔)
 const EVENT_SPECS := {
@@ -130,6 +137,87 @@ const EVENT_SPECS := {
 		"files": ["sfx/ui/ui_click.wav"],
 		"bus": "UI", "vol_db": -6.0, "pitch_var": 0.03, "vol_var": 0.5, "cooldown": 0.04,
 	},
+	# ── 新增沉浸感情境音效（18 组：水战船体 / P2 指挥官 UI / 战斗提示与回春） ──
+	"boat_ram_crash": {
+		"files": ["sfx/env/boat_ram_crash_01.wav", "sfx/env/boat_ram_crash_02.wav"],
+		"bus": "Impact", "vol_db": -0.5, "pitch_var": 0.045, "vol_var": 0.6, "cooldown": 0.15,
+	},
+	"boat_sink_groan": {
+		"files": ["sfx/env/boat_sink_groan_01.wav", "sfx/env/boat_sink_groan_02.wav"],
+		"bus": "SFX", "vol_db": -2.0, "pitch_var": 0.05, "vol_var": 0.8, "cooldown": 0.35,
+	},
+	"oar_splash": {
+		"files": [
+			"sfx/env/oar_splash_01.wav",
+			"sfx/env/oar_splash_02.wav",
+			"sfx/env/oar_splash_03.wav",
+		],
+		"bus": "SFX", "vol_db": -8.5, "pitch_var": 0.08, "vol_var": 1.4, "cooldown": 0.22,
+	},
+	"river_current_surge": {
+		"files": ["sfx/env/river_current_surge_01.wav", "sfx/env/river_current_surge_02.wav"],
+		"bus": "SFX", "vol_db": -4.5, "pitch_var": 0.04, "vol_var": 0.7, "cooldown": 0.80,
+	},
+	"big_ship_horn": {
+		"files": ["sfx/env/big_ship_horn.wav"],
+		"bus": "Impact", "vol_db": -1.5, "pitch_var": 0.02, "vol_var": 0.4, "cooldown": 1.00,
+	},
+	"defense_breach_bell": {
+		"files": ["sfx/env/defense_breach_bell.wav"],
+		"bus": "Impact", "vol_db": -1.0, "pitch_var": 0.02, "vol_var": 0.4, "cooldown": 0.50,
+	},
+	"boat_capture": {
+		"files": ["sfx/env/boat_capture_01.wav", "sfx/env/boat_capture_02.wav"],
+		"bus": "SFX", "vol_db": -2.5, "pitch_var": 0.045, "vol_var": 0.7, "cooldown": 0.18,
+	},
+	"wood_creak_step": {
+		"files": [
+			"sfx/env/wood_creak_step_01.wav",
+			"sfx/env/wood_creak_step_02.wav",
+			"sfx/env/wood_creak_step_03.wav",
+		],
+		"bus": "SFX", "vol_db": -11.5, "pitch_var": 0.09, "vol_var": 1.6, "cooldown": 0.20,
+	},
+	"p2_select_boat": {
+		"files": ["sfx/ui/p2_select_boat_01.wav", "sfx/ui/p2_select_boat_02.wav"],
+		"bus": "UI", "vol_db": -4.5, "pitch_var": 0.04, "vol_var": 0.6, "cooldown": 0.06,
+	},
+	"p2_order_sail": {
+		"files": ["sfx/ui/p2_order_sail_01.wav", "sfx/ui/p2_order_sail_02.wav"],
+		"bus": "UI", "vol_db": -5.5, "pitch_var": 0.04, "vol_var": 0.6, "cooldown": 0.10,
+	},
+	"p2_rotate_click": {
+		"files": ["sfx/ui/p2_rotate_click_01.wav", "sfx/ui/p2_rotate_click_02.wav"],
+		"bus": "UI", "vol_db": -4.2, "pitch_var": 0.05, "vol_var": 0.7, "cooldown": 0.05,
+	},
+	"p2_order_crew": {
+		"files": ["sfx/ui/p2_order_crew_01.wav", "sfx/ui/p2_order_crew_02.wav"],
+		"bus": "UI", "vol_db": -4.0, "pitch_var": 0.05, "vol_var": 0.7, "cooldown": 0.10,
+	},
+	"p2_order_ram": {
+		"files": ["sfx/ui/p2_order_ram_01.wav", "sfx/ui/p2_order_ram_02.wav"],
+		"bus": "UI", "vol_db": -2.5, "pitch_var": 0.035, "vol_var": 0.5, "cooldown": 0.14,
+	},
+	"p2_invalid": {
+		"files": ["sfx/ui/p2_invalid.wav"],
+		"bus": "UI", "vol_db": -4.5, "pitch_var": 0.03, "vol_var": 0.5, "cooldown": 0.10,
+	},
+	"countdown_drum": {
+		"files": ["sfx/ui/countdown_drum.wav"],
+		"bus": "UI", "vol_db": -3.0, "pitch_var": 0.02, "vol_var": 0.4, "cooldown": 0.25,
+	},
+	"enemy_telegraph": {
+		"files": ["sfx/combat/enemy_telegraph_01.wav", "sfx/combat/enemy_telegraph_02.wav"],
+		"bus": "SFX", "vol_db": -6.5, "pitch_var": 0.055, "vol_var": 0.9, "cooldown": 0.14,
+	},
+	"captive_rescue": {
+		"files": ["sfx/combat/captive_rescue_01.wav", "sfx/combat/captive_rescue_02.wav"],
+		"bus": "SFX", "vol_db": -2.0, "pitch_var": 0.03, "vol_var": 0.5, "cooldown": 0.15,
+	},
+	"heal_pickup": {
+		"files": ["sfx/combat/heal_pickup_01.wav", "sfx/combat/heal_pickup_02.wav"],
+		"bus": "SFX", "vol_db": -2.5, "pitch_var": 0.03, "vol_var": 0.5, "cooldown": 0.15,
+	},
 }
 
 const AMBIENCE_RIVER_PATH := "res://assets/audio/ambience/yongchang_river_loop.wav"
@@ -143,6 +231,8 @@ var _sfx_cursor: int = 0
 var _impact_pool: Array[AudioStreamPlayer] = []
 var _impact_cursor: int = 0
 var _ambience_player: AudioStreamPlayer = null
+var _ambience_base_db: float = -3.0
+var _ambience_tween: Tween = null
 var _bgm_player: AudioStreamPlayer = null
 
 var _rng := RandomNumberGenerator.new()
@@ -177,29 +267,57 @@ func _ready() -> void:
 
 
 func _init_pools() -> void:
-	for i in range(SFX_POOL_SIZE):
+	var is_web := OS.has_feature("web")
+	if is_web:
+		# 网页单线程 Web Audio 极简总线：关闭全部实时 DSP 滤波器并跳过 4 条额外声像总线，极大减轻 AudioWorklet 主线程桥接负担
+		for b_idx in range(AudioServer.bus_count):
+			for e_idx in range(AudioServer.get_bus_effect_count(b_idx)):
+				AudioServer.set_bus_effect_enabled(b_idx, e_idx, false)
+	else:
+		_ensure_sfx_pan_buses()
+
+	var sfx_cnt := 6 if is_web else SFX_POOL_SIZE
+	var imp_cnt := 3 if is_web else IMPACT_POOL_SIZE
+
+	for i in range(sfx_cnt):
 		var p := AudioStreamPlayer.new()
 		p.name = "SFX_%02d" % i
-		p.bus = _safe_bus("SFX")
+		p.bus = &"Master" if is_web else _safe_bus("SFX")
 		add_child(p)
 		_sfx_pool.append(p)
 
-	for i in range(IMPACT_POOL_SIZE):
+	for i in range(imp_cnt):
 		var p := AudioStreamPlayer.new()
 		p.name = "Impact_%02d" % i
-		p.bus = _safe_bus("Impact")
+		p.bus = &"Master" if is_web else _safe_bus("Impact")
 		add_child(p)
 		_impact_pool.append(p)
 
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.name = "AmbienceRiver"
-	_ambience_player.bus = _safe_bus("Ambience")
+	_ambience_player.bus = &"Master" if is_web else _safe_bus("Ambience")
 	add_child(_ambience_player)
 
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.name = "BGMPlayer"
-	_bgm_player.bus = _safe_bus("BGM")
+	_bgm_player.bus = &"Master" if is_web else _safe_bus("BGM")
 	add_child(_bgm_player)
+
+
+func _ensure_sfx_pan_buses() -> void:
+	## 动态创建 4 条轻量左右声像子总线（全部路由至 SFX，自动继承 WorldMix 压低与 Master 限幅）
+	var sfx_send := _safe_bus("SFX")
+	for item in SFX_PAN_BUS_SPECS:
+		var bname: String = str(item["name"])
+		if AudioServer.get_bus_index(bname) >= 0:
+			continue
+		AudioServer.add_bus(-1)
+		var idx := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bname)
+		AudioServer.set_bus_send(idx, sfx_send)
+		var panner := AudioEffectPanner.new()
+		panner.pan = float(item["pan"])
+		AudioServer.add_bus_effect(idx, panner)
 
 
 func _safe_bus(bus_name: String) -> StringName:
@@ -220,6 +338,11 @@ func _preload_banks() -> void:
 				var res := load(full)
 				if res is AudioStream:
 					streams.append(res as AudioStream)
+			elif full.ends_with(".wav") and FileAccess.file_exists(full):
+				# 兼容尚未执行 Godot 编辑器导入的新增 WAV，零依赖即时发声
+				var wav := AudioStreamWAV.load_from_file(full)
+				if wav is AudioStream:
+					streams.append(wav as AudioStream)
 		_banks[event_id] = streams
 
 
@@ -246,6 +369,31 @@ func is_audio_suppressed() -> bool:
 
 
 func play_sfx(event_id: String, volume_offset_db: float = 0.0, pitch_scale_mul: float = 1.0) -> void:
+	_play_sfx_internal(event_id, "", volume_offset_db, pitch_scale_mul)
+
+
+func play_sfx_at(event_id: String, world_pos: Vector3, volume_offset_db: float = 0.0, pitch_scale_mul: float = 1.0) -> void:
+	## 按世界 X 坐标映射至轻度左右声像子总线（仅对 SFX 总线生效；Web 端直走 Master 零额外混音开销）
+	if not EVENT_SPECS.has(event_id):
+		return
+	if OS.has_feature("web"):
+		_play_sfx_internal(event_id, "Master", volume_offset_db, pitch_scale_mul)
+		return
+	var spec: Dictionary = EVENT_SPECS[event_id]
+	var base_bus: String = str(spec.get("bus", "SFX"))
+	var target_bus := base_bus
+	if base_bus == "SFX":
+		var nx := clampf(world_pos.x / 20.0, -1.0, 1.0)
+		var ax := absf(nx)
+		if ax >= 0.18:
+			if nx < 0.0:
+				target_bus = "SFX_L2" if ax > 0.55 else "SFX_L1"
+			else:
+				target_bus = "SFX_R2" if ax > 0.55 else "SFX_R1"
+	_play_sfx_internal(event_id, target_bus, volume_offset_db, pitch_scale_mul)
+
+
+func _play_sfx_internal(event_id: String, bus_override: String, volume_offset_db: float, pitch_scale_mul: float) -> void:
 	if _muted or _capture_silent or DisplayServer.get_name() == "headless":
 		return
 	if not EVENT_SPECS.has(event_id):
@@ -272,8 +420,9 @@ func play_sfx(event_id: String, volume_offset_db: float = 0.0, pitch_scale_mul: 
 			idx = (idx + _rng.randi_range(1, count - 1)) % count
 	_last_variant[event_id] = idx
 
-	var bus_name: String = str(spec.get("bus", "SFX"))
-	var player := _acquire_player(bus_name)
+	var base_bus: String = str(spec.get("bus", "SFX"))
+	var target_bus: String = bus_override if not bus_override.is_empty() else base_bus
+	var player := _acquire_player(base_bus)
 	if player == null:
 		return
 
@@ -282,7 +431,7 @@ func play_sfx(event_id: String, volume_offset_db: float = 0.0, pitch_scale_mul: 
 	var pitch_var: float = float(spec.get("pitch_var", 0.05))
 
 	player.stream = streams[idx]
-	player.bus = _safe_bus(bus_name)
+	player.bus = _safe_bus(target_bus)
 	player.volume_db = base_vol + volume_offset_db + _rng.randf_range(-vol_var, vol_var)
 	player.pitch_scale = clampf(pitch_scale_mul * (1.0 + _rng.randf_range(-pitch_var, pitch_var)), 0.55, 1.85)
 	player.play()
@@ -328,13 +477,36 @@ func start_river_ambience(volume_db: float = -3.0) -> void:
 	else:
 		return
 
+	_ambience_base_db = volume_db
 	_ambience_player.volume_db = -30.0
 	_ambience_player.play()
-	var tw := create_tween()
-	tw.tween_property(_ambience_player, "volume_db", volume_db, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(_ambience_tween):
+		_ambience_tween.kill()
+	_ambience_tween = create_tween()
+	_ambience_tween.tween_property(_ambience_player, "volume_db", _ambience_base_db, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func pulse_river_ambience(boost_db: float = 4.5, dur_sec: float = 2.6) -> void:
+	## 水流推进时短暂抬升河水底噪再平滑回落；始终锚定 _ambience_base_db，连发绝不越推越高
+	if _muted or _capture_silent or DisplayServer.get_name() == "headless":
+		return
+	if not _ambience_player or not _ambience_player.playing:
+		return
+	var clamped_boost := clampf(boost_db, 0.0, 9.0)
+	var total_dur := maxf(dur_sec, 0.35)
+	var peak_db := _ambience_base_db + clamped_boost
+	if is_instance_valid(_ambience_tween):
+		_ambience_tween.kill()
+	_ambience_tween = create_tween()
+	_ambience_tween.tween_property(_ambience_player, "volume_db", peak_db, total_dur * 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_ambience_tween.tween_interval(total_dur * 0.14)
+	_ambience_tween.tween_property(_ambience_player, "volume_db", _ambience_base_db, total_dur * 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func stop_river_ambience() -> void:
+	if is_instance_valid(_ambience_tween):
+		_ambience_tween.kill()
+		_ambience_tween = null
 	if _ambience_player and _ambience_player.playing:
 		_ambience_player.stop()
 

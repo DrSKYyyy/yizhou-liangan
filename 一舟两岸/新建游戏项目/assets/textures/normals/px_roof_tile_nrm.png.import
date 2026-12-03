@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://8xud4gi8xoqu"
 path.s3tc="res://.godot/imported/px_roof_tile_nrm.png-b84c418752bf8f143391ac15412ee787.s3tc.ctex"
+path.etc2="res://.godot/imported/px_roof_tile_nrm.png-b84c418752bf8f143391ac15412ee787.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_roof_tile_nrm.png"
-dest_files=["res://.godot/imported/px_roof_tile_nrm.png-b84c418752bf8f143391ac15412ee787.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_roof_tile_nrm.png-b84c418752bf8f143391ac15412ee787.s3tc.ctex", "res://.godot/imported/px_roof_tile_nrm.png-b84c418752bf8f143391ac15412ee787.etc2.ctex"]
 
 [params]
 

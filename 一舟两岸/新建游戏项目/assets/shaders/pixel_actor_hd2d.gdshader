@@ -14,14 +14,25 @@ uniform vec4 flash_color : source_color = vec4(0.58, 0.94, 1.0, 1.0);
 uniform float flash_strength : hint_range(0.0, 1.0) = 0.0;
 
 void vertex() {
-	// Y 轴固定广告牌（与 Sprite3D billboard = FIXED_Y 一致）
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), MAIN_CAM_INV_VIEW_MATRIX[2].xyz)), 0.0),
+	// Y 轴固定广告牌（与 Sprite3D billboard = FIXED_Y 一致，同时保留节点 scale 以支持弹性挤压/拉伸，法线保持单位长度防受光闪烁）
+	float sx = length(MODEL_MATRIX[0].xyz);
+	float sy = length(MODEL_MATRIX[1].xyz);
+	float sz = length(MODEL_MATRIX[2].xyz);
+	vec3 cam_right = normalize(cross(vec3(0.0, 1.0, 0.0), MAIN_CAM_INV_VIEW_MATRIX[2].xyz));
+	vec3 cam_fwd = normalize(cross(MAIN_CAM_INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0)));
+	mat4 unit_mv = VIEW_MATRIX * mat4(
+		vec4(cam_right, 0.0),
 		vec4(0.0, 1.0, 0.0, 0.0),
-		vec4(normalize(cross(MAIN_CAM_INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
+		vec4(cam_fwd, 0.0),
 		MODEL_MATRIX[3]
 	);
-	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		vec4(cam_right * sx, 0.0),
+		vec4(0.0, sy, 0.0, 0.0),
+		vec4(cam_fwd * sz, 0.0),
+		MODEL_MATRIX[3]
+	);
+	MODELVIEW_NORMAL_MATRIX = mat3(unit_mv);
 }
 
 void fragment() {

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjxp3dhrw8kut"
 path.s3tc="res://.godot/imported/waterfront_pier_4m_px_stone_wall_b.png-0378ff7b47fc197082121355ff8b6489.s3tc.ctex"
+path.etc2="res://.godot/imported/waterfront_pier_4m_px_stone_wall_b.png-0378ff7b47fc197082121355ff8b6489.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/pier/waterfront_pier_4m_px_stone_wall_b.png"
-dest_files=["res://.godot/imported/waterfront_pier_4m_px_stone_wall_b.png-0378ff7b47fc197082121355ff8b6489.s3tc.ctex"]
+dest_files=["res://.godot/imported/waterfront_pier_4m_px_stone_wall_b.png-0378ff7b47fc197082121355ff8b6489.s3tc.ctex", "res://.godot/imported/waterfront_pier_4m_px_stone_wall_b.png-0378ff7b47fc197082121355ff8b6489.etc2.ctex"]
 
 [params]
 

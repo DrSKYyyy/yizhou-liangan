@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/zhenan_house_low_corner.glb" id="1_f2589"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4bb91"]
+size = Vector3(5.6832, 3.602, 4.7748)
+
+[node name="ZhenanHouseLowCorner" type="Node3D" unique_id=721782075]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=419303513 instance=ExtResource("1_f2589")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=1454228669]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionBox" type="CollisionShape3D" parent="CollisionBody" unique_id=1969516186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.801, 0)
+shape = SubResource("BoxShape3D_4bb91")

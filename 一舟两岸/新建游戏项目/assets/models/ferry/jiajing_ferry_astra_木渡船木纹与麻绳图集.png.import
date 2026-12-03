@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://g56hslsxlwjb"
 path.s3tc="res://.godot/imported/jiajing_ferry_astra_木渡船木纹与麻绳图集.png-6b2da693adae56c99106d782d29d2f08.s3tc.ctex"
+path.etc2="res://.godot/imported/jiajing_ferry_astra_木渡船木纹与麻绳图集.png-6b2da693adae56c99106d782d29d2f08.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/ferry/jiajing_ferry_astra_木渡船木纹与麻绳图集.png"
-dest_files=["res://.godot/imported/jiajing_ferry_astra_木渡船木纹与麻绳图集.png-6b2da693adae56c99106d782d29d2f08.s3tc.ctex"]
+dest_files=["res://.godot/imported/jiajing_ferry_astra_木渡船木纹与麻绳图集.png-6b2da693adae56c99106d782d29d2f08.s3tc.ctex", "res://.godot/imported/jiajing_ferry_astra_木渡船木纹与麻绳图集.png-6b2da693adae56c99106d782d29d2f08.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://y7fppke24tm5"
 path.s3tc="res://.godot/imported/yongchang_stone_bridge_px_stone_pave.png-00db5c56f6957a2538ae1f5ccb48aa5c.s3tc.ctex"
+path.etc2="res://.godot/imported/yongchang_stone_bridge_px_stone_pave.png-00db5c56f6957a2538ae1f5ccb48aa5c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/bridge/yongchang_stone_bridge_px_stone_pave.png"
-dest_files=["res://.godot/imported/yongchang_stone_bridge_px_stone_pave.png-00db5c56f6957a2538ae1f5ccb48aa5c.s3tc.ctex"]
+dest_files=["res://.godot/imported/yongchang_stone_bridge_px_stone_pave.png-00db5c56f6957a2538ae1f5ccb48aa5c.s3tc.ctex", "res://.godot/imported/yongchang_stone_bridge_px_stone_pave.png-00db5c56f6957a2538ae1f5ccb48aa5c.etc2.ctex"]
 
 [params]
 

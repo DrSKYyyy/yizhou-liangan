@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://ci07acn6kcqdi"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_k86dm"]
+
+[resource]
+script = ExtResource("1_k86dm")
+asset_id = "battle_env__south_flat_stone_bridge"
+display_name = "South Flat Stone Bridge"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/south_flat_stone_bridge.tscn"

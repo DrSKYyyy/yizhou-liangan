@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://lvdmn4cw7e1e"
 path.s3tc="res://.godot/imported/river_piling_cluster_px_gate_wood_light.png-467acf29768ab3e4b052fee92bbe0f19.s3tc.ctex"
+path.etc2="res://.godot/imported/river_piling_cluster_px_gate_wood_light.png-467acf29768ab3e4b052fee92bbe0f19.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/river_piling_cluster_px_gate_wood_light.png"
-dest_files=["res://.godot/imported/river_piling_cluster_px_gate_wood_light.png-467acf29768ab3e4b052fee92bbe0f19.s3tc.ctex"]
+dest_files=["res://.godot/imported/river_piling_cluster_px_gate_wood_light.png-467acf29768ab3e4b052fee92bbe0f19.s3tc.ctex", "res://.godot/imported/river_piling_cluster_px_gate_wood_light.png-467acf29768ab3e4b052fee92bbe0f19.etc2.ctex"]
 
 [params]
 

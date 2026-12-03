@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvcsllinqq0h7"
 path.s3tc="res://.godot/imported/river_piling_cluster_px_rope_hemp.png-4fc5f758fe2a25a38c6d6b19831a013e.s3tc.ctex"
+path.etc2="res://.godot/imported/river_piling_cluster_px_rope_hemp.png-4fc5f758fe2a25a38c6d6b19831a013e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/river_piling_cluster_px_rope_hemp.png"
-dest_files=["res://.godot/imported/river_piling_cluster_px_rope_hemp.png-4fc5f758fe2a25a38c6d6b19831a013e.s3tc.ctex"]
+dest_files=["res://.godot/imported/river_piling_cluster_px_rope_hemp.png-4fc5f758fe2a25a38c6d6b19831a013e.s3tc.ctex", "res://.godot/imported/river_piling_cluster_px_rope_hemp.png-4fc5f758fe2a25a38c6d6b19831a013e.etc2.ctex"]
 
 [params]
 

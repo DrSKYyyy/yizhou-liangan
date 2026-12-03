@@ -1,0 +1,18 @@
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+本仓库中的全部项目源代码（GDScript、Shader、构建与场景配置脚本）均依据 GNU Affero General Public License v3.0 (AGPL-3.0) 开源发布。
+完整许可证正文见：https://www.gnu.org/licenses/agpl-3.0.txt
+
+----------------------------------------------------------------------
+非代码原创资产授权（Creative Commons Attribution 4.0 International）
+----------------------------------------------------------------------
+本仓库中由团队原创且有权授权的全部非代码资产（包括 3D 场景建筑/船只模型、像素角色精灵图集、UI 界面纹理、原创程序化配乐与音效）均依据 CC BY 4.0 协议授权：
+https://creativecommons.org/licenses/by/4.0/
+
+您可在保留署名并标明修改的前提下，自由共享、复制、修改、再分发及用于商业或非商业用途。
+第三方开源素材（CC0 1.0 实录音效、UAL CC0 动作库、SIL OFL 1.1 字体）分别保留其原始许可证，详见 README.md 与 docs/10_Audio_CC0_Credits.md。

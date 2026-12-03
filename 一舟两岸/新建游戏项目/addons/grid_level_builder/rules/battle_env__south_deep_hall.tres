@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dl7mho34gaat3"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_g4wlt"]
+
+[resource]
+script = ExtResource("1_g4wlt")
+asset_id = "battle_env__south_deep_hall"
+display_name = "South Deep Hall"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/south_deep_hall.tscn"

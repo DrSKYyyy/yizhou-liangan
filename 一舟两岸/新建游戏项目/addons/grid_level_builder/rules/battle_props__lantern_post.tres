@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dppoygce8dovb"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_yivjl"]
+
+[resource]
+script = ExtResource("1_yivjl")
+asset_id = "battle_props__lantern_post"
+display_name = "Lantern Post"
+category = "battle_props"
+source_path = "res://scenes/placeables/battle_props/lantern_post.tscn"
