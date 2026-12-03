@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ban6gssnob605"
 path.s3tc="res://.godot/imported/px_stone_wall_b_nrm.png-1a62500a082315eac82063bf1ebe2cc1.s3tc.ctex"
+path.etc2="res://.godot/imported/px_stone_wall_b_nrm.png-1a62500a082315eac82063bf1ebe2cc1.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_stone_wall_b_nrm.png"
-dest_files=["res://.godot/imported/px_stone_wall_b_nrm.png-1a62500a082315eac82063bf1ebe2cc1.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_stone_wall_b_nrm.png-1a62500a082315eac82063bf1ebe2cc1.s3tc.ctex", "res://.godot/imported/px_stone_wall_b_nrm.png-1a62500a082315eac82063bf1ebe2cc1.etc2.ctex"]
 
 [params]
 

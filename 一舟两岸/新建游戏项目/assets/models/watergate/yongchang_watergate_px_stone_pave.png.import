@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb2pwu0ctunbj"
 path.s3tc="res://.godot/imported/yongchang_watergate_px_stone_pave.png-9b23a0e86262bbf1d1155682b4fa624b.s3tc.ctex"
+path.etc2="res://.godot/imported/yongchang_watergate_px_stone_pave.png-9b23a0e86262bbf1d1155682b4fa624b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/watergate/yongchang_watergate_px_stone_pave.png"
-dest_files=["res://.godot/imported/yongchang_watergate_px_stone_pave.png-9b23a0e86262bbf1d1155682b4fa624b.s3tc.ctex"]
+dest_files=["res://.godot/imported/yongchang_watergate_px_stone_pave.png-9b23a0e86262bbf1d1155682b4fa624b.s3tc.ctex", "res://.godot/imported/yongchang_watergate_px_stone_pave.png-9b23a0e86262bbf1d1155682b4fa624b.etc2.ctex"]
 
 [params]
 

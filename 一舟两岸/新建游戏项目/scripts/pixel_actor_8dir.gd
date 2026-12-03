@@ -11,6 +11,7 @@ enum Dir8 { S = 0, SE = 1, E = 2, NE = 3, N = 4, NW = 5, W = 6, SW = 7 }
 
 signal tanghe_damaged(damage: int, reason: String)
 signal tanghe_fell_in_water(fall_pos: Vector3)
+signal ladder_prompt_changed(visible: bool, text: String)
 
 const DIR8_NAMES := ["S(正南)", "SE(东南)", "E(正东)", "NE(东北)", "N(正北)", "NW(西北)", "W(正西)", "SW(西南)"]
 const ACTION_LABELS := {
@@ -29,6 +30,7 @@ const STAND_CAPSULE_Y := 0.72
 const DEAD_CAPSULE_HEIGHT := 0.62
 const DEAD_CAPSULE_Y := 0.31
 const CELL_SIZE := 2.50
+const HURT_FLASH_DURATION := 0.11
 
 @export_group("精灵图集（64×64 无损像素）")
 @export var idle_sheet: Texture2D
@@ -136,10 +138,8 @@ const CELL_SIZE := 2.50
 @export var sword_damage: int = 1
 @export var sword_knockback_cells: float = 0.30
 
-@export var kick_max_reach: float = 0.77
-@export var kick_foot_radius: float = 0.28
-@export_range(0.0, 0.25, 0.005) var kick_sweetspot_start_sec: float = 0.0833
-@export_range(0.15, 0.45, 0.01) var kick_sweetspot_end_sec: float = 0.30
+@export var kick_max_reach: float = 1.50
+@export var kick_foot_radius: float = 0.34
 @export var kick_weak_damage: int = 1
 @export var kick_perfect_damage: int = 2
 @export var kick_weak_knockback_cells: float = 0.60
@@ -161,6 +161,9 @@ const CELL_SIZE := 2.50
 @onready var _shadow_ray: RayCast3D = get_node_or_null("GroundShadowRay")
 
 var _unique_shader_mat: ShaderMaterial = null
+var _sprite_base_scale: Vector3 = Vector3.ONE
+var _sprite_squash: Vector3 = Vector3.ONE
+var _hurt_flash_timer: float = 0.0
 var _action: String = "idle"
 var _dir_index: int = 0
 var _facing_world: Vector3 = Vector3(0.0, 0.0, 1.0)
@@ -195,6 +198,26 @@ var _water_recover_timer: float = 0.0
 var _spawn_pos: Vector3 = Vector3.ZERO
 var _last_safe_pos: Vector3 = Vector3.ZERO
 
+## 第 2 类显式平台参考系随动：由对局管理器注入 RiverGridManager，
+## 彻底解耦“船体刚体运动 ΔT”与“角色自身输入/碰撞”，无输入时相对船只位置零误差锁定。
+var gameplay_grid_manager: Node = null
+var _riding_boat: Node3D = null
+var _riding_local_pos: Vector3 = Vector3.ZERO
+
+## 大船梯子攀爬状态（按 E 触发、0.6s 全程无敌、不可取消）
+var _climbing_ladder: bool = false
+var _climb_boat: Node3D = null
+var _climb_side: int = -1
+var _climb_start: Vector3 = Vector3.ZERO
+var _climb_end: Vector3 = Vector3.ZERO
+var _climb_elapsed: float = 0.0
+var _climb_duration: float = 0.6
+var _e_key_was_down: bool = false
+var _last_ladder_prompt: String = ""
+var _ladder_busy_flash_timer: float = 0.0
+## 测试用常驻无敌开关（由 HUD 按钮控制）
+var debug_god_mode: bool = false
+
 var _dust_timer: float = 0.0
 var _wind_timer: float = 0.0
 var _afterimage_timer: float = 0.0
@@ -207,17 +230,29 @@ var _debug_slash_flash: float = 0.0
 
 var scripted_move_dir: Vector2 = Vector2.ZERO
 var scripted_sprint: bool = false
+## 外部多端输入（手柄左摇杆 / 手机虚拟摇杆），与键盘无缝融合且不干扰自动化脚本
+var external_move_dir: Vector2 = Vector2.ZERO
+var external_sprint: bool = false
 
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() and not is_in_group("player_tanghe"):
 		add_to_group("player_tanghe")
+	# 船只 BoatEntity 优先级为 -20，角色默认 0，确保每帧先完成船只平移/旋转再执行角色随动与输入移动；
+	# 关闭 Jolt 对 Layer 2 (BoatDeck) 的自动平台速度注入，避免与显式参考系随动双重叠加或旋转离心甩飞。
+	process_physics_priority = 0
+	platform_floor_layers = 0xFFFFFFFF & (~2)
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
+	floor_snap_length = 0.22
 	_action = preview_action
 	_dir_index = int(preview_dir)
 	_facing_world = _dir8_to_world_vec(_dir_index)
 	_frame_index = preview_frame_col
 	_spawn_pos = global_position
 	_last_safe_pos = global_position
+	if _sprite:
+		_sprite_base_scale = _sprite.scale
+	_sprite_squash = Vector3.ONE
 	_sync_sprite_setup()
 	_apply_action_visual()
 	_apply_capsule_posture(_action == "death")
@@ -236,6 +271,54 @@ func _play_sfx(event_id: String, vol_db: float = 0.0, pitch_mul: float = 1.0) ->
 	var am := get_node_or_null("/root/AudioManager")
 	if am and am.has_method("play_sfx"):
 		am.call("play_sfx", event_id, vol_db, pitch_mul)
+
+
+func _play_sfx_at(event_id: String, world_pos: Vector3, vol_db: float = 0.0, pitch_mul: float = 1.0) -> void:
+	if Engine.is_editor_hint():
+		return
+	var am := get_node_or_null("/root/AudioManager")
+	if am == null:
+		return
+	if am.has_method("play_sfx_at"):
+		am.call("play_sfx_at", event_id, world_pos, vol_db, pitch_mul)
+	elif am.has_method("play_sfx"):
+		am.call("play_sfx", event_id, vol_db, pitch_mul)
+
+
+func _apply_sprite_squash(target_squash: Vector3) -> void:
+	_sprite_squash = target_squash
+	if _sprite:
+		_sprite.scale = _sprite_base_scale * _sprite_squash
+
+
+func _get_support_boat_for_rocking() -> Node3D:
+	if is_instance_valid(_riding_boat):
+		return _riding_boat
+	var slide_cnt := get_slide_collision_count()
+	for i in range(slide_cnt):
+		var col := get_slide_collision(i)
+		if col and col.get_normal().y >= 0.55:
+			var b := _find_boat_from_node(col.get_collider() as Node)
+			if b != null:
+				return b
+	if gameplay_grid_manager != null and is_instance_valid(gameplay_grid_manager) and gameplay_grid_manager.has_method("find_boat_supporting_world_pos"):
+		return gameplay_grid_manager.call("find_boat_supporting_world_pos", global_position, 0.12, null) as Node3D
+	return null
+
+
+func _apply_boat_rocking_impulse(boat: Node3D, vertical_impulse: float, torque_mul: float) -> void:
+	if is_instance_valid(boat) and boat.has_method("apply_rocking_impulse"):
+		boat.call("apply_rocking_impulse", global_position, vertical_impulse, torque_mul)
+
+
+func _notify_riding_boat_deck_load(force_standing: bool = false) -> void:
+	if _dead or _in_water:
+		return
+	if not force_standing and (_in_air or not is_on_floor()):
+		return
+	if is_instance_valid(_riding_boat) and _riding_boat.has_method("register_deck_step_load"):
+		var weight := 1.55 if _is_sprinting else 1.15
+		_riding_boat.call("register_deck_step_load", global_position, weight)
 
 
 func _detect_ground_surface() -> String:
@@ -427,6 +510,9 @@ func trigger_dodge() -> void:
 			sz -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 			sz += 1.0
+		if absf(sx) < 0.01 and absf(sz) < 0.01 and external_move_dir.length_squared() > 0.01:
+			sx = external_move_dir.x
+			sz = external_move_dir.y
 	var in_v := Vector2(sx, sz)
 	if in_v.length() > 0.05:
 		in_v = in_v.normalized()
@@ -455,9 +541,15 @@ func trigger_dodge() -> void:
 	_dodge_elapsed = 0.0
 	_dodge_ghost_timer = 0.0
 	_dodge_cooldown_timer = dodge_cooldown
+	_hurt_flash_timer = 0.0
 	_invincible_timer = maxf(_invincible_timer, dodge_invincible_duration)
 	play_action("sprint", true)
 	_set_invincible_visual(0.55)
+	_apply_sprite_squash(Vector3(1.10, 0.92, 1.0))
+	if is_on_floor():
+		var dodge_boat := _get_support_boat_for_rocking()
+		if dodge_boat != null:
+			_apply_boat_rocking_impulse(dodge_boat, -0.16, 0.85)
 
 	if enable_combat_vfx and not Engine.is_editor_hint():
 		CombatVFXFactory.spawn_dodge_burst(_vfx_parent(), global_position, _dodge_dir)
@@ -470,6 +562,15 @@ func _set_invincible_visual(strength: float) -> void:
 	if _unique_shader_mat:
 		_unique_shader_mat.set_shader_parameter("flash_color", Color(0.56, 0.94, 1.0, 1.0))
 		_unique_shader_mat.set_shader_parameter("flash_strength", clampf(strength, 0.0, 1.0))
+
+
+func _set_hurt_flash_visual(strength: float) -> void:
+	if _unique_shader_mat:
+		if strength > 0.001:
+			_unique_shader_mat.set_shader_parameter("flash_color", Color(1.0, 0.86, 0.82, 1.0))
+			_unique_shader_mat.set_shader_parameter("flash_strength", clampf(strength, 0.0, 1.0))
+		elif not is_invincible():
+			_unique_shader_mat.set_shader_parameter("flash_strength", 0.0)
 
 
 func trigger_kick() -> void:
@@ -517,13 +618,19 @@ func trigger_jump() -> void:
 		return
 	if not is_on_floor() and _coyote_timer <= 0.0:
 		return
+	var launch_boat := _get_support_boat_for_rocking()
 	_coyote_timer = 0.0
 	_in_air = true
+	_riding_boat = null
 	# 离地瞬间严格锁定本次跳跃是否处于疾跑态（仅真正处于地面疾跑中起跳才为 true；空中不可中途切换，直至落地）
 	_sprint_jumping = _is_sprinting
 	_jump_had_run_momentum = _sprint_jumping
 	velocity.y = sqrt(2.0 * gravity * maxf(jump_arc_height, 0.2))
 	play_action("jump", true)
+	_apply_sprite_squash(Vector3(0.90, 1.13, 1.0))
+	if launch_boat != null:
+		_apply_boat_rocking_impulse(launch_boat, -0.18, 0.95)
+		_play_sfx_at("wood_creak_step", global_position, -4.5, 1.05)
 	if enable_combat_vfx and not Engine.is_editor_hint():
 		CombatVFXFactory.spawn_foot_dust(_vfx_parent(), global_position, _facing_world, 1.05 if _sprint_jumping else 0.85, true)
 	_play_sfx("jump_" + _detect_ground_surface(), 0.8 if _sprint_jumping else 0.0)
@@ -536,15 +643,20 @@ func apply_enemy_damage(damage: int, knock_dir: Vector3 = Vector3.ZERO, reason: 
 	if is_invincible():
 		if enable_combat_vfx and not Engine.is_editor_hint():
 			CombatVFXFactory.spawn_starburst(_vfx_parent(), global_position + Vector3(0.0, 0.72, 0.0), 1.0, Color(0.85, 0.98, 1.0, 1.0), Color(0.28, 0.86, 1.0, 1.0), 0.16)
+			CombatVFXFactory.spawn_floating_text(_vfx_parent(), global_position + Vector3(0.0, 1.55, 0.0), "闪避！", Color(0.58, 0.96, 1.0, 1.0), 0.95)
 		_play_sfx("dodge_evade_chime")
 		return false
 	_attack_locked = false
 	_flying_kicking = false
 	_kick_hit_connected = false
 	_sprint_jumping = false
+	_is_sprinting = false
 	_dodging = false
 	_hurt_locked = true
 	_hurt_hold_timer = 0.0
+	_hurt_flash_timer = HURT_FLASH_DURATION
+	_set_hurt_flash_visual(0.78)
+	_apply_sprite_squash(Vector3(1.12, 0.88, 1.0))
 	var kdir := Vector3(knock_dir.x, 0.0, knock_dir.z)
 	if kdir.length_squared() < 0.001:
 		kdir = -_facing_world
@@ -569,15 +681,20 @@ func trigger_hurt() -> void:
 	if is_invincible():
 		if enable_combat_vfx and not Engine.is_editor_hint():
 			CombatVFXFactory.spawn_starburst(_vfx_parent(), global_position + Vector3(0.0, 0.72, 0.0), 1.0, Color(0.85, 0.98, 1.0, 1.0), Color(0.28, 0.86, 1.0, 1.0), 0.16)
+			CombatVFXFactory.spawn_floating_text(_vfx_parent(), global_position + Vector3(0.0, 1.55, 0.0), "闪避！", Color(0.58, 0.96, 1.0, 1.0), 0.95)
 		_play_sfx("dodge_evade_chime")
 		return
 	_attack_locked = false
 	_flying_kicking = false
 	_kick_hit_connected = false
 	_sprint_jumping = false
+	_is_sprinting = false
 	_dodging = false
 	_hurt_locked = true
 	_hurt_hold_timer = 0.0
+	_hurt_flash_timer = HURT_FLASH_DURATION
+	_set_hurt_flash_visual(0.78)
+	_apply_sprite_squash(Vector3(1.12, 0.88, 1.0))
 	velocity.x = -_facing_world.x * hurt_knockback_speed
 	velocity.z = -_facing_world.z * hurt_knockback_speed
 	play_action("hurt", true)
@@ -594,7 +711,9 @@ func trigger_death() -> void:
 	_sprint_jumping = false
 	_dodging = false
 	_invincible_timer = 0.0
+	_hurt_flash_timer = 0.0
 	_set_invincible_visual(0.0)
+	_apply_sprite_squash(Vector3.ONE)
 	_in_water = false
 	_dead = true
 	velocity.x = 0.0
@@ -619,7 +738,9 @@ func revive(reset_to_spawn: bool = false) -> void:
 	_dodging = false
 	_dodge_cooldown_timer = 0.0
 	_invincible_timer = 0.0
+	_hurt_flash_timer = 0.0
 	_set_invincible_visual(0.0)
+	_apply_sprite_squash(Vector3.ONE)
 	velocity = Vector3.ZERO
 	_apply_capsule_posture(false)
 	if reset_to_spawn:
@@ -639,13 +760,106 @@ func teleport_to(world_pos: Vector3) -> void:
 	_kick_hit_connected = false
 	_dodging = false
 	_invincible_timer = 0.0
+	_hurt_flash_timer = 0.0
 	_set_invincible_visual(0.0)
+	_apply_sprite_squash(Vector3.ONE)
+	_riding_boat = null
 	global_position = world_pos
 	_last_safe_pos = world_pos
 	reset_physics_interpolation()
+	_refresh_riding_boat_binding(true)
 	_update_contact_shadow()
 	if not _dead:
 		play_action("idle", true)
+
+
+func get_riding_boat() -> Node3D:
+	return _riding_boat if is_instance_valid(_riding_boat) else null
+
+
+func set_gameplay_grid_manager(grid_mgr: Node) -> void:
+	gameplay_grid_manager = grid_mgr
+	_refresh_riding_boat_binding(true)
+
+
+func _find_boat_from_node(node: Node) -> Node3D:
+	var cur := node
+	while cur != null:
+		if cur.is_in_group("gameplay_boats") and cur is Node3D:
+			return cur as Node3D
+		cur = cur.get_parent()
+	return null
+
+
+func _apply_riding_boat_follow() -> void:
+	## 帧首显式平台参考系积分：船体已于 priority=-20 完成本帧平移/绕枢轴旋转，
+	## 此处直接将接地角色映射至 boat.to_global(_riding_local_pos)，保证无输入时与船的相对位置 0 误差锁定。
+	if _dead or _in_water or _in_air or (_flying_kicking and _kick_is_aerial):
+		_riding_boat = null
+		return
+	if not is_instance_valid(_riding_boat):
+		_riding_boat = null
+		return
+	if _riding_boat.has_method("has_motion_this_frame") and bool(_riding_boat.call("has_motion_this_frame")):
+		var carried: Vector3 = _riding_boat.to_global(_riding_local_pos)
+		global_position = carried
+		if velocity.y <= 0.05:
+			velocity.y = minf(velocity.y, -0.08)
+
+
+func _refresh_riding_boat_binding(force_check: bool = false) -> void:
+	## 帧尾刷新脚下绑定的船只与最新局部坐标（支持两船相接时无缝自动切换绑定新船）
+	if _dead or _in_water or (_flying_kicking and _kick_is_aerial) or velocity.y > 0.1:
+		_riding_boat = null
+		return
+	if not force_check and not is_on_floor():
+		_riding_boat = null
+		return
+
+	var detected: Node3D = null
+	# 1. 优先从物理碰撞结果向上查找真实踩踏的 BoatEntity（兼容无缝跨船即时切换）
+	if not force_check:
+		var slide_cnt := get_slide_collision_count()
+		for i in range(slide_cnt):
+			var col := get_slide_collision(i)
+			if col and col.get_normal().y >= 0.55:
+				var b := _find_boat_from_node(col.get_collider() as Node)
+				if b != null:
+					detected = b
+					break
+	# 2. 兜底使用精确局部 OBB 支撑查询（如刚 teleport_to 或完全静止未触发滑动碰撞）
+	if detected == null and gameplay_grid_manager != null and is_instance_valid(gameplay_grid_manager) and gameplay_grid_manager.has_method("find_boat_supporting_world_pos"):
+		var pref := _riding_boat if is_instance_valid(_riding_boat) else null
+		detected = gameplay_grid_manager.call("find_boat_supporting_world_pos", global_position, 0.06, pref) as Node3D
+
+	if detected != null and is_instance_valid(detected):
+		_riding_boat = detected
+		_riding_local_pos = detected.to_local(global_position)
+	else:
+		_riding_boat = null
+
+
+func _apply_ground_ledge_guard(delta: float) -> void:
+	## 第 3 类地面边缘防掉落（Ledge Guard）：
+	## - 仅在接地且非空中态时生效，防止持续移动/地面闪避直接走下空水边缘；
+	## - 两船相接处自动无缝放行；空中态（跳跃/空中闪避/凌空飞踢）完全解放边界！
+	if gameplay_grid_manager == null or not is_instance_valid(gameplay_grid_manager):
+		return
+	if _in_air or _in_water or _dead or not is_on_floor() or velocity.y > 0.05:
+		return
+	if not gameplay_grid_manager.has_method("constrain_grounded_horizontal_velocity"):
+		return
+	var pref := _riding_boat if is_instance_valid(_riding_boat) else null
+	var guarded: Vector3 = gameplay_grid_manager.call(
+		"constrain_grounded_horizontal_velocity",
+		global_position,
+		Vector3(velocity.x, 0.0, velocity.z),
+		delta,
+		0.26,
+		pref
+	)
+	velocity.x = guarded.x
+	velocity.z = guarded.z
 
 
 func set_ground_height(new_y: float) -> void:
@@ -667,7 +881,35 @@ func is_dodging() -> bool:
 
 
 func is_invincible() -> bool:
-	return _invincible_timer > 0.0
+	return _invincible_timer > 0.0 or _climbing_ladder or debug_god_mode
+
+
+func set_debug_god_mode(enabled: bool) -> void:
+	debug_god_mode = enabled
+	if debug_god_mode:
+		_set_invincible_visual(0.45)
+	elif _invincible_timer <= 0.0 and not _climbing_ladder:
+		_set_invincible_visual(0.0)
+
+
+func is_climbing_ladder() -> bool:
+	return false
+
+
+func try_climb_nearest_big_ship_ladder() -> bool:
+	## 已取消大船梯子机制：玩家与敌兵统一通过跳跃上下大船
+	return false
+
+
+func _emit_ladder_prompt(txt: String) -> void:
+	if txt == _last_ladder_prompt:
+		return
+	_last_ladder_prompt = txt
+	ladder_prompt_changed.emit(txt != "", txt)
+
+
+func _update_ladder_proximity_prompt() -> void:
+	_emit_ladder_prompt("")
 
 
 func get_dodge_cooldown_remaining() -> float:
@@ -748,22 +990,60 @@ func _fire_sword_slash_and_hit() -> void:
 			if res.get("hit", false):
 				any_hit = true
 
+	# 普通攻击挥剑命中被捆俘虏 1 次即可砍断绳索解救！
+	for bn in get_tree().get_nodes_in_group("gameplay_boats"):
+		if not is_instance_valid(bn) or not bn.has_method("is_captive_bound"):
+			continue
+		if not bool(bn.call("is_captive_bound")):
+			continue
+		var cap_pos: Vector3 = bn.call("get_captive_world_pos")
+		var c_diff := cap_pos - global_position
+		if absf(c_diff.y) > 1.65:
+			continue
+		var c_flat := Vector3(c_diff.x, 0.0, c_diff.z)
+		var c_dist := c_flat.length()
+		var c_rad := 0.65
+		if c_dist > sword_attack_range + c_rad:
+			continue
+		var cap_hit := false
+		if c_dist <= sword_close_radius + c_rad:
+			cap_hit = true
+		else:
+			var c_dir := c_flat / maxf(c_dist, 0.01)
+			var c_ang := acos(clampf(c_dir.dot(_facing_world), -1.0, 1.0))
+			var c_pad := asin(clampf(c_rad / maxf(c_dist, 0.01), 0.0, 1.0))
+			cap_hit = (c_ang <= half_rad + c_pad)
+		if cap_hit and bool(bn.call("rescue_bound_captive")):
+			any_hit = true
+			if enable_combat_vfx:
+				CombatVFXFactory.spawn_starburst(_vfx_parent(), cap_pos + Vector3(0.0, 0.65, 0.0), 1.15, Color(0.45, 1.0, 0.72, 1.0), Color(1.0, 0.96, 0.45, 1.0), 0.24)
+			_play_sfx("dodge_evade_chime", 1.0, 1.12)
+
 	if any_hit:
+		_apply_sprite_squash(Vector3(1.08, 0.94, 1.0))
+		if is_on_floor():
+			var atk_boat := _get_support_boat_for_rocking()
+			if atk_boat != null:
+				_apply_boat_rocking_impulse(atk_boat, -0.16, 0.85)
 		_play_sfx("sword_hit")
 		var impact_ctrl := get_tree().get_first_node_in_group("impact_frame_controller")
 		if impact_ctrl and impact_ctrl.has_method("trigger_camera_shake"):
 			impact_ctrl.call("trigger_camera_shake", 0.09, 0.10)
 
 
-func _check_flying_kick_collision(kt: float) -> void:
-	## 飞踢三段甜蜜点碰撞检测：起手/收尾为普通弱飞踢，中段甜蜜点为完美飞踢暴击并触发力传导刹停与黑白闪！
+func _check_flying_kick_collision(_kt: float) -> void:
+	## 踢击碰撞检测：疾跑起跳释放的空中飞踢（_kick_allow_perfect == true）全程均为完美飞踢，
+	## 取消原甜蜜点时间窗；地面原地踢击或非疾跑普通起跳踢击仍为普通踢击。
 	if _kick_hit_connected:
 		return
 
-	# 飞踢前脚判定圆严格以飞踢动画最远靴底边界 kick_max_reach(0.77m) 为最前端：
-	# 圆心距角色中心 = max(kick_max_reach - kick_foot_radius, 0.0)，圆最前端 = kick_max_reach
-	var probe_offset := maxf(kick_max_reach - kick_foot_radius, 0.0)
-	var foot_probe := global_position + _facing_world * probe_offset
+	# 踢击前向胶囊段判定（从角色中心 0m 延伸至最远边界 kick_max_reach=1.50m，与普通挥剑距离一致且零近身盲区）
+	var seg_len := maxf(kick_max_reach - kick_foot_radius, 0.0)
+	var fwd_xz := Vector2(_facing_world.x, _facing_world.z)
+	if fwd_xz.length_squared() < 0.0001:
+		fwd_xz = Vector2(0.0, 1.0)
+	else:
+		fwd_xz = fwd_xz.normalized()
 	var best_target: Node3D = null
 	var best_dist := 999.0
 
@@ -773,13 +1053,16 @@ func _check_flying_kick_collision(kt: float) -> void:
 		if not target.call("is_alive_target"):
 			continue
 		var t_node := target as Node3D
-		var diff := t_node.global_position - foot_probe
+		var diff := t_node.global_position - global_position
 		if absf(diff.y) > 1.45:
 			continue
-		var flat_dist := Vector2(diff.x, diff.z).length()
+		var rel_xz := Vector2(diff.x, diff.z)
+		var proj := clampf(rel_xz.dot(fwd_xz), 0.0, seg_len)
+		var closest := fwd_xz * proj
+		var flat_dist := (rel_xz - closest).length()
 		var t_rad: float = float(target.call("get_hit_radius")) if target.has_method("get_hit_radius") else 0.36
-		if flat_dist <= (kick_foot_radius + t_rad) and flat_dist < best_dist:
-			best_dist = flat_dist
+		if flat_dist <= (kick_foot_radius + t_rad) and rel_xz.length() < best_dist:
+			best_dist = rel_xz.length()
 			best_target = t_node
 
 	if best_target == null:
@@ -794,17 +1077,21 @@ func _check_flying_kick_collision(kt: float) -> void:
 		velocity.z = -_facing_world.z * (kick_recoil_distance / 0.16)
 		velocity.y = minf(velocity.y, 0.0)
 
-	# 仅空中带跑跳/高处下落势能的凌空飞踢才检测完美飞踢时间窗（第 2 帧同步进入 ~ 0.30s 结束）；
-	# 地面原地踢击或原地无动能小跳踢击一律仅触发普通踢击效果！
-	var frame2_sec := 1.0 / maxf(flying_kick_fps, 1.0)
-	var start_sec := minf(kick_sweetspot_start_sec, frame2_sec)
-	var is_perfect := _kick_allow_perfect and (_frame_index >= 1 or _kick_elapsed >= start_sec) and (_kick_elapsed <= kick_sweetspot_end_sec)
+	# 疾跑起跳释放的凌空飞踢在整个飞踢动画期间全程生效完美飞踢效果（取消时间窗）；
+	# 地面原地踢击或非疾跑普通跳跃踢击仍仅触发普通踢击效果。
+	var is_perfect := _kick_allow_perfect
 	var dmg := kick_perfect_damage if is_perfect else kick_weak_damage
 	var knock_dist_m := (kick_perfect_knockback_cells if is_perfect else kick_weak_knockback_cells) * CELL_SIZE
 
 	var res: Dictionary = best_target.call("apply_combat_hit", dmg, _facing_world, knock_dist_m, true, is_perfect, false)
 	if not res.get("hit", false):
 		return
+
+	_apply_sprite_squash(Vector3(1.08, 0.94, 1.0))
+	if is_on_floor():
+		var kick_boat := _get_support_boat_for_rocking()
+		if kick_boat != null:
+			_apply_boat_rocking_impulse(kick_boat, -0.16, 0.85)
 
 	var killed: bool = bool(res.get("killed", false))
 	var is_kill_kick: bool = is_perfect and killed
@@ -931,6 +1218,9 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	if not player_controlled and not enable_physics_when_npc:
+		# 即使处于汤和临时控船态（player_controlled=false），也必须同步消费脚下船只随动！
+		_apply_riding_boat_follow()
+		_notify_riding_boat_deck_load(true)
 		_update_contact_shadow()
 		return
 
@@ -942,7 +1232,15 @@ func _physics_process(delta: float) -> void:
 		var inv_ratio := clampf(_invincible_timer / maxf(dodge_invincible_duration, 0.01), 0.0, 1.0)
 		_set_invincible_visual(0.55 * inv_ratio)
 		if _invincible_timer <= 0.0:
-			_set_invincible_visual(0.0)
+			_set_invincible_visual(0.45 if debug_god_mode else 0.0)
+	if _hurt_flash_timer > 0.0:
+		_hurt_flash_timer = maxf(_hurt_flash_timer - delta, 0.0)
+		if not is_invincible():
+			if _hurt_flash_timer > 0.0:
+				var hurt_ratio := clampf(_hurt_flash_timer / HURT_FLASH_DURATION, 0.0, 1.0)
+				_set_hurt_flash_visual(0.78 * hurt_ratio)
+			else:
+				_set_hurt_flash_visual(0.0)
 
 	# 1. 落水恢复流程（真实坠入河道溅水后自动回到最近安全岸边/甲板）
 	if _in_water:
@@ -973,6 +1271,9 @@ func _physics_process(delta: float) -> void:
 		_update_contact_shadow()
 		return
 
+	# 2.5 帧首显式平台参考系随动（先同步船只本帧平移/绕枢轴旋转，再执行角色自身输入与碰撞解算）
+	_apply_riding_boat_follow()
+
 	# 3. 落地状态、落地扬尘与郊狼时间维护
 	var grounded := is_on_floor()
 	if grounded:
@@ -983,9 +1284,14 @@ func _physics_process(delta: float) -> void:
 			_in_air = false
 			_sprint_jumping = false
 			_jump_had_run_momentum = false
+			_apply_sprite_squash(Vector3(1.13, 0.87, 1.0))
 			if enable_combat_vfx:
 				CombatVFXFactory.spawn_foot_dust(_vfx_parent(), global_position, _facing_world, 0.9, true)
 			_play_sfx("land_" + _detect_ground_surface())
+			var land_boat := _get_support_boat_for_rocking()
+			if land_boat != null:
+				_apply_boat_rocking_impulse(land_boat, -0.34, 1.25)
+				_play_sfx_at("wood_creak_step", global_position, -2.5, 0.94)
 			if _action == "jump":
 				play_action("idle", true)
 	else:
@@ -1006,10 +1312,11 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dodge_dir.x * cur_spd
 		velocity.z = _dodge_dir.z * cur_spd
 		if not is_on_floor():
-			# 空中打断飞踢/跳跃瞬步时大幅减轻下坠重力，确保能靠闪避救命回船
+			# 空中打断飞踢/跳跃瞬步时大幅减轻下坠重力，确保能靠闪避救命回船（空中态解放边缘限制）
 			velocity.y -= gravity * 0.25 * delta
 		elif velocity.y < 0.0:
 			velocity.y = 0.0
+		_apply_ground_ledge_guard(delta)
 		move_and_slide()
 
 		_dodge_ghost_timer += delta
@@ -1028,6 +1335,8 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				play_action("idle", true)
 		_check_water_fall()
+		_refresh_riding_boat_binding(false)
+		_notify_riding_boat_deck_load()
 		_update_contact_shadow()
 		return
 
@@ -1045,6 +1354,7 @@ func _physics_process(delta: float) -> void:
 				velocity.y -= gravity * delta
 			elif velocity.y < 0.0:
 				velocity.y = 0.0
+			_apply_ground_ledge_guard(delta)
 			move_and_slide()
 
 			# 第 2 帧出脚起检测普通踢击命中（不触发完美飞踢）
@@ -1062,6 +1372,8 @@ func _physics_process(delta: float) -> void:
 				else:
 					play_action("jump", true)
 			_check_water_fall()
+			_refresh_riding_boat_binding(false)
+			_notify_riding_boat_deck_load()
 			_update_contact_shadow()
 			return
 
@@ -1081,12 +1393,19 @@ func _physics_process(delta: float) -> void:
 				if is_on_floor():
 					_in_air = false
 					_jump_had_run_momentum = false
+					_apply_sprite_squash(Vector3(1.13, 0.87, 1.0))
+					var recoil_land_boat := _get_support_boat_for_rocking()
+					if recoil_land_boat != null:
+						_apply_boat_rocking_impulse(recoil_land_boat, -0.34, 1.25)
+						_play_sfx_at("wood_creak_step", global_position, -2.5, 0.94)
 					if enable_combat_vfx:
 						CombatVFXFactory.spawn_foot_dust(_vfx_parent(), global_position, _facing_world, 0.95, true)
 					play_action("idle", true)
 				else:
 					play_action("jump", true)
 			_check_water_fall()
+			_refresh_riding_boat_binding(false)
+			_notify_riding_boat_deck_load()
 			_update_contact_shadow()
 			return
 
@@ -1110,16 +1429,23 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				_in_air = false
 				_jump_had_run_momentum = false
+				_apply_sprite_squash(Vector3(1.13, 0.87, 1.0))
+				var kick_end_boat := _get_support_boat_for_rocking()
+				if kick_end_boat != null:
+					_apply_boat_rocking_impulse(kick_end_boat, -0.34, 1.25)
+					_play_sfx_at("wood_creak_step", global_position, -2.5, 0.94)
 				if enable_combat_vfx:
 					CombatVFXFactory.spawn_foot_dust(_vfx_parent(), global_position, _facing_world, 1.0, true)
 				play_action("idle", true)
 			else:
 				play_action("jump", true)
 		_check_water_fall()
+		_refresh_riding_boat_binding(false)
+		_notify_riding_boat_deck_load()
 		_update_contact_shadow()
 		return
 
-	# 5. 受击硬直击退（带真实碰撞，不会穿墙，边缘可被打落）
+	# 5. 受击硬直击退（地面态受 Ledge Guard 限制不直接被普通攻击滑下水）
 	if _hurt_locked:
 		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
@@ -1127,8 +1453,11 @@ func _physics_process(delta: float) -> void:
 			velocity.y -= gravity * delta
 		elif velocity.y < 0.0:
 			velocity.y = 0.0
+		_apply_ground_ledge_guard(delta)
 		move_and_slide()
 		_check_water_fall()
+		_refresh_riding_boat_binding(false)
+		_notify_riding_boat_deck_load()
 		_update_contact_shadow()
 		return
 
@@ -1147,10 +1476,13 @@ func _physics_process(delta: float) -> void:
 			sz -= 1.0
 		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 			sz += 1.0
+		if absf(sx) < 0.01 and absf(sz) < 0.01 and external_move_dir.length_squared() > 0.01:
+			sx = external_move_dir.x
+			sz = external_move_dir.y
 
 	var input_vec := Vector2(sx, sz)
 	var moving := input_vec.length() > 0.05
-	var shift_held := scripted_sprint or (player_controlled and Input.is_key_pressed(KEY_SHIFT))
+	var shift_held := scripted_sprint or (player_controlled and (Input.is_key_pressed(KEY_SHIFT) or external_sprint))
 	# 疾跑态规则：
 	# - 接地时按 shift + 移动实时切换地面疾跑态；
 	# - 空中严格锁定为离地瞬间的 _sprint_jumping（松键不解除、普通起跳在空中按 Shift 也不中途进入疾跑，落地才重新评估）！
@@ -1188,7 +1520,7 @@ func _physics_process(delta: float) -> void:
 	if _in_air and _sprint_jumping:
 		_emit_movement_vfx(delta, moving)
 
-	# 7. 重力与物理移动（自动处理斜坡台阶、墙体阻挡、船甲板承托与高台掉落）
+	# 7. 重力与物理移动（地面态启用 Ledge Guard 贴边防掉落，空中态完全解放边界可跨水跳跃）
 	if not grounded:
 		velocity.y -= gravity * delta
 		if _action != "jump" and velocity.y < -2.2 and not _attack_locked:
@@ -1196,8 +1528,11 @@ func _physics_process(delta: float) -> void:
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
 
+	_apply_ground_ledge_guard(delta)
 	move_and_slide()
 	_check_water_fall()
+	_refresh_riding_boat_binding(false)
+	_notify_riding_boat_deck_load()
 	_update_contact_shadow()
 
 
@@ -1206,6 +1541,7 @@ func _check_water_fall() -> void:
 		return
 	if global_position.y < water_surface_y - 0.16 and not is_on_floor():
 		_in_water = true
+		_riding_boat = null
 		_water_recover_timer = 0.55
 		_attack_locked = false
 		_flying_kicking = false
@@ -1215,7 +1551,9 @@ func _check_water_fall() -> void:
 		_in_air = false
 		_dodging = false
 		_invincible_timer = 0.0
+		_hurt_flash_timer = 0.0
 		_set_invincible_visual(0.0)
+		_apply_sprite_squash(Vector3.ONE)
 		_hurt_locked = false
 		if enable_combat_vfx:
 			CombatVFXFactory.spawn_water_splash(_vfx_parent(), Vector3(global_position.x, water_surface_y, global_position.z), 0.95)
@@ -1256,6 +1594,13 @@ func _process(delta: float) -> void:
 
 	if player_controlled or camera_relative_facing:
 		_refresh_dir_from_camera()
+
+	if _sprite:
+		var squash_t := 1.0 - exp(-15.0 * delta)
+		_sprite_squash = _sprite_squash.lerp(Vector3.ONE, squash_t)
+		if _sprite_squash.distance_squared_to(Vector3.ONE) < 0.000004:
+			_sprite_squash = Vector3.ONE
+		_sprite.scale = _sprite_base_scale * _sprite_squash
 
 	_redraw_hitbox_debug(delta)
 
@@ -1390,12 +1735,22 @@ func _redraw_hitbox_debug(delta: float) -> void:
 		_debug_imm.surface_set_color(close_col)
 		_debug_imm.surface_add_vertex(Vector3(sin(a1) * sword_close_radius, y_h, cos(a1) * sword_close_radius))
 
-	# 2. 踢击前脚命中判定圆（最前端精确对齐靴底最远边界 kick_max_reach=0.77m；仅空中凌空飞踢甜蜜点期亮金红！）
-	var frame2_sec := 1.0 / maxf(flying_kick_fps, 1.0)
-	var in_sweetspot := _flying_kicking and _kick_allow_perfect and not _kick_hit_connected and (_frame_index >= 1 or _kick_elapsed >= minf(kick_sweetspot_start_sec, frame2_sec)) and (_kick_elapsed <= kick_sweetspot_end_sec)
-	var kick_col := Color(1.0, 0.22, 0.14, 1.0) if in_sweetspot else Color(1.0, 0.58, 0.16, 0.85)
+	# 2. 踢击前向胶囊段命中判定区（0m 延伸至 kick_max_reach=1.50m，与普攻距离一致；空中疾跑飞踢全程亮金红）
+	var in_perfect_kick := _flying_kicking and _kick_allow_perfect and not _kick_hit_connected
+	var kick_col := Color(1.0, 0.22, 0.14, 1.0) if in_perfect_kick else Color(1.0, 0.58, 0.16, 0.85)
 	var probe_offset := maxf(kick_max_reach - kick_foot_radius, 0.0)
 	var kick_center := fwd * probe_offset
+	var side_vec := Vector3(fwd.z, 0.0, -fwd.x) * kick_foot_radius
+	# 胶囊左右两侧连线
+	_debug_imm.surface_set_color(kick_col)
+	_debug_imm.surface_add_vertex(Vector3(side_vec.x, y_h + 0.02, side_vec.z))
+	_debug_imm.surface_set_color(kick_col)
+	_debug_imm.surface_add_vertex(Vector3(kick_center.x + side_vec.x, y_h + 0.02, kick_center.z + side_vec.z))
+	_debug_imm.surface_set_color(kick_col)
+	_debug_imm.surface_add_vertex(Vector3(-side_vec.x, y_h + 0.02, -side_vec.z))
+	_debug_imm.surface_set_color(kick_col)
+	_debug_imm.surface_add_vertex(Vector3(kick_center.x - side_vec.x, y_h + 0.02, kick_center.z - side_vec.z))
+	# 前端圆弧
 	var k_segs := 24
 	for i in range(k_segs):
 		var a0 := float(i) / float(k_segs) * TAU

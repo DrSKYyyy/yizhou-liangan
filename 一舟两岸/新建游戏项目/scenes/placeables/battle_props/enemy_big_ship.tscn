@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/enemy_big_ship.glb" id="1_ship"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/big_ship_oar_intact.glb" id="2_oar_intact"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/big_ship_oar_broken.glb" id="3_oar_broken"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_deck"]
+points = PackedVector3Array(-0.35, 0.16, -4.6, 0.35, 0.16, -4.6, 1.2, 0.16, -3.8, 1.76, 0.16, -2.4, 1.9, 0.16, -1.4, 1.9, 0.16, 2.4, 1.62, 0.16, 4.4, -1.62, 0.16, 4.4, -1.9, 0.16, 2.4, -1.9, 0.16, -1.4, -1.76, 0.16, -2.4, -1.2, 0.16, -3.8, -0.35, 0.88, -4.6, 0.35, 0.88, -4.6, 1.2, 0.88, -3.8, 1.76, 0.88, -2.4, 1.9, 0.88, -1.4, 1.9, 0.88, 2.4, 1.62, 0.88, 4.4, -1.62, 0.88, 4.4, -1.9, 0.88, 2.4, -1.9, 0.88, -1.4, -1.76, 0.88, -2.4, -1.2, 0.88, -3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oar_hit"]
+size = Vector3(2.2, 0.8, 0.7)
+
+[node name="EnemyBigShip" type="AnimatableBody3D"]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="VisualModel" parent="." instance=ExtResource("1_ship")]
+
+[node name="DeckWalkable" type="CollisionShape3D" parent="."]
+shape = SubResource("ConvexPolygonShape3D_deck")
+
+[node name="Oars" type="Node3D" parent="."]
+
+[node name="Oar_L1" type="Node3D" parent="Oars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.42, -1.65)
+
+[node name="IntactMesh" parent="Oars/Oar_L1" instance=ExtResource("2_oar_intact")]
+
+[node name="BrokenMesh" parent="Oars/Oar_L1" instance=ExtResource("3_oar_broken")]
+visible = false
+
+[node name="HitArea" type="Area3D" parent="Oars/Oar_L1"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Oars/Oar_L1/HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -0.25, 0)
+shape = SubResource("BoxShape3D_oar_hit")
+
+[node name="Oar_L2" type="Node3D" parent="Oars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.42, 1.65)
+
+[node name="IntactMesh" parent="Oars/Oar_L2" instance=ExtResource("2_oar_intact")]
+
+[node name="BrokenMesh" parent="Oars/Oar_L2" instance=ExtResource("3_oar_broken")]
+visible = false
+
+[node name="HitArea" type="Area3D" parent="Oars/Oar_L2"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Oars/Oar_L2/HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, -0.25, 0)
+shape = SubResource("BoxShape3D_oar_hit")
+
+[node name="Oar_R1" type="Node3D" parent="Oars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.42, -1.65)
+
+[node name="IntactMesh" parent="Oars/Oar_R1" instance=ExtResource("2_oar_intact")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="BrokenMesh" parent="Oars/Oar_R1" instance=ExtResource("3_oar_broken")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+visible = false
+
+[node name="HitArea" type="Area3D" parent="Oars/Oar_R1"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Oars/Oar_R1/HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -0.25, 0)
+shape = SubResource("BoxShape3D_oar_hit")
+
+[node name="Oar_R2" type="Node3D" parent="Oars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.42, 1.65)
+
+[node name="IntactMesh" parent="Oars/Oar_R2" instance=ExtResource("2_oar_intact")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="BrokenMesh" parent="Oars/Oar_R2" instance=ExtResource("3_oar_broken")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+visible = false
+
+[node name="HitArea" type="Area3D" parent="Oars/Oar_R2"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Oars/Oar_R2/HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -0.25, 0)
+shape = SubResource("BoxShape3D_oar_hit")
+
+[node name="HelmMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 3.2)
+
+[node name="HatchOuterLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.48, 0.85)
+
+[node name="HatchOuterRight" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.48, 0.85)
+
+[node name="HatchInner" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0.85)
+
+[node name="EliteSpawnMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, -1.8)
+
+[node name="SamuraiSpawn1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.88, -0.4)
+
+[node name="SamuraiSpawn2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.88, -0.4)
+
+[node name="CaptivePos1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.88, -2.5)
+
+[node name="CaptivePos2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.88, -2.5)
+
+[node name="CaptivePos3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.88, 1.55)
+
+[node name="CaptivePos4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.88, 1.55)
+
+[node name="CaptivePos5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 2.25)
+
+[node name="RamBowMarker" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -4.85)
+
+[node name="SinkPivot" type="Marker3D" parent="."]

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dadaw6d3ewm6d"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_4gbrj"]
+
+[resource]
+script = ExtResource("1_4gbrj")
+asset_id = "battle_env__north_watergate_6cell"
+display_name = "North Watergate 6 Cell"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/north_watergate_6cell.tscn"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://g1buiuui1h20"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_3tvd6"]
+
+[resource]
+script = ExtResource("1_3tvd6")
+asset_id = "battle_env__north_wall_thick_seg"
+display_name = "North Wall Thick Seg"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/north_wall_thick_seg.tscn"

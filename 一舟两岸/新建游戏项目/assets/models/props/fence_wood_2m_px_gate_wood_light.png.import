@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://tubfing8lc4w"
 path.s3tc="res://.godot/imported/fence_wood_2m_px_gate_wood_light.png-874dcc5b4f758909e304d99c5385e4f5.s3tc.ctex"
+path.etc2="res://.godot/imported/fence_wood_2m_px_gate_wood_light.png-874dcc5b4f758909e304d99c5385e4f5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/fence_wood_2m_px_gate_wood_light.png"
-dest_files=["res://.godot/imported/fence_wood_2m_px_gate_wood_light.png-874dcc5b4f758909e304d99c5385e4f5.s3tc.ctex"]
+dest_files=["res://.godot/imported/fence_wood_2m_px_gate_wood_light.png-874dcc5b4f758909e304d99c5385e4f5.s3tc.ctex", "res://.godot/imported/fence_wood_2m_px_gate_wood_light.png-874dcc5b4f758909e304d99c5385e4f5.etc2.ctex"]
 
 [params]
 

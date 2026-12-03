@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci8n83a0l82w4"
 path.s3tc="res://.godot/imported/px_mortar_core_nrm.png-eb8768b5d46eac0c65696f1d2549de0e.s3tc.ctex"
+path.etc2="res://.godot/imported/px_mortar_core_nrm.png-eb8768b5d46eac0c65696f1d2549de0e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_mortar_core_nrm.png"
-dest_files=["res://.godot/imported/px_mortar_core_nrm.png-eb8768b5d46eac0c65696f1d2549de0e.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_mortar_core_nrm.png-eb8768b5d46eac0c65696f1d2549de0e.s3tc.ctex", "res://.godot/imported/px_mortar_core_nrm.png-eb8768b5d46eac0c65696f1d2549de0e.etc2.ctex"]
 
 [params]
 

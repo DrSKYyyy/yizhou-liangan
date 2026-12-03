@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://bu3y4kt5l0ihc"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_de07a"]
+
+[resource]
+script = ExtResource("1_de07a")
+asset_id = "battle_props__heal_potion_pickup"
+display_name = "Heal Potion Pickup"
+category = "battle_props"
+source_path = "res://scenes/placeables/battle_props/heal_potion_pickup.tscn"

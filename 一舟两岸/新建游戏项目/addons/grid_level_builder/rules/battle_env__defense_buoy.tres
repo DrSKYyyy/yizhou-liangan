@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://byyumtgiomrn7"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_a1c2b"]
+
+[resource]
+script = ExtResource("1_a1c2b")
+asset_id = "battle_env__defense_buoy"
+display_name = "Defense Buoy"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/defense_buoy.tscn"

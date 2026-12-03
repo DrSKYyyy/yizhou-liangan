@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/north_wall_thick_seg.glb" id="1_58902"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d9604"]
+size = Vector3(7.2, 8.82, 12.4764)
+
+[node name="NorthWallThickSeg" type="Node3D" unique_id=809134005]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=668925181 instance=ExtResource("1_58902")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=33436203]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionBox" type="CollisionShape3D" parent="CollisionBody" unique_id=138273384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.61, 0.0297)
+shape = SubResource("BoxShape3D_d9604")

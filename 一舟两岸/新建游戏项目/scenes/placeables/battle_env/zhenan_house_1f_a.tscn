@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/zhenan_house_1f_a.glb" id="1_cafb2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1b950"]
+size = Vector3(4.6272, 4.82, 4.9993)
+
+[node name="ZhenanHouse1fA" type="Node3D" unique_id=101380199]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=1276082843 instance=ExtResource("1_cafb2")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=785118205]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionBox" type="CollisionShape3D" parent="CollisionBody" unique_id=1303461223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.41, 0)
+shape = SubResource("BoxShape3D_1b950")

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7mrrfv7qdjey"
 path.s3tc="res://.godot/imported/safe_pavilion_px_stone_fort_trim.png-0a715e0c9c3627096ee5c463c73219b2.s3tc.ctex"
+path.etc2="res://.godot/imported/safe_pavilion_px_stone_fort_trim.png-0a715e0c9c3627096ee5c463c73219b2.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/buildings/safe_pavilion_px_stone_fort_trim.png"
-dest_files=["res://.godot/imported/safe_pavilion_px_stone_fort_trim.png-0a715e0c9c3627096ee5c463c73219b2.s3tc.ctex"]
+dest_files=["res://.godot/imported/safe_pavilion_px_stone_fort_trim.png-0a715e0c9c3627096ee5c463c73219b2.s3tc.ctex", "res://.godot/imported/safe_pavilion_px_stone_fort_trim.png-0a715e0c9c3627096ee5c463c73219b2.etc2.ctex"]
 
 [params]
 

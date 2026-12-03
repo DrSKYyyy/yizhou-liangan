@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/north_gate_bridge_plaque.glb" id="1_d097a"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_36104"]
+size = Vector3(15.9552, 2.45, 12.3686)
+
+[node name="NorthGateBridgePlaque" type="Node3D" unique_id=1707724898]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=1862959854 instance=ExtResource("1_d097a")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=127276613]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionBox" type="CollisionShape3D" parent="CollisionBody" unique_id=2059915637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0.072)
+shape = SubResource("BoxShape3D_36104")

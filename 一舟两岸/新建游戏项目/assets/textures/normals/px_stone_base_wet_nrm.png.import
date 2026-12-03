@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://7fvn6mmelmin"
 path.s3tc="res://.godot/imported/px_stone_base_wet_nrm.png-efe6c279f1e56565163bc3a50afc2f78.s3tc.ctex"
+path.etc2="res://.godot/imported/px_stone_base_wet_nrm.png-efe6c279f1e56565163bc3a50afc2f78.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_stone_base_wet_nrm.png"
-dest_files=["res://.godot/imported/px_stone_base_wet_nrm.png-efe6c279f1e56565163bc3a50afc2f78.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_stone_base_wet_nrm.png-efe6c279f1e56565163bc3a50afc2f78.s3tc.ctex", "res://.godot/imported/px_stone_base_wet_nrm.png-efe6c279f1e56565163bc3a50afc2f78.etc2.ctex"]
 
 [params]
 

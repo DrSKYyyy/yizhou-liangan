@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckmi2en2hwoqv"
 path.s3tc="res://.godot/imported/fort_bastion_4m_px_stone_base_wet.png-2e7ce15189113b43d0dbcdcd9f12a73b.s3tc.ctex"
+path.etc2="res://.godot/imported/fort_bastion_4m_px_stone_base_wet.png-2e7ce15189113b43d0dbcdcd9f12a73b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/fortress_wall/fort_bastion_4m_px_stone_base_wet.png"
-dest_files=["res://.godot/imported/fort_bastion_4m_px_stone_base_wet.png-2e7ce15189113b43d0dbcdcd9f12a73b.s3tc.ctex"]
+dest_files=["res://.godot/imported/fort_bastion_4m_px_stone_base_wet.png-2e7ce15189113b43d0dbcdcd9f12a73b.s3tc.ctex", "res://.godot/imported/fort_bastion_4m_px_stone_base_wet.png-2e7ce15189113b43d0dbcdcd9f12a73b.etc2.ctex"]
 
 [params]
 

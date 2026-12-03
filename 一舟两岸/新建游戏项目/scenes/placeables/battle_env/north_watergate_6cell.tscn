@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/watergate_leaf_collider.gd" id="1_wgscr"]
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/north_watergate_6cell.glb" id="2_wgglb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_end"]
+size = Vector3(0.65, 8.05, 12.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_mid"]
+size = Vector3(0.92, 4.65, 12.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(15.0, 3.4, 12.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
+size = Vector3(14.3, 4.25, 0.42)
+
+[node name="NorthWatergate6Cell" type="Node3D" unique_id=1539169715]
+script = ExtResource("1_wgscr")
+initial_leaf_y = 2.85
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=2133937929 instance=ExtResource("2_wgglb")]
+
+[node name="WaterGateStaticBody" type="StaticBody3D" parent="." unique_id=1789306789]
+collision_mask = 0
+
+[node name="PierWest" type="CollisionShape3D" parent="WaterGateStaticBody" unique_id=257569412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3.225, 0)
+shape = SubResource("BoxShape3D_pier_end")
+
+[node name="PierMidW" type="CollisionShape3D" parent="WaterGateStaticBody" unique_id=706365990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.525, 0)
+shape = SubResource("BoxShape3D_pier_mid")
+
+[node name="PierMidE" type="CollisionShape3D" parent="WaterGateStaticBody" unique_id=1042367528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.525, 0)
+shape = SubResource("BoxShape3D_pier_mid")
+
+[node name="PierEast" type="CollisionShape3D" parent="WaterGateStaticBody" unique_id=1466109231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.225, 0)
+shape = SubResource("BoxShape3D_pier_end")
+
+[node name="ArchLintel" type="CollisionShape3D" parent="WaterGateStaticBody" unique_id=1046173733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.55, 0)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="WaterGateLeafBody" type="AnimatableBody3D" parent="." unique_id=1812511213]
+collision_mask = 0
+
+[node name="GateLeafBox" type="CollisionShape3D" parent="WaterGateLeafBody" unique_id=1927419367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 4.2)
+shape = SubResource("BoxShape3D_leaf")

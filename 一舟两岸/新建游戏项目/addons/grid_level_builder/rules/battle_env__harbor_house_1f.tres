@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://dfvu82gxnivdj"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_ijbbn"]
+
+[resource]
+script = ExtResource("1_ijbbn")
+asset_id = "battle_env__harbor_house_1f"
+display_name = "Harbor House 1f"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/harbor_house_1f.tscn"

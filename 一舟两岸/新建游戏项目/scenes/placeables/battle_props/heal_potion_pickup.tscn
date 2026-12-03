@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_props/heal_potion_pickup.glb" id="1_model"]
+
+[node name="HealPotionPickup" type="Node3D"]
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

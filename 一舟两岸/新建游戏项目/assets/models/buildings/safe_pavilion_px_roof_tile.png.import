@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b65v1d6th86b0"
 path.s3tc="res://.godot/imported/safe_pavilion_px_roof_tile.png-8a256c501d1d149579c0a7427e4ed916.s3tc.ctex"
+path.etc2="res://.godot/imported/safe_pavilion_px_roof_tile.png-8a256c501d1d149579c0a7427e4ed916.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/buildings/safe_pavilion_px_roof_tile.png"
-dest_files=["res://.godot/imported/safe_pavilion_px_roof_tile.png-8a256c501d1d149579c0a7427e4ed916.s3tc.ctex"]
+dest_files=["res://.godot/imported/safe_pavilion_px_roof_tile.png-8a256c501d1d149579c0a7427e4ed916.s3tc.ctex", "res://.godot/imported/safe_pavilion_px_roof_tile.png-8a256c501d1d149579c0a7427e4ed916.etc2.ctex"]
 
 [params]
 

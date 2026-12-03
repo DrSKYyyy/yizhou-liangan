@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdha2n7h7bq5v"
 path.s3tc="res://.godot/imported/placeholder_tanghe.png-8ed9f4e41dbc72c41d21f20eef2bf3fe.s3tc.ctex"
+path.etc2="res://.godot/imported/placeholder_tanghe.png-8ed9f4e41dbc72c41d21f20eef2bf3fe.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/placeholder_tanghe.png"
-dest_files=["res://.godot/imported/placeholder_tanghe.png-8ed9f4e41dbc72c41d21f20eef2bf3fe.s3tc.ctex"]
+dest_files=["res://.godot/imported/placeholder_tanghe.png-8ed9f4e41dbc72c41d21f20eef2bf3fe.s3tc.ctex", "res://.godot/imported/placeholder_tanghe.png-8ed9f4e41dbc72c41d21f20eef2bf3fe.etc2.ctex"]
 
 [params]
 

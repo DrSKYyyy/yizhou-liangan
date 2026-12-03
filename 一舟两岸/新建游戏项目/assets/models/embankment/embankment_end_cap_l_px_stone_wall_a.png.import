@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8ism3jfuhags"
 path.s3tc="res://.godot/imported/embankment_end_cap_l_px_stone_wall_a.png-0415bcb4c435901b3966133bbfb8a13f.s3tc.ctex"
+path.etc2="res://.godot/imported/embankment_end_cap_l_px_stone_wall_a.png-0415bcb4c435901b3966133bbfb8a13f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/embankment/embankment_end_cap_l_px_stone_wall_a.png"
-dest_files=["res://.godot/imported/embankment_end_cap_l_px_stone_wall_a.png-0415bcb4c435901b3966133bbfb8a13f.s3tc.ctex"]
+dest_files=["res://.godot/imported/embankment_end_cap_l_px_stone_wall_a.png-0415bcb4c435901b3966133bbfb8a13f.s3tc.ctex", "res://.godot/imported/embankment_end_cap_l_px_stone_wall_a.png-0415bcb4c435901b3966133bbfb8a13f.etc2.ctex"]
 
 [params]
 

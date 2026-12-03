@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="一舟两岸"
-run/main_scene="res://scenes/yongchang_hd2d_showcase.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/app_icon.png"
+
+[audio]
+
+general/default_playback_type.web=1
 
 [autoload]
 
@@ -25,10 +29,19 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=0
 
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/grid_level_builder/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://assets/fonts/LXGWWenKaiLite-Subset.ttf"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
 
 [layer_names]
 
@@ -42,11 +55,21 @@ enabled=PackedStringArray("res://addons/grid_level_builder/plugin.cfg")
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+common/max_physics_steps_per_frame=4
 
 [rendering]
 
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.web=0
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/size.web=1024
+lights_and_shadows/positional_shadow/atlas_size.mobile=1024
+lights_and_shadows/positional_shadow/atlas_size.web=512
 textures/default_filters/anisotropic_filtering_level=4
 camera/depth_of_field/depth_of_field_bokeh_quality=2
 camera/depth_of_field/depth_of_field_use_jitter=true

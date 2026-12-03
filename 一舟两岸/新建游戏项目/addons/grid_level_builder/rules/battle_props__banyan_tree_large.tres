@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://8hy6vb1lf7s3"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_x6cec"]
+
+[resource]
+script = ExtResource("1_x6cec")
+asset_id = "battle_props__banyan_tree_large"
+display_name = "Banyan Tree Large"
+category = "battle_props"
+source_path = "res://scenes/placeables/battle_props/banyan_tree_large.tscn"

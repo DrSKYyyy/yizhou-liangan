@@ -16,7 +16,7 @@ uniform vec4 sky_tint : source_color = vec4(0.62, 0.74, 0.80, 1.0);
 uniform float depth_fade_distance : hint_range(0.2, 5.0) = 1.65;
 uniform float absorption_rate : hint_range(0.3, 4.0) = 1.42;
 uniform float refraction_strength : hint_range(0.0, 0.04) = 0.012;
-uniform float foam_distance : hint_range(0.05, 0.8) = 0.34;
+uniform float foam_distance : hint_range(0.05, 1.2) = 0.62;
 uniform float flow_speed : hint_range(0.0, 1.0) = 0.24;
 uniform float wave_amp : hint_range(0.0, 0.06) = 0.010;
 uniform float normal_strength : hint_range(0.0, 1.0) = 0.46;
@@ -85,8 +85,9 @@ float linearize_scene_dist(vec2 uv, mat4 inv_proj) {
 
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float sway = sin(v_world_pos.z * 0.85 - TIME * 1.15) * 0.6
-		+ cos(v_world_pos.x * 1.10 + TIME * 0.85) * 0.4;
+	float flow_t = TIME * (0.45 + flow_speed * 2.8);
+	float sway = sin(v_world_pos.z * 0.85 - flow_t) * 0.6
+		+ cos(v_world_pos.x * 1.10 + TIME * (0.35 + flow_speed * 1.9)) * 0.4;
 	VERTEX.y += sway * wave_amp;
 }
 
@@ -127,23 +128,30 @@ void fragment() {
 	float water_t = clamp(optical_depth / depth_fade_distance, 0.0, 1.0);
 	vec3 body_col = mix(shallow_color.rgb, deep_color.rgb, pow(water_t, 0.80));
 
-	// 柔和多层流动水纹明暗（远看亦有细腻流水纹理，绝不平坦发闷）
+	// 柔和多层流动水纹明暗 + 两尺度顺流（+Z）水流线（远看亦有灵动顺流纹理，保持温润江南水墨调性）
 	float ripple_hi = smoothstep(0.46, 0.72, h_c);
-	float current_line = smoothstep(0.68, 0.86, grad_noise(vec2(xz.x * 1.85, xz.y * 0.65 - TIME * flow_speed * 2.1)));
+	float flow_band = smoothstep(0.54, 0.78, grad_noise(vec2(xz.x * 1.35 + sin(xz.y * 0.22 - TIME * flow_speed * 1.2) * 0.20, xz.y * 0.42 - TIME * flow_speed * 2.4)));
+	float flow_thread = smoothstep(0.62, 0.80, grad_noise(vec2(xz.x * 3.85 + 7.4, xz.y * 0.95 - TIME * flow_speed * 3.6)));
+	float current_line = clamp(flow_band * 0.52 + flow_thread * 0.72, 0.0, 1.0);
+	float current_weight = mix(0.28, 0.36, clamp((flow_speed - 0.24) / 0.34, 0.0, 1.0));
+	vec3 streak_col = mix(shallow_color.rgb * 1.18, sky_tint.rgb * 0.72 + shallow_color.rgb * 0.55, flow_thread * 0.55) + vec3(0.015, 0.038, 0.036);
 	body_col = mix(body_col * 0.90, body_col * 1.24 + vec3(0.012, 0.028, 0.028), ripple_hi * 0.58);
-	body_col = mix(body_col, shallow_color.rgb * 1.15 + vec3(0.02, 0.04, 0.04), current_line * 0.16);
+	body_col = mix(body_col, streak_col, current_line * current_weight);
 
 	// 浅滩柔焦散光网
 	float shallow_mask = (1.0 - smoothstep(0.08, 1.45, optical_depth)) * smoothstep(0.01, 0.12, optical_depth);
 	float caust = caustics_pattern(xz, TIME) * shallow_mask * caustics_strength;
 	vec3 transmitted_underwater = (underwater_col + sparkle_color.rgb * caust * 0.42) * mix(vec3(1.0), shallow_color.rgb * 1.85 + vec3(0.16), 1.0 - transmittance);
 
-	// 4. 分层动态岸线与船舷接触泡沫 + 轻涌涟漪环（打破生硬直边）
-	float edge_noise = grad_noise(vec2(xz.x * 2.4 + TIME * 0.15, xz.y * 2.4 - TIME * 0.35));
-	float contact_core = 1.0 - smoothstep(0.01, foam_distance * (0.28 + edge_noise * 0.24), depth_diff);
-	float contact_soft = 1.0 - smoothstep(0.04, foam_distance * 1.15, depth_diff);
-	float ripple_ring = smoothstep(0.66, 0.92, sin(depth_diff * 22.0 - TIME * 2.0 + edge_noise * 4.2) * 0.5 + 0.5) * contact_soft;
-	float foam_mask = clamp(contact_core * 0.68 * smoothstep(0.28, 0.68, edge_noise + 0.25) + ripple_ring * 0.28, 0.0, 0.72);
+	// 4. 分层像素风岸线/水闸柱脚/船舷接触白沫 + 水际湿润压暗带 + 轻涌涟漪环
+	float edge_flow = TIME * (0.20 + flow_speed * 1.75);
+	vec2 q_xz = floor(xz * 8.0) / 8.0; // 轻度世界空间像素量化，贴合 HD-2D 像素质感
+	float edge_noise = grad_noise(vec2(q_xz.x * 2.2 + TIME * (0.06 + flow_speed * 0.42), q_xz.y * 2.2 - edge_flow));
+	float wet_rim = 1.0 - smoothstep(0.0, foam_distance * 1.35, depth_diff);
+	float contact_core = 1.0 - smoothstep(0.02, foam_distance * (0.36 + edge_noise * 0.30), depth_diff);
+	float contact_soft = 1.0 - smoothstep(0.06, foam_distance * 1.45, depth_diff);
+	float ripple_ring = smoothstep(0.62, 0.90, sin(depth_diff * 18.0 - TIME * (1.45 + flow_speed * 2.6) + edge_noise * 4.5) * 0.5 + 0.5) * contact_soft;
+	float foam_mask = clamp(contact_core * 0.82 * smoothstep(0.22, 0.66, edge_noise + 0.28) + ripple_ring * 0.36, 0.0, 0.84);
 
 	// 5. 物理菲涅耳天光映色（计入碎波扰动，让水波侧面泛出柔和天光）
 	vec3 perturbed_view_n = normalize(mix(NORMAL, normalize(NORMAL + vec3(slope.x, 0.0, slope.y) * 0.35), 0.5));
@@ -151,16 +159,20 @@ void fragment() {
 	float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 3.8);
 	float sky_reflect_w = clamp(fresnel * 0.68, 0.0, 0.54);
 
+	// 水际交界微压暗湿润阴影咬合（消除水面与石基/船壳的硬切感），再叠加青白接触泡沫
 	vec3 surface_col = mix(body_col, sky_tint.rgb, sky_reflect_w * 0.62);
+	surface_col *= mix(1.0, 0.78, wet_rim * (1.0 - foam_mask));
 	surface_col = mix(surface_col, foam_color.rgb, foam_mask);
 
-	float underwater_vis = transmittance * (1.0 - foam_mask * 0.85) * (1.0 - sky_reflect_w * 0.62);
+	float underwater_vis = transmittance * (1.0 - foam_mask * 0.88) * (1.0 - sky_reflect_w * 0.62);
 
-	// 6. 稀疏温润的顺流碎金波光
-	float g1 = grad_noise(vec2(xz.x * 3.6, xz.y * 4.8 - TIME * 0.65));
-	float g2 = grad_noise(vec2(xz.x * 5.2 + TIME * 0.26, xz.y * 6.0 - TIME * 0.48) + vec2(15.2, 9.8));
-	float glint = smoothstep(0.66, 0.84, g1 * g2 * 1.48) * smoothstep(0.52, 0.76, h_c);
-	vec3 glint_emit = sparkle_color.rgb * glint * sparkle_strength * 0.85;
+	// 6. 聚拢温润的顺流（+Z）碎金鳞波高光（收紧阈值去零散白点，形成自然流动光带）
+	float glint_t1 = TIME * (0.28 + flow_speed * 2.15);
+	float glint_t2 = TIME * (0.20 + flow_speed * 1.65);
+	float g1 = grad_noise(vec2(xz.x * 3.8, xz.y * 1.85 - glint_t1));
+	float g2 = grad_noise(vec2(xz.x * 5.6 + TIME * (0.08 + flow_speed * 0.65), xz.y * 2.55 - glint_t2) + vec2(15.2, 9.8));
+	float glint = smoothstep(0.67, 0.86, g1 * g2 * 1.56) * smoothstep(0.52, 0.78, h_c);
+	vec3 glint_emit = sparkle_color.rgb * glint * sparkle_strength * 0.95;
 
 	ALBEDO = surface_col * (1.0 - underwater_vis * 0.78);
 	EMISSION = transmitted_underwater * underwater_vis + sky_tint.rgb * sky_reflect_w * 0.08 + glint_emit;

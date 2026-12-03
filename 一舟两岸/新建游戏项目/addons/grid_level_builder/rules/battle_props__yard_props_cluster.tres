@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://c0efx1qy5ub3t"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_jq6gu"]
+
+[resource]
+script = ExtResource("1_jq6gu")
+asset_id = "battle_props__yard_props_cluster"
+display_name = "Yard Props Cluster"
+category = "battle_props"
+source_path = "res://scenes/placeables/battle_props/yard_props_cluster.tscn"

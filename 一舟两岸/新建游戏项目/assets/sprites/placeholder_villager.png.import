@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr07bd4jtr04"
 path.s3tc="res://.godot/imported/placeholder_villager.png-3421c92d9dd78d0ac05ea2785ebefa16.s3tc.ctex"
+path.etc2="res://.godot/imported/placeholder_villager.png-3421c92d9dd78d0ac05ea2785ebefa16.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/placeholder_villager.png"
-dest_files=["res://.godot/imported/placeholder_villager.png-3421c92d9dd78d0ac05ea2785ebefa16.s3tc.ctex"]
+dest_files=["res://.godot/imported/placeholder_villager.png-3421c92d9dd78d0ac05ea2785ebefa16.s3tc.ctex", "res://.godot/imported/placeholder_villager.png-3421c92d9dd78d0ac05ea2785ebefa16.etc2.ctex"]
 
 [params]
 

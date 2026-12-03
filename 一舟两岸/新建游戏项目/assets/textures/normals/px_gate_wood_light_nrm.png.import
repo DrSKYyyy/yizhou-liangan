@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1f12bk1q6766"
 path.s3tc="res://.godot/imported/px_gate_wood_light_nrm.png-fb58956c8253e8efbb95e1e55eb9776e.s3tc.ctex"
+path.etc2="res://.godot/imported/px_gate_wood_light_nrm.png-fb58956c8253e8efbb95e1e55eb9776e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/normals/px_gate_wood_light_nrm.png"
-dest_files=["res://.godot/imported/px_gate_wood_light_nrm.png-fb58956c8253e8efbb95e1e55eb9776e.s3tc.ctex"]
+dest_files=["res://.godot/imported/px_gate_wood_light_nrm.png-fb58956c8253e8efbb95e1e55eb9776e.s3tc.ctex", "res://.godot/imported/px_gate_wood_light_nrm.png-fb58956c8253e8efbb95e1e55eb9776e.etc2.ctex"]
 
 [params]
 

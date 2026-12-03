@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/battle_env/harbor_house_1f.glb" id="1_6fe30"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ed7b7"]
+size = Vector3(5.9712, 5.052, 5.2169)
+
+[node name="HarborHouse1f" type="Node3D" unique_id=179284684]
+
+[node name="VisualModel" type="Node3D" parent="." unique_id=2100138712 instance=ExtResource("1_6fe30")]
+
+[node name="CollisionBody" type="StaticBody3D" parent="." unique_id=296159811]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionBox" type="CollisionShape3D" parent="CollisionBody" unique_id=210708677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.526, 0.013)
+shape = SubResource("BoxShape3D_ed7b7")

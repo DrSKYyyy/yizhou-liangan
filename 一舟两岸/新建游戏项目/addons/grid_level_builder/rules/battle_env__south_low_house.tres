@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlaceableRule" format=3 uid="uid://bi00l01hrhqsm"]
+
+[ext_resource type="Script" uid="uid://dkb6q6fyv64pr" path="res://addons/grid_level_builder/resources/placeable_rule.gd" id="1_ai5lc"]
+
+[resource]
+script = ExtResource("1_ai5lc")
+asset_id = "battle_env__south_low_house"
+display_name = "South Low House"
+category = "battle_env"
+source_path = "res://scenes/placeables/battle_env/south_low_house.tscn"

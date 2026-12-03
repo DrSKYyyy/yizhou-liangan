@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ferry/jiajing_ferry_broken_bow.glb" id="1_bow"]
+[ext_resource type="PackedScene" path="res://assets/models/ferry/jiajing_ferry_broken_stern.glb" id="2_stern"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_half_deck"]
+size = Vector3(2.5, 0.72, 2.5)
+
+[node name="JiajingFerryBroken" type="Node3D"]
+
+[node name="BowHalf" type="AnimatableBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="VisualModel" parent="BowHalf" instance=ExtResource("1_bow")]
+
+[node name="DeckWalkable" type="CollisionShape3D" parent="BowHalf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -1.25)
+shape = SubResource("BoxShape3D_half_deck")
+
+[node name="SternHalf" type="AnimatableBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="VisualModel" parent="SternHalf" instance=ExtResource("2_stern")]
+
+[node name="DeckWalkable" type="CollisionShape3D" parent="SternHalf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 1.25)
+shape = SubResource("BoxShape3D_half_deck")

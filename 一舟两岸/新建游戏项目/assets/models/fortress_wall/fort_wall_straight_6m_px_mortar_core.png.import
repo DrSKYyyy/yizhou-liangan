@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://de65pmt11l4ig"
 path.s3tc="res://.godot/imported/fort_wall_straight_6m_px_mortar_core.png-6d0859eea30229c3677547f141838479.s3tc.ctex"
+path.etc2="res://.godot/imported/fort_wall_straight_6m_px_mortar_core.png-6d0859eea30229c3677547f141838479.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/fortress_wall/fort_wall_straight_6m_px_mortar_core.png"
-dest_files=["res://.godot/imported/fort_wall_straight_6m_px_mortar_core.png-6d0859eea30229c3677547f141838479.s3tc.ctex"]
+dest_files=["res://.godot/imported/fort_wall_straight_6m_px_mortar_core.png-6d0859eea30229c3677547f141838479.s3tc.ctex", "res://.godot/imported/fort_wall_straight_6m_px_mortar_core.png-6d0859eea30229c3677547f141838479.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbkkfyo82ofpp"
 path.s3tc="res://.godot/imported/barricade_chevaux_px_gate_wood_light.png-e03e1af83e5d639a7aab61198640589f.s3tc.ctex"
+path.etc2="res://.godot/imported/barricade_chevaux_px_gate_wood_light.png-e03e1af83e5d639a7aab61198640589f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/barricade_chevaux_px_gate_wood_light.png"
-dest_files=["res://.godot/imported/barricade_chevaux_px_gate_wood_light.png-e03e1af83e5d639a7aab61198640589f.s3tc.ctex"]
+dest_files=["res://.godot/imported/barricade_chevaux_px_gate_wood_light.png-e03e1af83e5d639a7aab61198640589f.s3tc.ctex", "res://.godot/imported/barricade_chevaux_px_gate_wood_light.png-e03e1af83e5d639a7aab61198640589f.etc2.ctex"]
 
 [params]
 

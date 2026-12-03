@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0wwlfc6gejcx"
 path.s3tc="res://.godot/imported/paving_tile_4x4m_px_mortar_core.png-c8e7533baf9be94c8a4b327a1a312944.s3tc.ctex"
+path.etc2="res://.godot/imported/paving_tile_4x4m_px_mortar_core.png-c8e7533baf9be94c8a4b327a1a312944.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/paving/paving_tile_4x4m_px_mortar_core.png"
-dest_files=["res://.godot/imported/paving_tile_4x4m_px_mortar_core.png-c8e7533baf9be94c8a4b327a1a312944.s3tc.ctex"]
+dest_files=["res://.godot/imported/paving_tile_4x4m_px_mortar_core.png-c8e7533baf9be94c8a4b327a1a312944.s3tc.ctex", "res://.godot/imported/paving_tile_4x4m_px_mortar_core.png-c8e7533baf9be94c8a4b327a1a312944.etc2.ctex"]
 
 [params]
 

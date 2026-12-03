@@ -551,13 +551,13 @@ far = 750.0""")
                      "metadata/gated_by = \"NorthWatergate\"",
                  ])
 
-    # 4 个内凹 2×3 港湾小本营锚点（完全不占主河道 col 0..15）
+    # 4 个内凹 1×3 港湾小本营锚点（横向缩窄 1 格，让初始 1×2 横向小船船头露出 1 格在主河道）
     add_node(lines, "HarborBases", "GameplayInterface", "Node3D")
     harbors = [
-        ("Harbor_NW", -2, -1, 2, 4, -26.5, -11.25, "west"),
-        ("Harbor_SW", -2, -1, 10, 12, -26.5, 8.75, "west"),
-        ("Harbor_NE", 16, 17, 2, 4, 26.5, -11.25, "east"),
-        ("Harbor_SE", 16, 17, 10, 12, 26.5, 8.75, "east"),
+        ("Harbor_NW", -1, -1, 2, 4, -24.0, -11.25, "west"),
+        ("Harbor_SW", -1, -1, 10, 12, -24.0, 8.75, "west"),
+        ("Harbor_NE", 16, 16, 2, 4, 24.0, -11.25, "east"),
+        ("Harbor_SE", 16, 16, 10, 12, 24.0, 8.75, "east"),
     ]
     for hname, c0, c1, r0, r1, dx, dz, side in harbors:
         cx = ORIGIN_X + ((c0 + c1) * 0.5 + 0.5) * CELL
@@ -581,8 +581,8 @@ far = 750.0""")
 
     add_node(lines, "HomeBaseAnchors", "GameplayInterface", "Node3D")
     add_node(lines, "TangHe_Spawn", "GameplayInterface/HomeBaseAnchors", "Marker3D",
-             xform_rot_y(0, -22.5, DECK_Y + 0.08, -11.25), [
-                 "metadata/role = \"tanghe_spawn_nw_ferry\"",
+             xform_rot_y(0, -20.0, DECK_Y + 0.08, 8.75), [
+                 "metadata/role = \"tanghe_spawn_sw_ferry\"",
              ])
     add_node(lines, "DownstreamDefenseLine", "GameplayInterface/HomeBaseAnchors", "Marker3D",
              xform_rot_y(0, 0.0, 0.0, HALF_L), [
@@ -681,7 +681,7 @@ far = 750.0""")
 
         face_east = (side == -1)
         inner_x = side * HALF_W             # ±20.0
-        harbor_back_x = side * (HALF_W + 5.0)  # ±25.0
+        harbor_back_x = side * (HALF_W + 2.5)  # ±22.5（港湾横向深度 1 格 = 2.5m）
         house_rot = 90.0 if side == -1 else -90.0
 
         # 主河道沿河驳岸（在港湾口 row 2..4 [-15..-7.5] 和 row 10..12 [+5..+12.5] 断开）
@@ -689,7 +689,7 @@ far = 750.0""")
         add_embankment_line_z(lines, "MainBank_Mid", emb_p, inner_x, -7.5, 5.0, face_east)
         add_embankment_line_z(lines, "MainBank_S", emb_p, inner_x, 12.5, 20.0, face_east)
 
-        # 两个内凹 2×3 港湾内壁 + 后壁河埠石阶
+        # 两个内凹 1×3 港湾内壁 + 后壁河埠石阶
         for htag, z0, z1 in (("NW" if side == -1 else "NE", -15.0, -7.5), ("SW" if side == -1 else "SE", 5.0, 12.5)):
             x0, x1 = (harbor_back_x, inner_x) if side == -1 else (inner_x, harbor_back_x)
             add_embankment_line_x(lines, f"Harbor{htag}_NWall", emb_p, x0, x1, z0, face_south=True)
@@ -699,21 +699,21 @@ far = 750.0""")
             pier_rot = -90.0 if side == -1 else 90.0
             add_inst(lines, f"HarborPier_{htag}", emb_p, "mdl_pier_4m", xform_rot_y(pier_rot, pier_x, 0.0, (z0 + z1) * 0.5))
 
-        # 实心青石岸台与碰撞体（避开两个港湾水面）
+        # 实心青石岸台与碰撞体（避开两个 1×3 港湾水面）
         bank_h = BANK_Y + 1.6
         bank_cy = (BANK_Y - 1.6) * 0.5
-        # 外侧通长主台地 (±25..±45)
-        add_box(lines, "Foundation_Outer", bp, 20.0, bank_h, 48.0, "Mat_Flagstone", side * 35.0, bank_cy, 0.0)
+        # 外侧通长主台地 (±22.5..±45.0)
+        add_box(lines, "Foundation_Outer", bp, 22.5, bank_h, 48.0, "Mat_Flagstone", side * 33.75, bank_cy, 0.0)
         add_node(lines, "OuterBankCol", bp, "StaticBody3D", extra=["collision_mask = 0"])
         add_node(lines, "Col", f"{bp}/OuterBankCol", "CollisionShape3D",
-                 xform_scale(20.0, bank_h, 48.0, side * 35.0, bank_cy, 0.0), ['shape = SubResource("BoxShape3D_unit")'])
-        # 三段凸出岸台 (±20..±25)
+                 xform_scale(22.5, bank_h, 48.0, side * 33.75, bank_cy, 0.0), ['shape = SubResource("BoxShape3D_unit")'])
+        # 三段凸出岸台 (±20.0..±22.5)
         for stag, z0, z1 in (("N", -20.0, -15.0), ("Mid", -7.5, 5.0), ("S", 12.5, 20.0)):
             zc, zl = (z0 + z1) * 0.5, z1 - z0
-            add_box(lines, f"Foundation_Spur_{stag}", bp, 5.0, bank_h, zl, "Mat_Flagstone", side * 22.5, bank_cy, zc)
+            add_box(lines, f"Foundation_Spur_{stag}", bp, 2.5, bank_h, zl, "Mat_Flagstone", side * 21.25, bank_cy, zc)
             add_node(lines, f"SpurCol_{stag}", bp, "StaticBody3D", extra=["collision_mask = 0"])
             add_node(lines, "Col", f"{bp}/SpurCol_{stag}", "CollisionShape3D",
-                     xform_scale(5.0, bank_h, zl, side * 22.5, bank_cy, zc), ['shape = SubResource("BoxShape3D_unit")'])
+                     xform_scale(2.5, bank_h, zl, side * 21.25, bank_cy, zc), ['shape = SubResource("BoxShape3D_unit")'])
 
         # ── 连续浙南马头墙民居群（按网页定稿高度防遮挡排布） ──
         # (a) 北段临水民居 (Z: -20..-15)
@@ -804,14 +804,14 @@ far = 750.0""")
     add_zhenan_house(lines, "SouthDeepHall_Center", sd_p, 0.0, SOUTH_BANK_Y, HALF_L + 13.5,
                      w=13.0, d=4.2, h=3.2, rot_y=180.0, stories=2, matou=True, open_door=True, warm_wall=True)
 
-    # 7. ScaleReferenceUnits（4 港湾静态参考船 + 汤和主角 + 演武靶，保留热文件红线）
+    # 7. ScaleReferenceUnits（4 港湾静态参考船：半截露在主河道内 + 汤和主角 + 演武靶，保留热文件红线）
     su_p = "Stage/ScaleReferenceUnits"
     add_node(lines, "ScaleReferenceUnits", "Stage", "Node3D")
-    add_inst(lines, "RefFerry_HarborNW", su_p, "mdl_ferry", xform_rot_y(-90, -22.5, WATER_Y, -11.25))
-    add_inst(lines, "RefFerry_HarborSW", su_p, "mdl_ferry", xform_rot_y(-90, -22.5, WATER_Y, 8.75))
-    add_inst(lines, "RefFerry_HarborNE", su_p, "mdl_ferry", xform_rot_y(90, 22.5, WATER_Y, -11.25))
-    add_inst(lines, "RefFerry_HarborSE", su_p, "mdl_ferry", xform_rot_y(90, 22.5, WATER_Y, 8.75))
-    add_inst(lines, "TangHe_Actor", su_p, "actor_tanghe", xform_rot_y(0, -22.5, DECK_Y + 0.06, -11.25))
+    add_inst(lines, "RefFerry_HarborNW", su_p, "mdl_ferry", xform_rot_y(-90, -20.0, WATER_Y, -11.25))
+    add_inst(lines, "RefFerry_HarborSW", su_p, "mdl_ferry", xform_rot_y(-90, -20.0, WATER_Y, 8.75))
+    add_inst(lines, "RefFerry_HarborNE", su_p, "mdl_ferry", xform_rot_y(90, 20.0, WATER_Y, -11.25))
+    add_inst(lines, "RefFerry_HarborSE", su_p, "mdl_ferry", xform_rot_y(90, 20.0, WATER_Y, 8.75))
+    add_inst(lines, "TangHe_Actor", su_p, "actor_tanghe", xform_rot_y(0, -20.0, DECK_Y + 0.06, 8.75))
     add_inst(lines, "TrainingDummy", su_p, "actor_dummy", xform_rot_y(0, -21.2, BANK_Y, -17.5))
 
     # 8. AtmosphereFX（GodRays + FloatingMotes + 港湾与防线暖灯）
@@ -843,10 +843,10 @@ draw_pass_1 = SubResource("QuadMesh_mote")""")
 
     lt_p = "AtmosphereFX/Lanterns"
     add_node(lines, "Lanterns", "AtmosphereFX", "Node3D")
-    add_lantern(lines, "Lantern_HarborNW", lt_p, -25.4, BANK_Y, -11.25, rot_y=0.0)
-    add_lantern(lines, "Lantern_HarborSW", lt_p, -25.4, BANK_Y, 8.75, rot_y=0.0, shadow=True)
-    add_lantern(lines, "Lantern_HarborNE", lt_p, 25.4, BANK_Y, -11.25, rot_y=180.0)
-    add_lantern(lines, "Lantern_HarborSE", lt_p, 25.4, BANK_Y, 8.75, rot_y=180.0)
+    add_lantern(lines, "Lantern_HarborNW", lt_p, -22.9, BANK_Y, -11.25, rot_y=0.0)
+    add_lantern(lines, "Lantern_HarborSW", lt_p, -22.9, BANK_Y, 8.75, rot_y=0.0, shadow=True)
+    add_lantern(lines, "Lantern_HarborNE", lt_p, 22.9, BANK_Y, -11.25, rot_y=180.0)
+    add_lantern(lines, "Lantern_HarborSE", lt_p, 22.9, BANK_Y, 8.75, rot_y=180.0)
     add_lantern(lines, "Lantern_GateW", lt_p, -7.8, BANK_Y + 3.2, -19.8, rot_y=0.0)
     add_lantern(lines, "Lantern_GateE", lt_p, 7.8, BANK_Y + 3.2, -19.8, rot_y=180.0)
     add_lantern(lines, "Lantern_SouthBridgeW", lt_p, -7.5, SOUTH_BANK_Y, HALF_L + 1.2, rot_y=0.0)

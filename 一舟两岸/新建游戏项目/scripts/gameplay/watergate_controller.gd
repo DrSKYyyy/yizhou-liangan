@@ -37,6 +37,7 @@ func setup(p_battle_map: Node3D, p_grid: RiverGridManager, p_balance: GameplayBa
 	balance = p_balance if p_balance != null else GameplayBalance.new()
 	max_hp = balance.watergate_max_hp
 	hp = max_hp
+	# 2026-12-01 新规则：北水闸保留建筑结构，但删除控闸/夹伤/拆门功能，闸门永远常开
 	is_open = true
 	is_destroyed = false
 	_toggle_cd = 0.0
@@ -51,16 +52,13 @@ func setup(p_battle_map: Node3D, p_grid: RiverGridManager, p_balance: GameplayBa
 		if not grid_manager.watergate_cols.is_empty():
 			mid_col = grid_manager.watergate_cols[grid_manager.watergate_cols.size() / 2]
 		var center := grid_manager.grid_to_world(Vector2i(mid_col, grid_manager.watergate_row), grid_manager.water_y)
-		# 若为偶数宽 4 格，取水闸中心
 		if grid_manager.watergate_cols.size() >= 2:
 			var first_w := grid_manager.grid_to_world(Vector2i(grid_manager.watergate_cols[0], grid_manager.watergate_row), grid_manager.water_y)
 			var last_w := grid_manager.grid_to_world(Vector2i(grid_manager.watergate_cols[grid_manager.watergate_cols.size() - 1], grid_manager.watergate_row), grid_manager.water_y)
 			center = (first_w + last_w) * 0.5
 		global_position = center
 
-	_build_3d_ui()
 	_apply_gate_state_to_world()
-	_refresh_ui()
 	gate_hp_changed.emit(hp, max_hp)
 	gate_state_changed.emit(is_open, is_destroyed)
 
@@ -131,53 +129,25 @@ func _build_3d_ui() -> void:
 	add_child(_select_outline)
 
 
-func set_selected_highlight(enabled: bool) -> void:
-	_selected_highlight = enabled
+func set_selected_highlight(_enabled: bool) -> void:
+	_selected_highlight = false
 	if _select_outline:
-		_select_outline.visible = enabled and not is_destroyed
+		_select_outline.visible = false
 
 
 func toggle_gate() -> bool:
-	if is_destroyed or _toggle_cd > 0.0:
-		return false
-	_toggle_cd = balance.watergate_toggle_cooldown if balance else 0.55
-	is_open = not is_open
-	_apply_gate_state_to_world()
-	_play_sfx("watergate_mech")
-
-	if not is_open:
-		_perform_crush_check()
-
-	_refresh_ui()
-	gate_state_changed.emit(is_open, is_destroyed)
-	return true
+	# 2026-12-01 新规则：闸门永远常开，取消控闸
+	return false
 
 
 func force_open() -> void:
-	if is_open:
-		return
 	is_open = true
 	_apply_gate_state_to_world()
-	_refresh_ui()
-	gate_state_changed.emit(is_open, is_destroyed)
 
 
-func apply_siege_damage(amount: int) -> void:
-	if is_destroyed or amount <= 0:
-		return
-	hp = maxi(hp - amount, 0)
-	_refresh_ui()
-	gate_hp_changed.emit(hp, max_hp)
-	if hp <= 0:
-		is_destroyed = true
-		is_open = true
-		_selected_highlight = false
-		if _select_outline:
-			_select_outline.visible = false
-		_apply_gate_state_to_world()
-		_refresh_ui()
-		gate_destroyed.emit()
-		gate_state_changed.emit(is_open, is_destroyed)
+func apply_siege_damage(_amount: int) -> void:
+	# 2026-12-01 新规则：闸门永远常开，无拆门伤害
+	return
 
 
 func _apply_gate_state_to_world() -> void:
