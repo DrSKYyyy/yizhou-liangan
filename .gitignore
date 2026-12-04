@@ -10,10 +10,10 @@
 
 # === Godot 4 缓存、调试截图与导出产物 ===
 .godot/
-/一舟两岸/新建游戏项目/preview_shots/
-/一舟两岸/新建游戏项目/android/
-/一舟两岸/新建游戏项目/builds/
-/一舟两岸/新建游戏项目/exports/
+/GodotGame/preview_shots/
+/GodotGame/android/
+/GodotGame/builds/
+/GodotGame/exports/
 *.translation
 
 # === Python / 临时文件 ===

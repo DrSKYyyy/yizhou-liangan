@@ -2,6 +2,7 @@
 
 # 一舟两岸
 
+![Dora SSR 1.10.2](https://img.shields.io/badge/Dora%20SSR-1.10.2-526D82?style=for-the-badge)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478CBF?style=for-the-badge)
 [![代码许可 AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-527A35?style=for-the-badge)](LICENSE)
 [![原创资产 CC BY 4.0](https://img.shields.io/badge/Assets-CC%20BY%204.0-647B36?style=for-the-badge)](LICENSES/CC-BY-4.0.txt)
@@ -23,9 +24,11 @@
 
 ## 操作说明
 
-1. **启动方式（Windows 10 / 11 x64）**　从 [v1.0.0 发行版](https://atomgit.com/gcw_vURKdbAY/yizhou-liangan/releases/tag/v1.0.0) 下载 `yizhouliangan_windows.zip`，完整解压后双击 `一舟两岸.exe`。也可使用 Godot 4.7.2 标准版导入 `一舟两岸/新建游戏项目/project.godot`，按 F5 运行。
-2. **退出方式**　按 `Esc` 打开暂停页后选择「退出游戏」，或直接关闭游戏窗口。
-3. **其它平台**　KTR2 掌机版见发行版中的 `yizhouliangan_ktr2.apk`（触屏 + 手柄双模）；另有手机/平板横屏 H5 离线包，适用于百度专属赛道。
+1. **启动方式（Windows 10 / 11 x64）**　从 [v1.0.0 发行版](https://atomgit.com/gcw_vURKdbAY/yizhou-liangan/releases/tag/v1.0.0) 下载 `yizhouliangan_windows.zip`，完整解压后双击 `一舟两岸.exe`。
+2. **Godot 编辑器运行**　用 Godot 4.7.2 打开 `GodotGame/project.godot`，按 F5 运行；命令行：`godot --path GodotGame`。
+3. **Dora SSR 运行（兼容工程）**　在 Dora SSR Web IDE 中导入本仓库，选中仓库根目录点击「运行」即可——根目录 `init.lua` 通过 `Dora.GodotNode` 加载 `GodotGame`（Godot 4.7 GDScript 工程，1280×720）。
+4. **退出方式**　按 `Esc` 打开暂停页后选择「退出游戏」，或直接关闭游戏窗口。
+5. **其它平台**　KTR2 掌机版见发行版中的 `yizhouliangan_ktr2.apk`（触屏 + 手柄双模）；另有手机/平板横屏 H5 离线包，适用于百度专属赛道。
 
 **玩家 1（汤和 · 键盘）**
 
